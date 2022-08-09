@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/editor_graph"
+    app:startDestination="@id/cameraFragment">
+    <fragment
+        android:id="@+id/imageStoryEditorFragment"
+        android:name="com.katorabian.editor.fragment.story_editor.ImageStoryEditorFragment"
+        android:label="ImageStoryEditorFragment"
+        tools:layout="@layout/fragment_image_story_editor">
+        <argument
+            android:name="imageUri"
+            app:argType="string" />
+    </fragment>
+    <fragment
+        android:id="@+id/videoStoryEditorFragment"
+        android:name="com.katorabian.editor.fragment.story_editor.VideoStoryEditorFragment"
+        android:label="fragment_video_story_editor"
+        tools:layout="@layout/fragment_video_story_editor">
+        <argument
+            android:name="videoUri"
+            app:argType="string" />
+        <argument
+            android:name="videoExt"
+            app:argType="string" />
+        <argument
+            android:name="fromCamera"
+            app:argType="boolean"
+            android:defaultValue="false" />
+    </fragment>
+    <fragment
+        android:id="@+id/storySelectionFragment"
+        android:name="com.katorabian.editor.fragment.file_selection.FileSelectionFragment"
+        android:label="FileSelectionFragment"
+        tools:layout="@layout/fragment_file_selection" />
+    <fragment
+        android:id="@+id/cameraFragment"
+        android:name="com.katorabian.editor.fragment.camera.CameraFragment"
+        android:label="CameraFragment"
+        tools:layout="@layout/fragment_camera" />
+    <dialog
+        android:id="@+id/popupFolderSelectFragment"
+        android:name="com.katorabian.editor.fragment.folder_selection.PopupFolderSelectFragment"
+        android:label="PopupFolderSelectFragment"
+        tools:layout="@layout/fragment_popup_folder_select" />
+    <fragment
+        android:id="@+id/textStoryEditorFragment"
+        android:name="com.katorabian.editor.fragment.story_editor.TextStoryEditorFragment"
+        android:label="TextStoryEditorFragment"
+        tools:layout="@layout/fragment_text_story_editor" />
+    <dialog
+        android:id="@+id/popupMetaStickerSelectorFragment"
+        android:name="com.katorabian.editor.fragment.sticker_selection.PopupMetaStickerSelectorFragment"
+        android:label="PopupMetaStickerSelectorFragment"
+        tools:layout="@layout/fragment_popup_meta_sticker_selector" />
+    <dialog
+        android:id="@+id/metaLocationSelectorFragment"
+        android:name="com.katorabian.editor.fragment.sticker_selection.MetaLocationSelectorFragment"
+        android:label="MetaLocationSelectorFragment"
+        tools:layout="@layout/fragment_meta_location_selector">
+        <argument
+            android:name="address"
+            app:argType="string" />
+    </dialog>
+    <dialog
+        android:id="@+id/mapsDialogFragment"
+        android:name="com.katorabian.video_editor.PlacePickerDialogFragment"
+        android:label="PlacePickerDialogFragment"
+        tools:layout="@layout/fragment_place_picker" />
+</navigation>
