@@ -47,6 +47,8 @@ class ImageStoryEditorFragment: Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.navigateUp.setOnClickListener { findNavController().popBackStack() }
         binding.ivAddText.setOnClickListener { addTextView() }
+        binding.ivUndo.setOnClickListener { mPhotoEditor.undo() }
+        binding.ivRedo.setOnClickListener { mPhotoEditor.redo() }
 
         view.post { initPhotoEditor(view.measuredHeight, view.measuredWidth) }
     }
