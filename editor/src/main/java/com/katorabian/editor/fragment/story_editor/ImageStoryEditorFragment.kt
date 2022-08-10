@@ -80,12 +80,14 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     }
 
     private fun addTextView() {
-//        mPhotoEditor.addText("Ваш текст", TextStyleBuilder())
         val textEditorDialogFragment = TextEditorDialogFragment.show(requireActivity() as AppCompatActivity)
         textEditorDialogFragment.setOnTextEditorListener(object : TextEditorDialogFragment.TextEditorListener {
             override fun onDone(inputText: String?, colorCode: Int) {
                 val styleBuilder = TextStyleBuilder()
                 styleBuilder.withTextColor(colorCode)
+                styleBuilder.withBackgroundDrawable(
+                    resources.getDrawable(R.drawable.dark_button_general, null)
+                )
                 mPhotoEditor.addText(inputText, styleBuilder)
                 mTxtCurrentTool?.setText("Ваш текст")
             }

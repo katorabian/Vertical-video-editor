@@ -52,6 +52,10 @@
         app:layout_constraintStart_toStartOf="parent"
         tools:background="@android:color/black"
         tools:layout_height="wrap_content"
-        tools:listitem="@layout/item_color_picker" />
+        android:layout_marginBottom="20dp"
+        android:paddingHorizontal="8dp"
+        tools:listitem="@layout/item_color_picker"
+        android:clipToPadding="false"
+        android:clipChildren="false"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
