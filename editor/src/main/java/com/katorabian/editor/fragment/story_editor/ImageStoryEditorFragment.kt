@@ -4,26 +4,33 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.R
+import com.katorabian.editor.TAG
 import com.katorabian.editor.databinding.FragmentImageStoryEditorBinding
 import com.katorabian.editor.core.helpers.PathUtil
 import com.katorabian.editor.core.helpers.UiHelper.getAverageColorByUri
 import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
+import com.katorabian.photoeditor.OnPhotoEditorListener
 import com.katorabian.photoeditor.PhotoEditor
 import com.katorabian.photoeditor.TextStyleBuilder
+import com.katorabian.photoeditor.ViewType
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
 
 
-class ImageStoryEditorFragment: Fragment() {
+class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     private val safeArgs by navArgs<ImageStoryEditorFragmentArgs>()
     private val image by lazy { safeArgs.image }
 
@@ -33,6 +40,7 @@ class ImageStoryEditorFragment: Fragment() {
     private val binding get() = _binding!!
 
     private val mPhotoEditor by lazy { buildPhotoEditor() }
+    private var mTxtCurrentTool: TextView? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -72,7 +80,16 @@ class ImageStoryEditorFragment: Fragment() {
     }
 
     private fun addTextView() {
-        mPhotoEditor.addText("Ваш текст", TextStyleBuilder())
+//        mPhotoEditor.addText("Ваш текст", TextStyleBuilder())
+        val textEditorDialogFragment = TextEditorDialogFragment.show(requireActivity() as AppCompatActivity)
+        textEditorDialogFragment.setOnTextEditorListener(object : TextEditorDialogFragment.TextEditorListener {
+            override fun onDone(inputText: String?, colorCode: Int) {
+                val styleBuilder = TextStyleBuilder()
+                styleBuilder.withTextColor(colorCode)
+                mPhotoEditor.addText(inputText, styleBuilder)
+                mTxtCurrentTool?.setText("Ваш текст")
+            }
+        })
     }
 
 
@@ -84,6 +101,9 @@ class ImageStoryEditorFragment: Fragment() {
                 ResourcesCompat.getFont(it, R.font.bangers_regular)
             )
             .build()
+            .also {
+                it.setOnPhotoEditorListener(this@ImageStoryEditorFragment)
+            }
     }
 
     private fun showMessage(message: String?) {
@@ -95,6 +115,47 @@ class ImageStoryEditorFragment: Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    override fun onEditTextChangeListener(rootView: View?, text: String?, colorCode: Int) {
+        val textEditorDialogFragment = TextEditorDialogFragment.show(
+            requireActivity() as AppCompatActivity,
+            text.toString(),
+            colorCode
+        )
+
+        textEditorDialogFragment.setOnTextEditorListener (object : TextEditorDialogFragment.TextEditorListener {
+            override fun onDone(inputText: String?, colorCode: Int) {
+                val styleBuilder = TextStyleBuilder()
+                styleBuilder.withTextColor(colorCode)
+                if (rootView != null) {
+                    mPhotoEditor.editText(rootView, inputText, styleBuilder)
+                }
+                mTxtCurrentTool?.setText("R.string.label_text")
+            }
+        })
+    }
+
+
+
+    override fun onAddViewListener(viewType: ViewType?, numberOfAddedViews: Int) {
+        Log.e(TAG, "onAddViewListener() called with: viewType = [$viewType], numberOfAddedViews = [$numberOfAddedViews]")
+    }
+
+    override fun onRemoveViewListener(viewType: ViewType?, numberOfAddedViews: Int) {
+        Log.e(TAG, "onRemoveViewListener() called with: viewType = [$viewType], numberOfAddedViews = [$numberOfAddedViews]")
+    }
+
+    override fun onStartViewChangeListener(viewType: ViewType?) {
+        Log.e(TAG, "onStartViewChangeListener() called with: viewType = [$viewType]")
+    }
+
+    override fun onStopViewChangeListener(viewType: ViewType?) {
+        Log.e(TAG, "onStopViewChangeListener() called with: viewType = [$viewType]")
+    }
+
+    override fun onTouchSourceImage(event: MotionEvent?) {
+        Log.e(TAG, "onTouchView() called with: event = [$event]")
     }
 
 }

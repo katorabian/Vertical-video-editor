@@ -1,9 +1,8 @@
-package com.katorabian.editor.core.presentation.component.photoEditor
+package com.katorabian.editor.fragment.story_editor
 
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
-import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.LayoutInflater
@@ -11,7 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
-import android.widget.ImageView
+import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -19,10 +18,11 @@ import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.katorabian.editor.R
+import com.katorabian.editor.core.presentation.component.photoEditor.ColorPickerAdapter
 
 class TextEditorDialogFragment : DialogFragment() {
     private var mAddTextEditText: EditText? = null
-    private var mAddTextDoneTextView: ImageView? = null
+    private var mAddTextDoneTextView: TextView? = null
     private var mInputMethodManager: InputMethodManager? = null
     private var mColorCode = 0
     private var mTextEditorListener: TextEditorListener? = null
@@ -38,8 +38,8 @@ class TextEditorDialogFragment : DialogFragment() {
         if (dialog != null) {
             val width = ViewGroup.LayoutParams.MATCH_PARENT
             val height = ViewGroup.LayoutParams.MATCH_PARENT
-            dialog.window?.setLayout(width, height)
-            dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            dialog.window!!.setLayout(width, height)
+            dialog.window!!.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         }
     }
 
@@ -55,7 +55,7 @@ class TextEditorDialogFragment : DialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         mAddTextEditText = view.findViewById(R.id.add_text_edit_text)
         mInputMethodManager =
-            activity?.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            activity!!.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         mAddTextDoneTextView = view.findViewById(R.id.add_text_done_tv)
 
         //Setup the color picker for text color
@@ -63,24 +63,21 @@ class TextEditorDialogFragment : DialogFragment() {
             view.findViewById(R.id.add_text_color_picker_recycler_view)
         val layoutManager = LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
         addTextColorPickerRecyclerView.layoutManager = layoutManager
-//        addTextColorPickerRecyclerView.setHasFixedSize(true)
-        activity?.let {
-            val colorPickerAdapter = TextColorPickerAdapter(it)
+        addTextColorPickerRecyclerView.setHasFixedSize(true)
+        val colorPickerAdapter = ColorPickerAdapter(activity!!)
 
-            //This listener will change the text color when clicked on any color from picker
-            colorPickerAdapter.setOnColorPickerClickListener(
-                TextColorPickerAdapter.Purpose.FONT,
-                object : TextColorPickerAdapter.OnColorPickerClickListener {
-                    override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
-                        mColorCode = colorCode
-                        mAddTextEditText!!.setTextColor(colorCode)
-                    }
+        //This listener will change the text color when clicked on any color from picker
+        colorPickerAdapter.setOnColorPickerClickListener(
+            object : ColorPickerAdapter.OnColorPickerClickListener {
+                override fun onColorPickerClickListener(colorCode: Int) {
+                    mColorCode = colorCode
+                    mAddTextEditText!!.setTextColor(colorCode)
                 }
-            )
-            addTextColorPickerRecyclerView.adapter = colorPickerAdapter
-        }
-        mAddTextEditText?.setText(arguments?.getString(EXTRA_INPUT_TEXT))
-        mColorCode = arguments?.getInt(EXTRA_COLOR_CODE) ?: return
+            }
+        )
+        addTextColorPickerRecyclerView.adapter = colorPickerAdapter
+        mAddTextEditText!!.setText(arguments!!.getString(EXTRA_INPUT_TEXT))
+        mColorCode = arguments!!.getInt(EXTRA_COLOR_CODE)
         mAddTextEditText!!.setTextColor(mColorCode)
         mInputMethodManager!!.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0)
 
@@ -93,17 +90,11 @@ class TextEditorDialogFragment : DialogFragment() {
                 mTextEditorListener!!.onDone(inputText, mColorCode)
             }
         }
-        mAddTextEditText?.requestFocus()
     }
 
     //Callback to listener if user is done with text editing
     fun setOnTextEditorListener(textEditorListener: TextEditorListener) {
         mTextEditorListener = textEditorListener
-    }
-
-    override fun onDestroy() {
-        mInputMethodManager = null
-        super.onDestroy()
     }
 
     companion object {
@@ -117,10 +108,7 @@ class TextEditorDialogFragment : DialogFragment() {
         fun show(
             appCompatActivity: AppCompatActivity,
             inputText: String = "",
-            @ColorInt colorCode: Int = ContextCompat.getColor(
-                appCompatActivity,
-                R.color.white
-            )
+            @ColorInt colorCode: Int = ContextCompat.getColor(appCompatActivity, R.color.white)
         ): TextEditorDialogFragment {
             val args = Bundle()
             args.putString(EXTRA_INPUT_TEXT, inputText)

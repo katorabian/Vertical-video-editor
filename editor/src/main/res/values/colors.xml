@@ -3,47 +3,96 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="green">#46EE7A</color>
-    <color name="light_theme_text_hint_color">#99848484</color>
-    <color name="ic_notification_general">#7D50FF</color>
-    <color name="app_color">#5D2ED5</color>
-    <color name="background_primary_dark">#062a38</color>
-    <color name="transparent">#00000000</color>
-    <color name="transparent_accent">#1AADADAD</color>
-    <color name="ripple">#10252525</color>
-    <color name="bt_dark_colorless">#6612485E</color>
-    <color name="bt_light_colorless">#2212485E</color>
-    <color name="their_message_time_dark">#ADADAD</color>
-    <color name="location_dark">#3488D5</color>
-    <color name="gradientStartPink">#A520BE</color>
-    <color name="redesign_primary_background">#1D1D1D</color>
-    <color name="redesign_secondary_background">#272729</color>
-    <color name="gray_hint">#888888</color>
-    <color name="dialog_background_redesign_color">#313131</color>
-    <color name="story_editor_widget_icon">#60D17D</color>
-    <color name="story_editor_button_color">#404040</color>
-    <color name="editor_background">#1D1D1D</color>
-    <color name="editor_hint">#888888</color>
     <color name="dark_theme_text_color">#FFFFFF</color>
-    <color name="se_color_picker_0">@color/transparent</color>
-    <color name="se_color_picker_1">@color/white</color>
-    <color name="se_color_picker_2">@color/black</color>
-    <color name="se_color_picker_3">#5395E9</color>
-    <color name="se_color_picker_4">#83BF5F</color>
-    <color name="se_color_picker_5">#F5CD6E</color>
-    <color name="se_color_picker_6">#EF9348</color>
-    <color name="se_color_picker_7">#DB565B</color>
-    <color name="se_color_picker_8">#C02A69</color>
-    <color name="se_color_picker_9">#9421B4</color>
-    <color name="se_color_picker_10">#95299D</color>
-    <color name="se_color_picker_11">#DA2F27</color>
-    <color name="se_color_picker_12">#DF8A91</color>
-    <color name="se_color_picker_13">#F8D4D4</color>
-    <color name="se_color_picker_14">#F8DCBB</color>
-    <color name="se_color_picker_15">#CA9152</color>
-    <color name="se_color_picker_16">#926641</color>
-    <color name="se_color_picker_17">#3F2526</color>
-    <color name="se_color_picker_18">#28492C</color>
-    <color name="se_color_picker_19">#D9D9D9</color>
-    <color name="se_color_picker_20">#929292</color>
-    <color name="se_color_picker_21">#646464</color>
+    <color name="dark_theme_text_hint_color">#4E7382</color>
+    <color name="light_theme_text_color">#3C3C3C</color>
+    <color name="light_theme_text_hint_color">#99848484</color>
+    <color name="custom_theme_text_color">#FFFFFF</color>
+    <color name="custom_theme_text_hint_color">#B3FFFFFF</color>
+    <color name="divider">#E9E9E9</color>
+    <color name="transparent_accent">#1AADADAD</color>
+
+    <!-- Photo Editor -->
+    <color name="blue_color_picker">#0066FF</color>
+    <color name="brown_color_picker">#AF593E</color>
+    <color name="green_color_picker">#01A368</color>
+    <color name="orange_color_picker">#FF861F</color>
+    <color name="red_color_picker">#ED0A3F</color>
+    <color name="red_orange_color_picker">#FF3F34</color>
+    <color name="sky_blue_color_picker">#76D7EA</color>
+    <color name="violet_color_picker">#8359A3</color>
+    <color name="yellow_color_picker">#FBE870</color>
+    <color name="yellow_green_color_picker">#C5E17A</color>
+    <color name="tool_bg">#151414</color>
+    <color name="semi_black_transparent">#99000000</color>
+
+    <!--AppColors-->
+    <color name="app_color">#5D2ED5</color>
+    <color name="app_accent_secondary_dark">#FFFFFF</color>
+    <color name="app_accent_secondary_light">#5D2ED5</color>
+    <color name="app_accent_secondary_custom">#3488D5</color>
+    <color name="app_accent_third_dark">#46EE7A</color>
+    <color name="app_accent_third_light">#46EE7A</color>
+    <color name="app_accent_third_custom">#46EE7A</color>
+    <color name="app_attention">#FF2222</color>
+    <color name="background_primary_light">#f5f5f5</color>
+    <color name="background_primary_dark">#062a38</color>
+    <color name="qe_test_color">#3AEBCA</color>
+    <color name="transparent">#00000000</color>
+    <color name="ripple">#10252525</color>
+    <color name="custom_bg_status_bar">#386ce8</color>
+    <color name="custom_bg_navigation_bar">#7D03F7</color>
+
+    <!-- EditText Style -->
+    <color name="ed_dark_border">#F2F2F2</color>
+    <color name="ed_dark_text">@color/white</color>
+    <color name="ed_dark_bg">@color/background_primary_dark</color>
+
+    <!-- Button Text Styles -->
+    <color name="button_text_light">#FFFFFF</color>
+    <color name="button_text_dark">#3C3C3C</color>
+
+    <!-- Dark Button Styles -->
+    <color name="bt_dark_general">#5D2ED5</color>
+    <color name="bt_dark_transparent">#4D5D2ED5</color>
+    <color name="bt_dark_accent">#D03BB0</color>
+    <color name="bt_dark_contrast">#FFFFFF</color>
+    <color name="bt_dark_colorless">#6612485E</color>
+
+    <!-- Custom Button Styles -->
+    <color name="bt_custom_general">#5D2ED5</color>
+    <color name="bt_custom_transparent">#4D5D2ED5</color>
+    <color name="bt_custom_accent">#000000</color>
+    <color name="bt_custom_contrast">#000000</color>
+    <color name="bt_custom_colorless">#6612485E</color>
+
+    <!-- Light Button Styles -->
+    <color name="bt_light_general">#5D2ED5</color>
+    <color name="bt_light_transparent">#4D5D2ED5</color>
+    <color name="bt_light_accent">#5D2ED5</color>
+    <color name="bt_light_contrast">#000000</color>
+    <color name="bt_light_colorless">#2212485E</color>
+
+    <!-- Edit User Fragment -->
+    <color name="background_photo_default">#031921</color>
+
+    <!-- Nav Home -->
+    <color name="announce_background_dark">#0B4054</color>
+    <color name="announce_background_light">#0DFFFFFF</color>
+    <color name="announce_background_custom">#0DFFFFFF</color>
+
+    <!-- Messenger -->
+    <color name="their_message_time_dark">#ADADAD</color>
+    <color name="your_message_time_dark">#DBDBDB</color>
+    <color name="your_message_bg_dark">#2A5CA7</color>
+    <color name="others_message_bg_dark">#174A5F</color>
+    <color name="location_dark">#3488D5</color>
+    <color name="link_background">#093343</color>
+
+    <!-- Unmarked -->
+    <!-- announce card -->
+    <color name="announce_category">#DD3FBB</color>
+
+    <!--Hashtags-->
+    <color name="hashtag_color">#66DAFF</color>
 </resources>
