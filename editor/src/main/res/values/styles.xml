@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Editor" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/app_color</item>
+        <item name="colorPrimaryVariant">@color/redesign_primary_background</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="android:statusBarColor">@color/redesign_primary_background</item>
+        <item name="android:navigationBarColor">@color/redesign_primary_background</item>
+        <item name="android:windowBackground">@color/redesign_primary_background</item>
+        <item name="bottomSheetDialogTheme">@style/Theme.Editor.BottomSheet</item>
+    </style>
+
+    <style name="Theme.Editor.ProgressBarStyle" parent="Widget.AppCompat.ProgressBar">
+        <item name="android:indeterminate">true</item>
+        <item name="android:indeterminateTint">@color/white</item>
+        <item name="android:indeterminateTintMode">src_atop</item>
+        <item name="android:background">@drawable/round_dark_colorless_ripple</item>
+    </style>
+
+    <style name="Theme.Editor.BottomSheet" parent="Theme.Design.Light.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Theme.Editor.PromoModalStyle</item>
+        <item name="android:navigationBarColor">@color/dialog_background_redesign_color</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="android:textColor">@color/dark_theme_text_color</item>
+    </style>
+
+    <style name="Theme.Editor.PromoModalStyle" parent="Widget.Design.BottomSheet.Modal">
+        <item name="android:background">@drawable/bottom_sheet_background_dark</item>
+        <item name="android:backgroundTint">@color/dialog_background_redesign_color</item>
+    </style>
+
+    <style name="DialogBlurred" parent="Theme.MaterialComponents.Dialog">
+        <item name="windowNoTitle">true</item>
+        <item name="android:statusBarColor">@color/transparent_accent</item>
+        <item name="android:navigationBarColor">@color/transparent_accent</item>
+        <item name="android:windowBackground">@color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowIsFloating">false</item>
+    </style>
+
+    <style name="DialogTransparentAccent" parent="Theme.MaterialComponents.Dialog">
+        <item name="windowNoTitle">true</item>
+        <item name="android:statusBarColor">#88888888</item>
+        <item name="android:navigationBarColor">#88888888</item>
+        <item name="android:windowBackground">#88888888</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowIsFloating">false</item>
+    </style>
+
+    <style name="ShapeableImageView.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+</resources>

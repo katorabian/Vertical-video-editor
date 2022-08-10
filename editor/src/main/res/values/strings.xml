@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vertical Video Editor</string>
+    <string name="back">Back</string>
+    <string name="completed">Completed</string>
+    <string name="cancelled">Cancelled</string>
+    <string name="nickname">Nickname</string>
+    <string name="remove">Remove</string>
+    <string name="gallery">Library</string>
+    <string name="photo">Photo</string>
+    <string name="video">Video</string>
+    <string name="cancel2">Cancel</string>
+    <string name="font_example" translatable="false">Aa</string>
+    <string name="root">root</string>
+    <string name="error_permission">Permissions not received</string>
+    <string name="error_save_photo_in_video_folder">You cannot save photos to folders intended for video files</string>
+    <string name="unsupported_media_format">Unsupported media format</string>
+    <string name="add_location">Add location</string>
+    <string name="location_variant">Location</string>
+    <string name="hashtag">Hashtag</string>
+    <string name="reference">Reference</string>
+    <string name="save_photo_default_folder">The photo is saved in the catalog %1$s</string>
+    <string name="failed_to_access_media_file">Failed to access media file</string>
+    <string name="cant_post_without_media">Can\'t export a clip without a main media file</string>
+    <string name="video_build_error">Video build error</string>
+    <string name="video_compilation_canceled">Video compilation canceled</string>
+    <string name="part_n_of_m">Part %d of %d</string>
+    <string name="video_manufacturing_process">Video manufacturing process</string>
+    <string name="waiting_information_story_part1">Preparing a video clip will take a long time</string>
+    <string name="waiting_information_story_part2">We will notify you when the clip is ready</string>
+    <string name="to_previous_screen">To previous screen</string>
+    <string name="information_disable_storage_and_camera">Access to storage and camera denied.\nUnfortunately, you will not be able to select and save media files, take photos and videos</string>
+    <string name="information_disable_storage_picking">Access to storage denied.\nUnfortunately, you will not be able to select media files from external data sources, to change your decision, go to settings</string>
+    <string name="information_disable_camera">Camera access denied.\nUnfortunately, you will not be able to create media files using the camera, to change your decision, go to settings</string>
+    <string name="information_disable_audiotracking">Microphone access denied.\nUnfortunately, you will not be able to record video with audio track</string>
+    <string name="text_adjective">Text</string>
+    <string name="touch_to_enter">Touch to enter</string>
+    <string name="post_for_everyone">Save</string>
+    <string name="video_capture_stopped">Video capture was stopped</string>
+    <string name="notification">Notification</string>
+    <string name="save">Save</string>
+    <string name="story_will_be_storaged">A copy of the clip will be saved in the Gallery</string>
+    <string name="story_wont_be_storaged">A copy of the clip won\'t be saved in the Gallery</string>
+    <string name="post_for_friends">Export</string>
+    <string name="wait_hint_search">Wait, a name search is being performed</string>
+    <string name="result_none">No results found</string>
+    <string name="username_tag">\@%s</string>
+    <string name="error_camera">Camera binding error</string>
+    <string name="error_save_photo">An error occurred while saving the photo</string>
+    <string name="video_capture_end_with_error_arg">Video capture ends with error: %s</string>
+    <string name="error_file_too_large">File can\'t be larger than 300 MB</string>
+    <string name="retry_request">Retry request</string>
+    <string name="error_hint">An error occurred, the download failed</string>
+    <string name="enter_location">Enter location</string>
+    <string name="saved_to_gallery">Saved to Gallery</string>
+</resources>
