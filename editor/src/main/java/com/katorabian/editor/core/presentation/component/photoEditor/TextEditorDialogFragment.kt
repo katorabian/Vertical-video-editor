@@ -90,6 +90,7 @@ class TextEditorDialogFragment : DialogFragment() {
                 mTextEditorListener!!.onDone(inputText, mColorCode)
             }
         }
+        mAddTextEditText?.requestFocus()
     }
 
     //Callback to listener if user is done with text editing
