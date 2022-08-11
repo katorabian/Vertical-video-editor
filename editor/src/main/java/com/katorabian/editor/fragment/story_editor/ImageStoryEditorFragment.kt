@@ -22,6 +22,7 @@ import com.katorabian.editor.databinding.FragmentImageStoryEditorBinding
 import com.katorabian.editor.core.helpers.PathUtil
 import com.katorabian.editor.core.helpers.UiHelper.getAverageColorByUri
 import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
+import com.katorabian.editor.core.presentation.component.photoEditor.TextEditorDialogFragment
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
 import com.katorabian.photoeditor.OnPhotoEditorListener
 import com.katorabian.photoeditor.PhotoEditor

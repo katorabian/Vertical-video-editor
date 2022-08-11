@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment.story_editor
+package com.katorabian.editor.core.presentation.component.photoEditor
 
 import android.content.Context
 import android.graphics.Color
