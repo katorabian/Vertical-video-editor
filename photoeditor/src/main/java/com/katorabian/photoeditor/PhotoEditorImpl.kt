@@ -40,6 +40,9 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
         BrushDrawingStateListener(builder.photoEditorView, viewState)
     private val mBoxHelper: BoxHelper = BoxHelper(builder.photoEditorView, viewState)
     private var mOnPhotoEditorListener: OnPhotoEditorListener? = null
+    private val textTapCallback: TextView.() -> Unit = builder.textTapCallback?: {
+        Log.e(TAG, "Работает")
+    }
     private val isTextPinchScalable: Boolean = builder.isTextPinchScalable
     private val mDefaultTextTypeface: Typeface? = builder.textTypeface
     private val mDefaultEmojiTypeface: Typeface? = builder.emojiTypeface
@@ -70,7 +73,14 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
         drawingView?.enableDrawing(false)
         val multiTouchListener = getMultiTouchListener(isTextPinchScalable)
         val textGraphic =
-            Text(photoEditorView, multiTouchListener, viewState, mDefaultTextTypeface, mGraphicManager)
+            Text(
+                photoEditorView,
+                multiTouchListener,
+                viewState,
+                mDefaultTextTypeface,
+                mGraphicManager,
+                textTapCallback
+            )
         textGraphic.buildView(text, styleBuilder)
         addToEditor(textGraphic)
     }

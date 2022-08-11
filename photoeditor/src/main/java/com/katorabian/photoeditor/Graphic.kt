@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
+import android.widget.TextView
 import com.katorabian.photoeditor.MultiTouchListener.OnGestureControl
 
 /**
@@ -18,6 +19,10 @@ internal abstract class Graphic(
     val graphicManager: GraphicManager?) {
 
     val rootView: View
+
+    open fun onTextTap(view: View?) {
+        //for showing adapters
+    }
 
     open fun updateView(view: View?) {
         //Optional for subclass to override
@@ -50,6 +55,11 @@ internal abstract class Graphic(
         }
         if (imgClose != null) {
             imgClose.visibility = View.VISIBLE
+        }
+
+        if (this is Text) {
+            val text = rootView.findViewById<TextView>(R.id.tvPhotoEditorText)
+            text?.let { this@Graphic.onTextTap(it) }
         }
     }
 

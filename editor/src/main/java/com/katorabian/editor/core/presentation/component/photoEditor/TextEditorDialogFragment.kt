@@ -18,7 +18,6 @@ import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.katorabian.editor.R
-import com.katorabian.editor.core.presentation.component.photoEditor.ColorPickerAdapter
 
 class TextEditorDialogFragment : DialogFragment() {
     private var mAddTextEditText: EditText? = null

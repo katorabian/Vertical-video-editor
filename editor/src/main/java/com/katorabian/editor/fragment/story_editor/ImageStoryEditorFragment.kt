@@ -81,18 +81,22 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     }
 
     private fun addTextView() {
-        val textEditorDialogFragment = TextEditorDialogFragment.show(requireActivity() as AppCompatActivity)
-        textEditorDialogFragment.setOnTextEditorListener(object : TextEditorDialogFragment.TextEditorListener {
-            override fun onDone(inputText: String?, colorCode: Int) {
-                val styleBuilder = TextStyleBuilder()
-                styleBuilder.withTextColor(colorCode)
-                styleBuilder.withBackgroundDrawable(
-                    resources.getDrawable(R.drawable.dark_button_general, null)
-                )
-                mPhotoEditor.addText(inputText, styleBuilder)
-                mTxtCurrentTool?.setText("Ваш текст")
+        val textEditorDialogFragment = TextEditorDialogFragment.show(
+            requireActivity() as AppCompatActivity
+        )
+        textEditorDialogFragment.setOnTextEditorListener(
+            object : TextEditorDialogFragment.TextEditorListener {
+                override fun onDone(inputText: String?, colorCode: Int) {
+                    val styleBuilder = TextStyleBuilder()
+                    styleBuilder.withTextColor(colorCode)
+                    styleBuilder.withBackgroundDrawable(
+                        resources.getDrawable(R.drawable.dark_button_general, null)
+                    )
+                    mPhotoEditor.addText(inputText, styleBuilder)
+                    mTxtCurrentTool?.setText("Ваш текст")
+                }
             }
-        })
+        )
     }
 
 
@@ -103,6 +107,9 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             .setDefaultTextTypeface(
                 ResourcesCompat.getFont(it, R.font.bangers_regular)
             )
+            .setOnTextTapCallback {
+                showMessage("Покажем палитру и шрифты")
+            }
             .build()
             .also {
                 it.setOnPhotoEditorListener(this@ImageStoryEditorFragment)

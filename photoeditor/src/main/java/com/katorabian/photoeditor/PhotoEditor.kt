@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.graphics.Typeface
 import android.view.View
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.annotation.IntRange
 import androidx.annotation.RequiresPermission
 import androidx.annotation.UiThread
@@ -337,6 +338,15 @@ interface PhotoEditor {
          */
         fun setPinchTextScalable(isTextPinchScalable: Boolean): Builder {
             this.isTextPinchScalable = isTextPinchScalable
+            return this
+        }
+
+        /**
+         * Setup TextView.() -> Unit onSelected callback
+         */
+        var textTapCallback: (TextView.() -> Unit)? = null
+        fun setOnTextTapCallback(callback: TextView.() -> Unit): Builder {
+            this.textTapCallback = callback
             return this
         }
 

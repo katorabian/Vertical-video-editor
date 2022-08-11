@@ -22,6 +22,25 @@ internal class Text(
     viewType = ViewType.TEXT,
     layoutId = R.layout.view_photo_editor_text
 ) {
+
+    constructor(
+        mPhotoEditorView: PhotoEditorView,
+        mMultiTouchListener: MultiTouchListener,
+        mViewState: PhotoEditorViewState,
+        mDefaultTextTypeface: Typeface?,
+        mGraphicManager: GraphicManager,
+        onTextTapCallback: (TextView.() -> Unit)? = null,
+    ): this(
+        mPhotoEditorView,
+        mMultiTouchListener,
+        mViewState,
+        mDefaultTextTypeface,
+        mGraphicManager
+    ) {
+        _onTextTapCallback = onTextTapCallback
+    }
+    private var _onTextTapCallback: (TextView.() -> Unit)? = null
+
     private var mTextView: TextView? = null
     fun buildView(text: String?, styleBuilder: TextStyleBuilder?) {
         mTextView?.apply {
@@ -42,6 +61,15 @@ internal class Text(
         mTextView?.run {
             gravity = Gravity.CENTER
             typeface = mDefaultTextTypeface
+            post {
+                _onTextTapCallback?.invoke(this)
+            }
+        }
+    }
+
+    override fun onTextTap(view: View?) {
+        (view as? TextView)?.let {
+            _onTextTapCallback?.invoke(it)
         }
     }
 
