@@ -54,7 +54,7 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.navigateUp.setOnClickListener { findNavController().popBackStack() }
+        binding.navigateUp.setOnClickListener { goBack() }
         binding.ivAddText.setOnClickListener { addTextView() }
         binding.ivUndo.setOnClickListener { mPhotoEditor.undo() }
         binding.ivRedo.setOnClickListener { mPhotoEditor.redo() }
@@ -166,6 +166,10 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
 
     override fun onTouchSourceImage(event: MotionEvent?) {
         Log.e(TAG, "onTouchView() called with: event = [$event]")
+    }
+
+    private fun goBack() {
+        findNavController().popBackStack()
     }
 
 }
