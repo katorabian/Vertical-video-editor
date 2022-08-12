@@ -1,56 +1,426 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Vertical Video Editor</string>
-    <string name="back">Back</string>
-    <string name="completed">Completed</string>
-    <string name="cancelled">Cancelled</string>
+    <string name="app_name" translatable="false">editor</string>
+    <string name="logo_name" translatable="false">QR\'me</string>
+    <string name="online" translatable="false">online</string>
+    <string name="default_notification_channel_id" translatable="false">Default channel</string>
+    <string name="today">Today</string>
+
+    <string name="hyphen" translatable="false">-</string>
+
+    <!-- Error Messages -->
+    <string name="smth_get_wrong">An error has occurred\n Please try again later</string>
+    <string name="socket_timeout_message">The connection to the server has timed out</string>
+    <string name="password_rules">The password must be at least 8 characters long, contain Latin letters (A–Z, a–z), numbers (0–9) and special characters (#,$,^,&amp;,*,_,–,+,%,@)</string>
+    <string name="no_connection">No network connection</string>
+    <string name="password_do_not_match">Passwords do not match</string>
+    <string name="authorisation_error">Authorisation Error</string>
+    <string name="chat_bad_link_error"><font size="15"><b>This message is not available\n</b></font>The owner of this content may have removed or hidden it in the course of privacy.</string>
+
+    <!-- Login Activity -->
+    <string name="phone_or_email">Phone number or email</string>
+    <string name="phone">Phone</string>
+    <string name="phone_number">Phone number</string>
+    <string name="email" translatable="false">E-mail</string>
     <string name="nickname">Nickname</string>
+    <string name="password">Password</string>
+    <string name="repeat_password">Repeat password</string>
+    <string name="to_login">Login</string>
+    <string name="to_logout">Logout</string>
+    <string name="to_sign_up">Sign up</string>
+    <string name="forgot_login_details_ask">Forgot login details?</string>
+    <string name="no_account_ask">No account?</string>
+    <string name="have_an_account">Have an account?</string>
+    <string name="theme_color">Theme color</string>
+    <string name="enter_email_or_phone_or_both">You may enter email/phone or both</string>
+    <string name="send_code">Send code</string>
+    <string name="where_to_send_code">Choose where to send the code</string>
+    <string name="enter_verify_code_from_phone">Enter the last 4 digits of the number that will call you on the number</string>
+    <string name="enter_verify_code_from_email">Enter the code we sent to you by mail</string>
+    <string name="send_code_again">Send code again</string>
+    <string name="continue_">Continue</string>
+    <string name="code_hidden_4_sym" translatable="false">****</string>
+    <string name="phone_example" translatable="false">+7 913 456 78 90</string>
+    <string name="timer_0" translatable="false">00:00</string>
+    <string name="timer_arg" translatable="false">"00:%02d"</string>
+
+    <!-- Theme Chooser -->
+    <string name="custom_theme">Rainbow</string>
+    <string name="dark_theme">Dark</string>
+    <string name="light_theme">Light</string>
+    <string name="system_theme">System</string>
+
+    <!-- User Profile -->
+    <string name="profile_description">Profile description</string>
+    <string name="second_name">Second name</string>
+    <string name="first_name">First name</string>
+    <string name="save_changes">Save changes</string>
+    <string name="skip">Skip</string>
+    <string name="change_profile_picture">Change profile picture</string>
+    <string name="background_image">Background image</string>
+    <string name="add_at_least_one_feedback_method">You must add at least one feedback method</string>
+    <string name="nav_home_label">Main</string>
+    <string name="nav_life_label" translatable="false">Life</string>
+    <string name="nav_post_label">Post</string>
+    <string name="nav_chat_label">Chat</string>
+    <string name="nav_profile_label">Profile</string>
+    <string name="career">career</string>
+    <string name="edit_profile">Edit profile</string>
+    <string name="my_qr">My QR</string>
+    <string name="posts">Posts</string>
+    <string name="followers">Followers</string>
+    <string name="following">Following</string>
+    <string name="settings">Settings</string>
+    <string name="calendar">Calendar</string>
+    <string name="qr_announce">Announce</string>
+    <string name="zero_int" translatable="false">0</string>
+    <string name="you_dont_have_any_anounse">You don\'t have any posts yet.\nMake your first announcement</string>
+    <string name="account">Account</string>
+    <string name="notifications">Notifications</string>
+    <string name="safety">Safety</string>
+    <string name="cache_and_mobile_data">Cache and mobile data</string>
+    <string name="help">Help</string>
+    <string name="report_a_bug">Report a bug</string>
+    <string name="policy">Policy</string>
+    <string name="back">Back</string>
+    <string name="ellipsize_more"> more ▼</string>
+    <string name="ellipsize_less"> less ▲</string>
+
+    <!-- Nav Home -->
+    <string name="search">Search</string>
+    <string name="you">you</string>
+    <string name="more">More</string>
+    <string name="report_a_violation">Report</string>
+    <string name="repost">Repost</string>
+    <string name="count_example" translatable="false">251</string>
+    <string name="personal_data">Personal data</string>
+    <string name="language">Language</string>
+    <string name="closed_account">Closed account</string>
+    <string name="contact_sync">Contact sync</string>
+    <string name="data_transfer_from_instagram">Data transfer from Instagram</string>
+    <string name="decor">Decor</string>
+    <string name="archive">Archive</string>
+    <string name="saved">Saved</string>
+    <string name="private_profile_message">This is a private profile. Subscribe to see publications and announcements</string>
+
+    <!-- Time Elapsed -->
+    <plurals name="years">
+        <item quantity="zero">less than a year ago</item>
+        <item quantity="one">%d year ago</item>
+        <item quantity="two">%d years ago</item>
+        <item quantity="few">%d years ago</item>
+        <item quantity="many">%d years ago</item>
+        <item quantity="other">%d years ago</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="zero">less than a month ago</item>
+        <item quantity="one">%d month ago</item>
+        <item quantity="two">%d months ago</item>
+        <item quantity="few">%d months ago</item>
+        <item quantity="many">%d months ago</item>
+        <item quantity="other">%d months ago</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="zero">less than a day ago</item>
+        <item quantity="one">%d day ago</item>
+        <item quantity="two">%d days ago</item>
+        <item quantity="few">%d days ago</item>
+        <item quantity="many">%d days ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="zero">less than a hour ago</item>
+        <item quantity="one">%d hour ago</item>
+        <item quantity="two">%d hours ago</item>
+        <item quantity="few">%d hours ago</item>
+        <item quantity="many">%d hours ago</item>
+        <item quantity="other">%d hours ago</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="zero">less than a minute ago</item>
+        <item quantity="one">%d minute ago</item>
+        <item quantity="two">%d minutes ago</item>
+        <item quantity="few">%d minutes ago</item>
+        <item quantity="many">%d minutes ago</item>
+        <item quantity="other">%d minutes ago</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="zero">just now</item>
+        <item quantity="one">%d second ago</item>
+        <item quantity="two">%d seconds ago</item>
+        <item quantity="few">%d seconds ago</item>
+        <item quantity="many">%d seconds ago</item>
+        <item quantity="other">%d seconds ago</item>
+    </plurals>
+    <string name="just_now">just now</string>
+    <string name="share">Share</string>
+    <string name="you_dont_have_any_posts">You don\'t have any posts yet.\nMake your first post</string>
+
+    <!-- Popup Post -->
+    <string name="create">Create</string>
+    <string name="post">Post</string>
+    <string name="story">Story</string>
+    <string name="announce">Announce</string>
+    <string name="bind_to_qr_post">Bind to QR-post</string>
+
+    <!-- Popup Report -->
+    <string name="report">Report</string>
+    <string name="report_spam">This is spam</string>
+    <string name="report_hostile">Hostile language, symbols or false information</string>
+    <string name="report_erotic">Nudity or sexual activity</string>
+    <string name="report_fraud">Fraud and deception</string>
+    <string name="report_bulling">Bullying and persecution</string>
+    <string name="report_violence">Violence or dangerous organizations</string>
+    <string name="report_intellectual_property">Intellectual Property Violations</string>
+    <string name="report_illegal_goods">Sale of illegal or regulated goods</string>
+    <string name="report_suicide">Suicide or self-mutilation</string>
+    <string name="report_bad">Didn\'t like it</string>
+    <string name="report_fake">Fake information</string>
+    <string name="report_other">Other</string>
+    <string name="report_ty">Thank you for letting us know</string>
+    <string name="report_close">Close</string>
+
+
+    <!-- Messengers -->
+    <string name="message">Message</string>
+    <string name="type_your_message">Type your message…</string>
+    <string name="simple_time_example" translatable="false">22:10</string>
+    <string name="to_follow">Follow</string>
+    <string name="to_message">Message</string>
     <string name="remove">Remove</string>
+    <string name="messages">Messages</string>
+    <string name="write">Write</string>
+    <string name="failed_create_dialog">Failed to create new dialog</string>
+    <string name="no_messages_chat">No messages yet, write first</string>
+    <string name="no_messages">It\'s empty here,\nyou need to fix it :)</string>
+
+    <!-- Search -->
+    <string name="already_following">You are subscribed</string>
+    <string name="no_content">No content</string>
+    <string name="publishments">publishments: %s</string>
+
+    <!--Comments-->
+    <string name="comments">Comments %d</string><!-- 29.07 %d -->
+    <string name="comments_tag">Comments</string>
+
+    <!--Post Create-->
+    <string name="new_publication">New publication</string>
+    <string name="description">Description</string>
+    <string name="type_description">Type description</string>
+    <string name="publish">Publish</string>
+    <string name="location">Location</string>
+
+    <!--InstaPicker-->
+    <string name="picture_camera_roll">Gallery</string>
+    <string name="picture_camera_roll_num">%1$s (%2$d)</string>
+    <string name="picture_cancel">Cancel</string>
+    <string name="picture_take_picture">Take</string>
+    <string name="picture_rule">Cannot select a picture or a video at the same time</string>
+    <string name="picture_message_max_num">You can only select up to %1$s photos</string>
+    <string name="picture_min_video_num">The minimum selection of videos cannot be less than %1$s</string>
+    <string name="picture_message_video_max_num">You can only select up to %1$s videos</string>
+    <string name="picture_message_audio_max_num">You can only select up to %1$s audio</string>
+    <string name="picture_preview">Preview</string>
+    <string name="picture_please">Please wait…</string>
+    <string name="picture_done_front_num">%1$d/%2$d done</string>
+    <string name="picture_completed">Completed</string>
+    <string name="picture_done">Done</string>
+    <string name="picture_please_select">Please select</string>
+    <string name="picture_empty_title">No videos or photos\n</string>
+    <string name="picture_empty_audio_title">No audio file\n</string>
+    <string name="picture_empty">You can use the camera to take photos or videos</string>
+    <string name="picture_audio_empty">You can use system recording to record audio</string>
+    <string name="picture_min_img_num">The minimum picture selection cannot be less than %1$s</string>
+    <string name="picture_gif_tag">Animation</string>
+    <string name="picture_jurisdiction">Read memory card permission denied</string>
+    <string name="picture_camera">Access to system camera permission denied</string>
+    <string name="picture_audio">Access to system recording permission denied</string>
+    <string name="picture_video_toast">Unable to preview video</string>
+    <string name="picture_record_video">record video</string>
+    <string name="picture_photograph">Photo</string>
+    <string name="picture_long_chart">Long chart</string>
+    <string name="picture_warning">No media files yet! </string>
+    <string name="picture_prompt">Prompt</string>
+    <string name="picture_prompt_content">Save picture to phone? </string>
+    <string name="picture_save_error">Error saving picture</string>
+    <string name="picture_save_success">Picture successfully saved to</string>
+    <string name="picture_all_audio">All audio</string>
+    <string name="picture_tape">Recording</string>
+    <string name="picture_play_audio">Play</string>
+    <string name="picture_stop_audio">Stop</string>
+    <string name="picture_quit_audio">Quit</string>
+    <string name="picture_pause_audio">Pause</string>
+    <string name="picture_error">Picture is corrupt</string>
+    <string name="picture_video_error">Video is corrupt</string>
+    <string name="picture_audio_error">The audio is corrupted</string>
+    <string name="picture_confirm">OK</string>
+    <string name="picture_preview_image_num">%1$d/%2$d</string>
+    <string name="picture_not_crop_data">No crop data available</string>
+    <string name="picture_original_image">Original Image</string>
+    <string name="picture_send">Done</string>
+    <string name="picture_send_num">Done(%1$d/%2$d)</string>
+    <string name="picture_preview_num">Preview(%1$d)</string>
+    <string name="picture_select">Select</string>
+    <string name="picture_data_exception">Get album data exception…</string>
+    <string name="picture_recording_time_is_short">The recording time is too short</string>
+    <string name="picture_photo_camera">Click to take a picture, long press to record</string>
+    <string name="picture_photo_pictures">Click to take a picture</string>
+    <string name="picture_photo_recording">Long press to record</string>
+    <string name="picture_choose_max_seconds">Maximum video selection within %1$ds</string>
+    <string name="picture_choose_min_seconds">Cannot choose a video less than %1$ds</string>
+    <string name="picture_choose_limit_seconds">Only videos from %1$ds to %2$ds can be selected</string>
+    <string name="picture_go_setting">Go to settings</string>
     <string name="gallery">Library</string>
     <string name="photo">Photo</string>
-    <string name="video">Video</string>
-    <string name="cancel2">Cancel</string>
+    <string name="video">video</string>
+    <string name="press_to_record">Press and hold to record video. </string>
+    <string name="alert_record">Video recording takes at least %d seconds. </string>
+    <string name="camera_access">Enable camera access</string>
+    <string name="camera_access_content">Allow access to take photos and videos. </string>
+    <string name="enable">Enable</string>
+    <string name="done">Done</string>
+    <string name="camera_init">Camera initialization…</string>
+    <string name="picture_know">I know</string>
+    <string name="picture_data_null">This is empty…</string>
+    <string name="next">Continue</string>
+    <string name="discard_edits">Discard edits?</string>
+    <string name="discard_edits_alert">If you return now, the image edits will be cancelled. </string>
+    <string name="discard">Discard</string>
+    <string name="next_alert">Continue to the next step after uploading the image! </string>
+    <string name="video_sound_off">Video sound: off</string>
+    <string name="video_sound_on">Video sound: on</string>
+    <string name="trim">Trim</string>
+    <string name="cover">Cover</string>
+    <string name="video_clip_failed">The video clip failed! </string>
+
+    <!-- Post Creation -->
+    <string name="file_type_is_not_supported">File type is not supported (%d)</string>
+
+    <!--Item Announce-->
+    <string name="item_announce_edit">Edit</string>
+    <string name="item_announce_delete">Delete</string>
+    <string name="actions">Actions</string>
+    <string name="likes_arg">Likes: %d</string>
+
+    <!--Categories-->
+    <string name="category_other">Other</string>
+    <string name="category_creativity">Creativity</string>
+    <string name="category_travel">Travel</string>
+    <string name="category_sports">Sports</string>
+    <string name="category_games">Games</string>
+    <string name="category_education">Education</string>
+    <string name="category_food">Food</string>
+    <string name="category_leisure_communication">Leisure/Communication</string>
+
+    <string name="btn_show">Show more</string>
+    <string name="btn_hide">Hide</string>
+    <string name="btn_unjoin">Exit</string>
+    <string name="btn_join">Join</string>
+    <string name="btn_chat">Chat</string>
+    <string name="people">people</string>
+
+    <!--Journal (actions) -->
+    <string name="action_like">liked your post</string>
+    <string name="action_follow">started following you</string>
+    <string name="action_comment">wrote a comment on the post:%s</string>
+    <string name="action_follow_intent">Made a follow request</string>
+    <string name="action_follow_announce">joined the announce</string>
+    <string name="action_like_announce">liked your announce</string>
+
+    <!--search History-->
+    <string name="clear_history">clear</string>
+    <string name="history">Search History</string>
+
+    <string name="cancel">cancel</string>
+
+    <!--Filters-->
+    <string name="filters_title">Filters</string>
+    <string name="filters_apply">Apply</string>
+    <string name="filters_cancel">Cancel</string>
+
+    <!--SharePostPopup-->
+    <string name="share_post_contacts">Contacts</string>
+
+    <string name="filters_online">Online</string>
+    <string name="filters_offline">Offline</string>
+
+    <string name="category">Category</string>
+    <string name="date">Date</string>
+
+    <!--Forgot Password-->
+    <string name="restore_password">Restore password</string>
+    <string name="info_forgot_text">To recover your account password,\n enter your phone number or email address</string>
+    <string name="email_example" translatable="false">example@gmail.com</string>
+    <string name="change_password">Change Password</string>
+    <string name="info_about_change_password">Your password has been successfully changed</string>
+
+    <!-- Contacts -->
+    <string name="invite">Invite</string>
+    <string name="invite_text_arg">Join me on the new social network: %s</string>
+
+    <!-- Create Announce -->
+    <string name="add_photo">Add photo</string>
+    <string name="to_publish">Publish</string>
+    <string name="input_title">Input title</string>
+    <string name="creation">Creation</string>
+    <string name="offline" translatable="false">Offline</string>
+    <string name="online_cap_word" translatable="false">Online</string>
+    <string name="education">Education</string>
+    <string name="link_for_stream">Link for stream</string>
+    <string name="desc_placeholder_hint">What\'s happening?</string>
+    <string name="travels">Travels</string>
+    <string name="food">Food</string>
+    <string name="sport">Sport</string>
+    <string name="leisure_communication">Leisure /\ncommunication</string>
+    <string name="games">Games</string>
+    <string name="other">Other</string>
+    <string name="time">Time</string>
+    <string name="privacy">Privacy</string>
+    <string name="type_privately">Privately</string>
+    <string name="type_for_everyone">For everyone</string>
+    <string name="type_for_followers">Followers</string>
+    <string name="invite_friends">Invite friends</string>
+
+    <string name="select_date">Selected Date</string>
+    <string name="select_time">Selected Time</string>
+    <string name="nav_top">Top</string>
+    <string name="announces_title">announces</string>
+    <string name="profile">Profile</string>
+    <string name="support_chat">Support Chat</string>
+    <string name="advertising_cabinet">Advertising cabinet</string>
+
+    <!-- Popup Help -->
+    <string name="editor_about">About qr\'me</string>
+
+    <!-- Popup FAQ -->
+    <string name="faq">FAQ</string>
+    <string name="faq_title_question_one">Я удалил сообщения. Как восстановить?</string>
+    <string name="faq_text_question_one">
+        Вернуть удалённые сообщения не получится. У агентов Поддержки такой магии тоже нет. Попросите собеседника сообщить вам
+        нужную информацию из переписки или переслать диалоги, если у него они сохранились. За один раз можно отправить до 100 сообщений.
+        Расширения, приложения и сайты, которые обещают просмотр удалённых сообщений или восстановление удалённой переписки — крадут пароли, встраивают рекламу, рассылают
+        вирусы и пр. Используя их, вы рискуете потерять аккаунт и навредить своему устройству.
+    </string>
+    <string name="faq_title_question_two">Как мне включить звуковые уведомления о новых сообщениях?</string>
+    <string name="faq_text_question_two">
+        Увы, эта возможность есть только в полной версии ВК. Но вы можете воспользоваться нашими клиентами vk.com/mobile,
+        в которых есть функция звуковых оповещений. Более того, можно настроить SMS-оповещения здесь.
+    </string>
+    <string name="faq_title_question_three">Как прикрепить к сообщению фотографию или видеозапись?</string>
+    <string name="faq_text_question_three">Нажмите на скрепку под полем для нового сообщения и выберите материалы, которые вы хотите отправить собеседнику.</string>
+    <string name="faq_title_question_four">Как удалить сообщение?</string>
+    <string name="faq_text_question_four">
+        Откройте сообщение, нажмите на дату его получения и выберите «Удалить». В течение 24 часов с момента отправки
+        сообщения вы можете удалить его и у собеседника. Для этого поставьте галочку напротив «Удалить для всех». При следующем удалении система
+        запомнит выбор и галочка уже будет стоять. Однако пересланные сообщения останутся в любом случае.
+    </string>
+    <string name="faq_title_question_five">Как удалить диалог?</string>
+    <string name="faq_text_question_five">Для этого нужно открыть диалог, нажать на его заголовок и выбрать «Очистить диалог».</string>
+    <string name="error_create_announce">Not all data is filled in. The announcement has not been created</string>
+
+    <!-- Maps -->
+    <string name="sorry_no_permission">Sorry, but then you won\'t be able to specify the location</string>
+    <string name="noAdress">The address is not defined</string>
+    <string name="maps_hint">Choose a venue</string>
     <string name="font_example" translatable="false">Aa</string>
-    <string name="root">root</string>
-    <string name="error_permission">Permissions not received</string>
-    <string name="error_save_photo_in_video_folder">You cannot save photos to folders intended for video files</string>
-    <string name="unsupported_media_format">Unsupported media format</string>
-    <string name="add_location">Add location</string>
-    <string name="location_variant">Location</string>
-    <string name="hashtag">Hashtag</string>
-    <string name="reference">Reference</string>
-    <string name="save_photo_default_folder">The photo is saved in the catalog %1$s</string>
-    <string name="failed_to_access_media_file">Failed to access media file</string>
-    <string name="cant_post_without_media">Can\'t export a clip without a main media file</string>
-    <string name="video_build_error">Video build error</string>
-    <string name="video_compilation_canceled">Video compilation canceled</string>
-    <string name="part_n_of_m">Part %d of %d</string>
-    <string name="video_manufacturing_process">Video manufacturing process</string>
-    <string name="waiting_information_story_part1">Preparing a video clip will take a long time</string>
-    <string name="waiting_information_story_part2">We will notify you when the clip is ready</string>
-    <string name="to_previous_screen">To previous screen</string>
-    <string name="information_disable_storage_and_camera">Access to storage and camera denied.\nUnfortunately, you will not be able to select and save media files, take photos and videos</string>
-    <string name="information_disable_storage_picking">Access to storage denied.\nUnfortunately, you will not be able to select media files from external data sources, to change your decision, go to settings</string>
-    <string name="information_disable_camera">Camera access denied.\nUnfortunately, you will not be able to create media files using the camera, to change your decision, go to settings</string>
-    <string name="information_disable_audiotracking">Microphone access denied.\nUnfortunately, you will not be able to record video with audio track</string>
-    <string name="text_adjective">Text</string>
-    <string name="touch_to_enter">Touch to enter</string>
-    <string name="post_for_everyone">Save</string>
-    <string name="video_capture_stopped">Video capture was stopped</string>
-    <string name="notification">Notification</string>
-    <string name="save">Save</string>
-    <string name="story_will_be_storaged">A copy of the clip will be saved in the Gallery</string>
-    <string name="story_wont_be_storaged">A copy of the clip won\'t be saved in the Gallery</string>
-    <string name="post_for_friends">Export</string>
-    <string name="wait_hint_search">Wait, a name search is being performed</string>
-    <string name="result_none">No results found</string>
-    <string name="username_tag">\@%s</string>
-    <string name="error_camera">Camera binding error</string>
-    <string name="error_save_photo">An error occurred while saving the photo</string>
-    <string name="video_capture_end_with_error_arg">Video capture ends with error: %s</string>
-    <string name="error_file_too_large">File can\'t be larger than 300 MB</string>
-    <string name="retry_request">Retry request</string>
-    <string name="error_hint">An error occurred, the download failed</string>
-    <string name="enter_location">Enter location</string>
-    <string name="saved_to_gallery">Saved to Gallery</string>
+
 </resources>

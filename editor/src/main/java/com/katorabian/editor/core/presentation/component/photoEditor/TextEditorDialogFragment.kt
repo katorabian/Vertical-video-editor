@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.appcompat.app.AppCompatActivity
@@ -21,7 +22,7 @@ import com.katorabian.editor.R
 
 class TextEditorDialogFragment : DialogFragment() {
     private var mAddTextEditText: EditText? = null
-    private var mAddTextDoneTextView: TextView? = null
+    private var mAddTextDoneTextView: ImageView? = null
     private var mInputMethodManager: InputMethodManager? = null
     private var mColorCode = 0
     private var mTextEditorListener: TextEditorListener? = null

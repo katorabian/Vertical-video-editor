@@ -2,7 +2,8 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <com.katorabian.photoeditor.PhotoEditorView
         android:id="@+id/photoEditorView"
@@ -69,5 +70,36 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:srcCompat="@drawable/ic_baseline_redo_24"
         app:tint="@color/white" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_text_font_picker"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        app:layout_constraintBottom_toTopOf="@id/rv_text_color_picker"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:layout_height="wrap_content"
+        android:paddingHorizontal="8dp"
+        tools:listitem="@layout/item_font_picker"
+        android:clipToPadding="false"
+        android:clipChildren="false"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_text_color_picker"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:layout_height="wrap_content"
+        android:layout_marginBottom="20dp"
+        android:paddingHorizontal="8dp"
+        tools:listitem="@layout/item_color_picker"
+        android:clipToPadding="false"
+        android:clipChildren="false"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

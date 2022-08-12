@@ -5,14 +5,14 @@
     android:layout_height="wrap_content">
 
     <ImageView
-        android:id="@+id/color_picker_view"
+        android:id="@+id/iv_color_picker"
         android:layout_width="28dp"
         android:layout_height="28dp"
         android:layout_alignParentTop="true"
         android:layout_marginStart="6dp"
-        android:layout_marginTop="15dp"
+        android:layout_marginTop="6dp"
         android:layout_marginEnd="6dp"
-        android:layout_marginBottom="15dp"
+        android:layout_marginBottom="6dp"
         android:padding="1dp"
         android:foreground="@drawable/color_picker_shape"
         tools:text="" />
