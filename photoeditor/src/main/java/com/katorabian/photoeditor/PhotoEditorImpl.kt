@@ -29,8 +29,11 @@ import com.katorabian.photoeditor.shape.ShapeBuilder
  * @since 18/01/2017
  */
 internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
-    builder: PhotoEditor.Builder
+    private val builder: PhotoEditor.Builder
 ) : PhotoEditor {
+    private val textSelectCallback: TextView.() -> Unit = builder.textSelectCallback?: {
+        Log.e(TAG, "textSelect: Работает")
+    }
     private val photoEditorView: PhotoEditorView = builder.photoEditorView
     private val viewState: PhotoEditorViewState = PhotoEditorViewState()
     private val imageView: ImageView? = builder.imageView
@@ -38,11 +41,8 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
     private val drawingView: DrawingView? = builder.drawingView
     private val mBrushDrawingStateListener: BrushDrawingStateListener =
         BrushDrawingStateListener(builder.photoEditorView, viewState)
-    private val mBoxHelper: BoxHelper = BoxHelper(builder.photoEditorView, viewState)
+    private val mBoxHelper: BoxHelper = BoxHelper(builder, viewState)
     private var mOnPhotoEditorListener: OnPhotoEditorListener? = null
-    private val textTapCallback: TextView.() -> Unit = builder.textTapCallback?: {
-        Log.e(TAG, "Работает")
-    }
     private val isTextPinchScalable: Boolean = builder.isTextPinchScalable
     private val mDefaultTextTypeface: Typeface? = builder.textTypeface
     private val mDefaultEmojiTypeface: Typeface? = builder.emojiTypeface
@@ -51,7 +51,7 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
 
     override fun addImage(desiredImage: Bitmap?) {
         val multiTouchListener = getMultiTouchListener(true)
-        val sticker = Sticker(photoEditorView, multiTouchListener, viewState, mGraphicManager)
+        val sticker = Sticker(builder, multiTouchListener, viewState, mGraphicManager)
         sticker.buildView(desiredImage)
         addToEditor(sticker)
     }
@@ -74,12 +74,12 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
         val multiTouchListener = getMultiTouchListener(isTextPinchScalable)
         val textGraphic =
             Text(
-                photoEditorView,
+                builder,
                 multiTouchListener,
                 viewState,
                 mDefaultTextTypeface,
                 mGraphicManager,
-                textTapCallback
+                textSelectCallback,
             )
         textGraphic.buildView(text, styleBuilder)
         addToEditor(textGraphic)
@@ -118,7 +118,7 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
         drawingView?.enableDrawing(false)
         val multiTouchListener = getMultiTouchListener(true)
         val emoji =
-            Emoji(photoEditorView, multiTouchListener, viewState, mGraphicManager, mDefaultEmojiTypeface)
+            Emoji(builder, multiTouchListener, viewState, mGraphicManager, mDefaultEmojiTypeface)
         emoji.buildView(emojiTypeface, emojiName)
         addToEditor(emoji)
     }

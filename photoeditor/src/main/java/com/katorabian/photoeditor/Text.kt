@@ -11,35 +11,35 @@ import android.widget.TextView
  * @author <https:></https:>//github.com/burhanrashid52>
  */
 internal class Text(
-    private val mPhotoEditorView: PhotoEditorView,
+    private val builder: PhotoEditor.Builder,
     private val mMultiTouchListener: MultiTouchListener,
     private val mViewState: PhotoEditorViewState,
     private val mDefaultTextTypeface: Typeface?,
     private val mGraphicManager: GraphicManager
 ) : Graphic(
-    context = mPhotoEditorView.context,
+    context = builder.photoEditorView.context,
     graphicManager = mGraphicManager,
     viewType = ViewType.TEXT,
     layoutId = R.layout.view_photo_editor_text
 ) {
 
     constructor(
-        mPhotoEditorView: PhotoEditorView,
+        builder: PhotoEditor.Builder,
         mMultiTouchListener: MultiTouchListener,
         mViewState: PhotoEditorViewState,
         mDefaultTextTypeface: Typeface?,
         mGraphicManager: GraphicManager,
-        onTextTapCallback: (TextView.() -> Unit)? = null,
+        onTextSelectCallback: (TextView.() -> Unit)? = null,
     ): this(
-        mPhotoEditorView,
+        builder,
         mMultiTouchListener,
         mViewState,
         mDefaultTextTypeface,
         mGraphicManager
     ) {
-        _onTextTapCallback = onTextTapCallback
+        _onTextSelectCallback = onTextSelectCallback
     }
-    private var _onTextTapCallback: (TextView.() -> Unit)? = null
+    private var _onTextSelectCallback: (TextView.() -> Unit)? = null
 
     private var mTextView: TextView? = null
     fun buildView(text: String?, styleBuilder: TextStyleBuilder?) {
@@ -50,7 +50,7 @@ internal class Text(
     }
 
     private fun setupGesture() {
-        val onGestureControl = buildGestureController(mPhotoEditorView, mViewState)
+        val onGestureControl = buildGestureController(builder, mViewState)
         mMultiTouchListener.setOnGestureControl(onGestureControl)
         val rootView = rootView
         rootView.setOnTouchListener(mMultiTouchListener)
@@ -61,15 +61,18 @@ internal class Text(
         mTextView?.run {
             gravity = Gravity.CENTER
             typeface = mDefaultTextTypeface
-            post {
-                _onTextTapCallback?.invoke(this)
+        }
+        rootView.post {
+            mTextView?.let {
+                _onTextSelectCallback?.invoke(it)
             }
         }
     }
 
-    override fun onTextTap(view: View?) {
+    override fun onTextSelect(view: View?) {
+        builder.textUnselectCallback?.invoke()
         (view as? TextView)?.let {
-            _onTextTapCallback?.invoke(it)
+            _onTextSelectCallback?.invoke(it)
         }
     }
 

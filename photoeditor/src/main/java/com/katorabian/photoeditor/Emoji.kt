@@ -11,13 +11,13 @@ import android.widget.TextView
  * @author <https:></https:>//github.com/burhanrashid52>
  */
 internal class Emoji(
-    private val mPhotoEditorView: PhotoEditorView,
+    private val builder: PhotoEditor.Builder,
     private val mMultiTouchListener: MultiTouchListener,
     private val mViewState: PhotoEditorViewState,
     graphicManager: GraphicManager?,
     private val mDefaultEmojiTypeface: Typeface?
 ) : Graphic(
-    context = mPhotoEditorView.context,
+    context = builder.photoEditorView.context,
     graphicManager = graphicManager,
     viewType = ViewType.EMOJI,
     layoutId = R.layout.view_photo_editor_text
@@ -34,7 +34,7 @@ internal class Emoji(
     }
 
     private fun setupGesture() {
-        val onGestureControl = buildGestureController(mPhotoEditorView, mViewState)
+        val onGestureControl = buildGestureController(builder, mViewState)
         mMultiTouchListener.setOnGestureControl(onGestureControl)
         val rootView = rootView
         rootView.setOnTouchListener(mMultiTouchListener)

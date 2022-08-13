@@ -10,12 +10,12 @@ import android.widget.ImageView
  * @author <https:></https:>//github.com/burhanrashid52>
  */
 internal class Sticker(
-    private val mPhotoEditorView: PhotoEditorView,
+    private val builder: PhotoEditor.Builder,
     private val mMultiTouchListener: MultiTouchListener,
     private val mViewState: PhotoEditorViewState,
     graphicManager: GraphicManager?
 ) : Graphic(
-    context = mPhotoEditorView.context,
+    context = builder.photoEditorView.context,
     graphicManager = graphicManager,
     viewType = ViewType.IMAGE,
     layoutId = R.layout.view_photo_editor_image
@@ -26,7 +26,7 @@ internal class Sticker(
     }
 
     private fun setupGesture() {
-        val onGestureControl = buildGestureController(mPhotoEditorView, mViewState)
+        val onGestureControl = buildGestureController(builder, mViewState)
         mMultiTouchListener.setOnGestureControl(onGestureControl)
         val rootView = rootView
         rootView.setOnTouchListener(mMultiTouchListener)

@@ -3,6 +3,7 @@ package com.katorabian.photoeditor
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.TextView
 
 /**
  * Created by Burhanuddin Rashid on 18/05/21.
@@ -10,10 +11,12 @@ import android.widget.ImageView
  * @author <https:></https:>//github.com/burhanrashid52>
  */
 internal class BoxHelper(
-    private val mPhotoEditorView: PhotoEditorView,
+    private val builder: PhotoEditor.Builder,
     private val mViewState: PhotoEditorViewState
 ) {
+    private val mPhotoEditorView: PhotoEditorView = builder.photoEditorView
     fun clearHelperBox() {
+        builder.textUnselectCallback?.invoke()
         for (i in 0 until mPhotoEditorView.childCount) {
             val childAt = mPhotoEditorView.getChildAt(i)
             val frmBorder = childAt.findViewById<FrameLayout>(R.id.frmBorder)
@@ -25,6 +28,7 @@ internal class BoxHelper(
     }
 
     fun clearAllViews(drawingView: DrawingView?) {
+        builder.textUnselectCallback?.invoke()
         for (i in 0 until mViewState.addedViewsCount) {
             mPhotoEditorView.removeView(mViewState.getAddedView(i))
         }

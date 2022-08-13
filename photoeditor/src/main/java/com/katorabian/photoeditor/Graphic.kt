@@ -20,7 +20,7 @@ internal abstract class Graphic(
 
     val rootView: View
 
-    open fun onTextTap(view: View?) {
+    open fun onTextSelect(view: View?) {
         //for showing adapters
     }
 
@@ -59,15 +59,15 @@ internal abstract class Graphic(
 
         if (this is Text) {
             val text = rootView.findViewById<TextView>(R.id.tvPhotoEditorText)
-            text?.let { this@Graphic.onTextTap(it) }
+            text?.let { this@Graphic.onTextSelect(it) }
         }
     }
 
     protected fun buildGestureController(
-        photoEditorView: PhotoEditorView,
+        builder: PhotoEditor.Builder,
         viewState: PhotoEditorViewState
     ): OnGestureControl {
-        val boxHelper = BoxHelper(photoEditorView, viewState)
+        val boxHelper = BoxHelper(builder, viewState)
         return object : OnGestureControl {
             override fun onClick() {
                 boxHelper.clearHelperBox()

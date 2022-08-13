@@ -344,9 +344,18 @@ interface PhotoEditor {
         /**
          * Setup TextView.() -> Unit onSelected callback
          */
-        var textTapCallback: (TextView.() -> Unit)? = null
-        fun setOnTextTapCallback(callback: TextView.() -> Unit): Builder {
-            this.textTapCallback = callback
+        var textSelectCallback: (TextView.() -> Unit)? = null
+        fun setOnTextSelectCallback(callback: TextView.() -> Unit): Builder {
+            this.textSelectCallback = callback
+            return this
+        }
+
+        /**
+         * Setup TextView.() -> Unit onUnselected callback
+         */
+        var textUnselectCallback: (() -> Unit)? = null
+        fun setOnTextUnselectCallback(callback: () -> Unit): Builder {
+            this.textUnselectCallback = callback
             return this
         }
 

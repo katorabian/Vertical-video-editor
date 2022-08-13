@@ -107,8 +107,11 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             .setDefaultTextTypeface(
                 ResourcesCompat.getFont(it, R.font.bangers_regular)
             )
-            .setOnTextTapCallback {
+            .setOnTextSelectCallback {
                 showMessage("Покажем палитру и шрифты")
+            }
+            .setOnTextUnselectCallback {
+                showMessage("Прячем палитру и шрифты")
             }
             .build()
             .also {
