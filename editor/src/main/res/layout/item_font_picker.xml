@@ -28,6 +28,7 @@
         android:padding="1dp"
         android:textSize="12sp"
         android:gravity="center"
+        android:textColor="@color/white"
         android:text="@string/font_example" />
 
 </RelativeLayout>

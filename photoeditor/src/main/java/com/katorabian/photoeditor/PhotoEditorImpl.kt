@@ -32,7 +32,7 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
     private val builder: PhotoEditor.Builder
 ) : PhotoEditor {
     private val textSelectCallback: TextView.() -> Unit = builder.textSelectCallback?: {
-        Log.e(TAG, "textSelect: Работает")
+        Log.e(TAG, "${this::class.java.name}, textSelectCallback: Не работает")
     }
     private val photoEditorView: PhotoEditorView = builder.photoEditorView
     private val viewState: PhotoEditorViewState = PhotoEditorViewState()

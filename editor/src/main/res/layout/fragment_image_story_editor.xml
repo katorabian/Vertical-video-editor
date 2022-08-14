@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools">
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
     <com.katorabian.photoeditor.PhotoEditorView
         android:id="@+id/photoEditorView"
@@ -34,12 +36,105 @@
         android:layout_marginStart="32dp"
         android:layout_marginTop="16dp"
         android:background="@drawable/round_dark_colorless_ripple"
+        android:clickable="true"
         android:contentDescription="@null"
+        android:focusable="true"
+        android:foreground="@drawable/rect_ripple"
         android:padding="10dp"
         app:layout_constraintStart_toEndOf="@id/navigate_up"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_baseline_text_fields_24"
         app:tint="@color/white" />
+
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/group_text_controller"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="invisible"
+        app:constraint_referenced_ids="iv_change_gravity,iv_change_font,tv_change_font,iv_change_background" />
+
+    <ImageView
+        android:id="@+id/iv_change_gravity"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/round_dark_colorless_ripple"
+        android:clickable="true"
+        android:contentDescription="@null"
+        android:focusable="true"
+        android:foreground="@drawable/rect_ripple"
+        android:padding="10dp"
+        app:layout_constraintEnd_toStartOf="@id/iv_change_font"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_baseline_menu_24"
+        app:tint="@color/white" />
+
+    <ImageView
+        android:id="@+id/iv_change_font"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/round_dark_colorless_ripple"
+        android:clickable="true"
+        android:contentDescription="@null"
+        android:focusable="true"
+        android:foreground="@drawable/rect_ripple"
+        android:padding="10dp"
+        app:layout_constraintEnd_toStartOf="@id/iv_change_background"
+        app:layout_constraintStart_toEndOf="@id/iv_change_gravity"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tv_change_font"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_alignParentTop="true"
+        android:gravity="center"
+        android:padding="1dp"
+        android:text="@string/font_example"
+        android:textColor="@color/white"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@id/iv_change_font"
+        app:layout_constraintEnd_toEndOf="@id/iv_change_font"
+        app:layout_constraintStart_toStartOf="@id/iv_change_font"
+        app:layout_constraintTop_toTopOf="@id/iv_change_font" />
+
+    <ImageView
+        android:id="@+id/iv_change_background"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/round_dark_colorless_ripple"
+        android:clickable="true"
+        android:contentDescription="@null"
+        android:focusable="true"
+        android:foreground="@drawable/rect_ripple"
+        android:padding="10dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/iv_change_font"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_baseline_text_background_24"
+        app:tint="@color/white" />
+
+    <ImageView
+        android:id="@+id/iv_done"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:clickable="true"
+        android:contentDescription="@null"
+        android:focusable="true"
+        android:foreground="@drawable/rect_ripple"
+        android:padding="10dp"
+        android:visibility="invisible"
+        app:layout_constraintBottom_toBottomOf="@id/navigate_up"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/navigate_up"
+        app:srcCompat="@drawable/ic_round_accept" />
 
     <ImageView
         android:id="@+id/iv_undo"
@@ -48,12 +143,15 @@
         android:layout_marginEnd="32dp"
         android:layout_marginBottom="16dp"
         android:background="@drawable/round_dark_colorless_ripple"
+        android:clickable="true"
         android:contentDescription="@null"
+        android:focusable="true"
+        android:foreground="@drawable/rect_ripple"
         android:padding="10dp"
         android:paddingStart="8dp"
         android:paddingEnd="12dp"
-        app:layout_constraintEnd_toStartOf="@id/iv_redo"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/iv_redo"
         app:srcCompat="@drawable/ic_baseline_undo_24"
         app:tint="@color/white" />
 
@@ -64,10 +162,13 @@
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="16dp"
         android:background="@drawable/round_dark_colorless_ripple"
+        android:clickable="true"
         android:contentDescription="@null"
+        android:focusable="true"
+        android:foreground="@drawable/rect_ripple"
         android:padding="10dp"
-        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:srcCompat="@drawable/ic_baseline_redo_24"
         app:tint="@color/white" />
 
@@ -75,32 +176,32 @@
         android:id="@+id/rv_text_font_picker"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         app:layout_constraintBottom_toTopOf="@id/rv_text_color_picker"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        tools:layout_height="wrap_content"
         app:layout_goneMarginBottom="80dp"
-        android:paddingHorizontal="8dp"
-        tools:listitem="@layout/item_font_picker"
-        android:clipToPadding="false"
-        android:clipChildren="false"/>
+        tools:layout_height="wrap_content"
+        tools:listitem="@layout/item_font_picker" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_text_color_picker"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="80dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         tools:layout_height="wrap_content"
-        android:layout_marginBottom="80dp"
-        android:paddingHorizontal="8dp"
-        tools:listitem="@layout/item_color_picker"
-        android:clipToPadding="false"
-        android:clipChildren="false"/>
+        tools:listitem="@layout/item_color_picker" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

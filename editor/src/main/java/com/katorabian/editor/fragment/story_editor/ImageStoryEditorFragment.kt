@@ -20,6 +20,7 @@ import com.katorabian.editor.R
 import com.katorabian.editor.TAG
 import com.katorabian.editor.databinding.FragmentImageStoryEditorBinding
 import com.katorabian.editor.core.helpers.PathUtil
+import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getAverageColorByUri
 import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
 import com.katorabian.editor.core.presentation.component.photoEditor.TextEditorDialogFragment
@@ -108,10 +109,18 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                 ResourcesCompat.getFont(it, R.font.bangers_regular)
             )
             .setOnTextSelectCallback {
-                showMessage("Покажем палитру и шрифты")
+                binding.apply {
+                    ivAddText.advVisible(false)
+                    groupTextController.advVisible(true)
+                    ivDone.advVisible(true)
+                }
             }
             .setOnTextUnselectCallback {
-                showMessage("Прячем палитру и шрифты")
+                binding.apply {
+                    ivAddText.advVisible(true)
+                    groupTextController.advVisible(false)
+                    ivDone.advVisible(false)
+                }
             }
             .build()
             .also {
