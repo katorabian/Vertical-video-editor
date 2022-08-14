@@ -3,6 +3,7 @@ package com.katorabian.editor.fragment.story_editor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.util.Log
@@ -21,6 +22,7 @@ import com.katorabian.editor.core.helpers.PathUtil
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getAverageColorByUri
 import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
+import com.katorabian.editor.core.presentation.component.photoEditor.FontPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextColorPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextEditorDialogFragment
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
@@ -44,7 +46,7 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     private var mTxtCurrentTool: TextView? = null
 
     private val textColorPickerAdapter by lazy { TextColorPickerAdapter(activity!!) }
-    private val fontPickerAdapter by lazy { TextColorPickerAdapter(activity!!) }
+    private val fontPickerAdapter by lazy { FontPickerAdapter(activity!!) }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -64,35 +66,33 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         binding.ivDone.setOnClickListener { unselectText() }
 
         binding.rvTextColorPicker.adapter = textColorPickerAdapter
+        binding.rvTextFontPicker.adapter = fontPickerAdapter
 
+        fontPickerAdapter.setOnColorPickerClickListener(fontPickerClickListener)
         binding.ivChangeGravity.setOnClickListener { selectGravity() }
-        binding.ivChangeStyle.setOnClickListener {
-            binding.rvTextFontPicker.scrollToPosition(0)
-            binding.rvTextColorPicker.scrollToPosition(0)
-            textColorPickerAdapter.setOnColorPickerClickListener(
-                object : TextColorPickerAdapter.OnColorPickerClickListener {
-                    override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
-                        mTxtCurrentTool?.setTextColor(colorCode)
-                    }
-                }
-            )
-            binding.rvTextFontPicker.advVisible(true)
-            binding.rvTextColorPicker.advVisible(true)
-        }
-        binding.ivChangeBackground.setOnClickListener {
-            binding.rvTextColorPicker.scrollToPosition(0)
-            textColorPickerAdapter.setOnColorPickerClickListener(
-                object : TextColorPickerAdapter.OnColorPickerClickListener {
-                    override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
-                        mTxtCurrentTool?.background = colorBg
-                    }
-                }
-            )
-            binding.rvTextFontPicker.advVisible(null)
-            binding.rvTextColorPicker.advVisible(true)
-        }
+        binding.ivChangeStyle.setOnClickListener { changeTextStyleClickListener() }
+        binding.ivChangeBackground.setOnClickListener { changeBgClickListener() }
 
         view.post { initPhotoEditor(view.measuredHeight, view.measuredWidth) }
+    }
+
+    private fun changeBgClickListener() {
+        binding.rvTextColorPicker.scrollToPosition(0)
+        textColorPickerAdapter.setOnColorPickerClickListener(
+            bgPickerClickListener
+        )
+        binding.rvTextFontPicker.advVisible(null)
+        binding.rvTextColorPicker.advVisible(true)
+    }
+
+    private fun changeTextStyleClickListener() {
+        binding.rvTextFontPicker.scrollToPosition(0)
+        binding.rvTextColorPicker.scrollToPosition(0)
+        textColorPickerAdapter.setOnColorPickerClickListener(
+            colorPickerClickListener
+        )
+        binding.rvTextFontPicker.advVisible(true)
+        binding.rvTextColorPicker.advVisible(true)
     }
 
     private fun selectGravity() {
@@ -179,17 +179,6 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         }
     }
 
-    private fun showMessage(message: String?) {
-        context.apply {
-            message?.let { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() }
-        }
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
-
     override fun onEditTextChangeListener(rootView: View?, text: String?, colorCode: Int) {
         val textEditorDialogFragment = TextEditorDialogFragment.show(
             requireActivity() as AppCompatActivity,
@@ -208,7 +197,25 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         })
     }
 
+    private val fontPickerClickListener = object : FontPickerAdapter.OnColorPickerClickListener {
+        override fun onFontPickerClickListener(typeface: Typeface) {
+            mTxtCurrentTool?.typeface = typeface
+        }
+    }
 
+    private val bgPickerClickListener =
+        object : TextColorPickerAdapter.OnColorPickerClickListener {
+            override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
+                mTxtCurrentTool?.background = colorBg
+            }
+        }
+
+    private val colorPickerClickListener =
+        object : TextColorPickerAdapter.OnColorPickerClickListener {
+            override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
+                mTxtCurrentTool?.setTextColor(colorCode)
+            }
+        }
 
     override fun onAddViewListener(viewType: ViewType?, numberOfAddedViews: Int) {
         Log.e(TAG, "onAddViewListener() called with: viewType = [$viewType], numberOfAddedViews = [$numberOfAddedViews]")
@@ -230,8 +237,21 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         Log.e(TAG, "onTouchView() called with: event = [$event]")
     }
 
+
+
     private fun goBack() {
         findNavController().popBackStack()
+    }
+
+    private fun showMessage(message: String?) {
+        context.apply {
+            message?.let { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() }
+        }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
 }
