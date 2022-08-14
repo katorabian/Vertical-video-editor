@@ -3,6 +3,7 @@ package com.katorabian.editor.fragment.story_editor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.util.Log
 import android.view.*
@@ -42,7 +43,6 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     private val mPhotoEditor by lazy { buildPhotoEditor() }
     private var mTxtCurrentTool: TextView? = null
 
-    private val bgColorPickerAdapter by lazy { TextColorPickerAdapter(activity!!) }
     private val textColorPickerAdapter by lazy { TextColorPickerAdapter(activity!!) }
     private val fontPickerAdapter by lazy { TextColorPickerAdapter(activity!!) }
 
@@ -61,15 +61,33 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         binding.ivAddText.setOnClickListener { addTextView() }
         binding.ivUndo.setOnClickListener { mPhotoEditor.undo() }
         binding.ivRedo.setOnClickListener { mPhotoEditor.redo() }
+        binding.ivDone.setOnClickListener { unselectText() }
 
         binding.rvTextColorPicker.adapter = textColorPickerAdapter
 
         binding.ivChangeGravity.setOnClickListener { selectGravity() }
         binding.ivChangeStyle.setOnClickListener {
+            binding.rvTextFontPicker.scrollToPosition(0)
+            binding.rvTextColorPicker.scrollToPosition(0)
+            textColorPickerAdapter.setOnColorPickerClickListener(
+                object : TextColorPickerAdapter.OnColorPickerClickListener {
+                    override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
+                        mTxtCurrentTool?.setTextColor(colorCode)
+                    }
+                }
+            )
             binding.rvTextFontPicker.advVisible(true)
             binding.rvTextColorPicker.advVisible(true)
         }
         binding.ivChangeBackground.setOnClickListener {
+            binding.rvTextColorPicker.scrollToPosition(0)
+            textColorPickerAdapter.setOnColorPickerClickListener(
+                object : TextColorPickerAdapter.OnColorPickerClickListener {
+                    override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
+                        mTxtCurrentTool?.background = colorBg
+                    }
+                }
+            )
             binding.rvTextFontPicker.advVisible(null)
             binding.rvTextColorPicker.advVisible(true)
         }
@@ -119,9 +137,6 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                 override fun onDone(inputText: String?, colorCode: Int) {
                     val styleBuilder = TextStyleBuilder()
                     styleBuilder.withTextColor(colorCode)
-                    styleBuilder.withBackgroundDrawable(
-                        resources.getDrawable(R.drawable.dark_button_general, null)
-                    )
                     mPhotoEditor.addText(inputText, styleBuilder)
                 }
             }
@@ -145,17 +160,23 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                 }
             }
             .setOnTextUnselectCallback {
-                binding.apply {
-                    ivAddText.advVisible(true)
-                    groupTextController.advVisible(false)
-                    ivDone.advVisible(false)
-                }
+                unselectText()
                 mTxtCurrentTool = null
             }
             .build()
             .also {
                 it.setOnPhotoEditorListener(this@ImageStoryEditorFragment)
             }
+    }
+
+    private fun unselectText() {
+        binding.apply {
+            ivAddText.advVisible(true)
+            groupTextController.advVisible(false)
+            ivDone.advVisible(false)
+            rvTextColorPicker.advVisible(null)
+            rvTextFontPicker.advVisible(null)
+        }
     }
 
     private fun showMessage(message: String?) {

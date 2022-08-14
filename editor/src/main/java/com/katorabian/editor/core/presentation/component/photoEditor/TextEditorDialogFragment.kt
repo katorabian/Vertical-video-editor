@@ -3,6 +3,7 @@ package com.katorabian.editor.core.presentation.component.photoEditor
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.LayoutInflater
@@ -68,7 +69,7 @@ class TextEditorDialogFragment : DialogFragment() {
         //This listener will change the text color when clicked on any color from picker
         colorPickerAdapter.setOnColorPickerClickListener(
             object : TextColorPickerAdapter.OnColorPickerClickListener {
-                override fun onColorPickerClickListener(colorCode: Int) {
+                override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
                     mColorCode = colorCode
                     mAddTextEditText!!.setTextColor(colorCode)
                 }
