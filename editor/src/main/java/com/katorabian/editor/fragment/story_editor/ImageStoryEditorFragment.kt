@@ -1,16 +1,21 @@
 package com.katorabian.editor.fragment.story_editor
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.*
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
@@ -22,15 +27,14 @@ import com.katorabian.editor.core.helpers.PathUtil
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getAverageColorByUri
 import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
+import com.katorabian.editor.core.presentation.component.photoEditor.FileSaveHelper
 import com.katorabian.editor.core.presentation.component.photoEditor.FontPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextColorPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextEditorDialogFragment
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
-import com.katorabian.photoeditor.OnPhotoEditorListener
-import com.katorabian.photoeditor.PhotoEditor
-import com.katorabian.photoeditor.TextStyleBuilder
-import com.katorabian.photoeditor.ViewType
+import com.katorabian.photoeditor.*
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
+import java.lang.Exception
 
 
 class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
@@ -48,6 +52,11 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     private val textColorPickerAdapter by lazy { TextColorPickerAdapter(activity!!) }
     private val fontPickerAdapter by lazy { FontPickerAdapter(activity!!) }
 
+    private val mSaveFileHelper: FileSaveHelper by lazy {
+        FileSaveHelper(requireActivity() as AppCompatActivity)
+    }
+    var mSaveImageUri: Uri? = null
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -63,7 +72,10 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         binding.ivAddText.setOnClickListener { addTextView() }
         binding.ivUndo.setOnClickListener { mPhotoEditor.undo() }
         binding.ivRedo.setOnClickListener { mPhotoEditor.redo() }
-        binding.ivDone.setOnClickListener { unselectText() }
+        binding.ivDone.setOnClickListener {
+            if (binding.groupTextController.visibility == View.VISIBLE) unselectText()
+            else saveImage()
+        }
 
         binding.rvTextColorPicker.adapter = textColorPickerAdapter
         binding.rvTextFontPicker.adapter = fontPickerAdapter
@@ -156,7 +168,6 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                 binding.apply {
                     ivAddText.advVisible(false)
                     groupTextController.advVisible(true)
-                    ivDone.advVisible(true)
                 }
             }
             .setOnTextUnselectCallback {
@@ -173,7 +184,6 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         binding.apply {
             ivAddText.advVisible(true)
             groupTextController.advVisible(false)
-            ivDone.advVisible(false)
             rvTextColorPicker.advVisible(null)
             rvTextFontPicker.advVisible(null)
         }
@@ -235,6 +245,57 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
 
     override fun onTouchSourceImage(event: MotionEvent?) {
         Log.e(TAG, "onTouchView() called with: event = [$event]")
+    }
+
+    @RequiresPermission(allOf = [Manifest.permission.WRITE_EXTERNAL_STORAGE])
+    private fun saveImage() {
+        val fileName = System.currentTimeMillis().toString() + ".png"
+        val hasStoragePermission = ContextCompat.checkSelfPermission(
+            requireActivity(),
+            Manifest.permission.WRITE_EXTERNAL_STORAGE
+        ) == PackageManager.PERMISSION_GRANTED
+        activity?.let {
+            if (hasStoragePermission || FileSaveHelper.isSdkHigherThan28()) {
+//                showMessage("Saving...")
+                mSaveFileHelper.createFile(fileName, object : FileSaveHelper.OnFileCreateResult {
+
+                    @RequiresPermission(allOf = [Manifest.permission.WRITE_EXTERNAL_STORAGE])
+                    override fun onFileCreateResult(
+                        created: Boolean,
+                        filePath: String?,
+                        error: String?,
+                        uri: Uri?
+                    ) {
+                        if (created && filePath != null) {
+                            val saveSettings = SaveSettings.Builder()
+                                .setClearViewsEnabled(true)
+                                .setTransparencyEnabled(true)
+                                .build()
+
+                            mPhotoEditor.saveAsFile(
+                                filePath,
+                                saveSettings,
+                                object : PhotoEditor.OnSaveListener {
+                                    override fun onSuccess(imagePath: String) {
+                                        mSaveFileHelper.notifyThatFileIsNowPubliclyAvailable(
+                                            it.contentResolver
+                                        )
+                                        mSaveImageUri = uri
+                                        //TODO Send image here
+//                                        binding.photoEditorView.source.setImageURI(mSaveImageUri)
+                                    }
+
+                                    override fun onFailure(exception: Exception) {
+                                        showMessage(getString(R.string.smth_get_wrong))
+                                    }
+                                })
+                        } else {
+                            error?.let { showMessage(error) }
+                        }
+                    }
+                })
+            }
+        }
     }
 
 

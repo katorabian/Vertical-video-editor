@@ -130,7 +130,7 @@
         android:focusable="true"
         android:foreground="@drawable/rect_ripple"
         android:padding="10dp"
-        android:visibility="invisible"
+        android:elevation="6dp"
         app:layout_constraintBottom_toBottomOf="@id/navigate_up"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/navigate_up"
