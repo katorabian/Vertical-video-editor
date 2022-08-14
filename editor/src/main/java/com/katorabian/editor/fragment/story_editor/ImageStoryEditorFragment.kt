@@ -23,6 +23,9 @@ import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.R
 import com.katorabian.editor.TAG
 import com.katorabian.editor.databinding.FragmentImageStoryEditorBinding
+import com.katorabian.editor.model.EMPTY_STRING
+import com.katorabian.editor.model.entity.enums.PostDimension
+import com.katorabian.editor.model.entity.enums.PostType
 import com.katorabian.editor.core.helpers.PathUtil
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getAverageColorByUri
@@ -32,7 +35,9 @@ import com.katorabian.editor.core.presentation.component.photoEditor.FontPickerA
 import com.katorabian.editor.core.presentation.component.photoEditor.TextColorPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextEditorDialogFragment
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
+import com.katorabian.editor.fragment.story_editor.UserPostsViewModel
 import com.katorabian.photoeditor.*
+import kotlinx.coroutines.*
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
 import java.lang.Exception
 
@@ -42,6 +47,7 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     private val image by lazy { safeArgs.image }
 
     private val systemViewModel by sharedViewModel<SystemViewModel>()
+    private val postsViewModel by sharedViewModel<UserPostsViewModel>()
 
     private var _binding: FragmentImageStoryEditorBinding? = null
     private val binding get() = _binding!!
@@ -268,7 +274,7 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                     ) {
                         if (created && filePath != null) {
                             val saveSettings = SaveSettings.Builder()
-                                .setClearViewsEnabled(true)
+                                .setClearViewsEnabled(false)
                                 .setTransparencyEnabled(true)
                                 .build()
 
@@ -281,7 +287,15 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                                             it.contentResolver
                                         )
                                         mSaveImageUri = uri
-                                        //TODO Send image here
+                                        CoroutineScope(Dispatchers.Default).launch {
+                                            delay(100)
+                                            withContext(Dispatchers.Main) {
+                                                PathUtil.getPath(requireContext(), uri!!)?.let {
+                                                    createPost(it)
+                                                }
+                                            }
+                                        }
+                                        //TODO disable button while loading
 //                                        binding.photoEditorView.source.setImageURI(mSaveImageUri)
                                     }
 
@@ -295,6 +309,35 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                     }
                 })
             }
+        }
+    }
+
+
+
+    private fun createPost(path: String) {
+        postsViewModel.createPost(
+            PostDimension.VERTICAL,
+            PostType.STORY,
+            EMPTY_STRING
+        ) {
+            if (it?.success == true && it.message != null) {
+                uploadMediaContent(it.message, listOf(path))
+            }
+        }
+    }
+    //todo:change
+    private fun uploadMediaContent(postId: String, paths: List<String>) {
+        postsViewModel.loadListOfPostMedia(binding.root.resources, postId, paths) {
+            if (it?.success == true) postPublish(postId)
+            else showMessage(it?.message)
+        }
+    }
+
+    private fun postPublish(postId: String) {
+        postsViewModel.publishPost(postId) {
+            if (it?.success == true) {
+                findNavController().popBackStack(R.id.nav_home, false)
+            } else showMessage(resources.getString(R.string.smth_get_wrong))
         }
     }
 
