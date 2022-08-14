@@ -5,10 +5,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.MotionEvent
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -23,6 +20,7 @@ import com.katorabian.editor.core.helpers.PathUtil
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getAverageColorByUri
 import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
+import com.katorabian.editor.core.presentation.component.photoEditor.TextColorPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextEditorDialogFragment
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
 import com.katorabian.photoeditor.OnPhotoEditorListener
@@ -44,6 +42,10 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     private val mPhotoEditor by lazy { buildPhotoEditor() }
     private var mTxtCurrentTool: TextView? = null
 
+    private val bgColorPickerAdapter by lazy { TextColorPickerAdapter(activity!!) }
+    private val textColorPickerAdapter by lazy { TextColorPickerAdapter(activity!!) }
+    private val fontPickerAdapter by lazy { TextColorPickerAdapter(activity!!) }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -60,7 +62,34 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         binding.ivUndo.setOnClickListener { mPhotoEditor.undo() }
         binding.ivRedo.setOnClickListener { mPhotoEditor.redo() }
 
+        binding.rvTextColorPicker.adapter = textColorPickerAdapter
+
+        binding.ivChangeGravity.setOnClickListener { selectGravity() }
+        binding.ivChangeStyle.setOnClickListener {
+            binding.rvTextFontPicker.advVisible(true)
+            binding.rvTextColorPicker.advVisible(true)
+        }
+        binding.ivChangeBackground.setOnClickListener {
+            binding.rvTextFontPicker.advVisible(null)
+            binding.rvTextColorPicker.advVisible(true)
+        }
+
         view.post { initPhotoEditor(view.measuredHeight, view.measuredWidth) }
+    }
+
+    private fun selectGravity() {
+        binding.rvTextFontPicker.advVisible(null)
+        binding.rvTextColorPicker.advVisible(null)
+        mTxtCurrentTool?.apply {
+            when (gravity) {
+                Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL ->
+                    gravity = Gravity.END or Gravity.CENTER_VERTICAL
+                Gravity.END or Gravity.CENTER_VERTICAL ->
+                    gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                Gravity.START or Gravity.CENTER_VERTICAL ->
+                    gravity = Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL
+            }
+        }
     }
 
     private fun initPhotoEditor(height: Int, width: Int) {
@@ -94,7 +123,6 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                         resources.getDrawable(R.drawable.dark_button_general, null)
                     )
                     mPhotoEditor.addText(inputText, styleBuilder)
-                    mTxtCurrentTool?.setText("Ваш текст")
                 }
             }
         )
@@ -109,6 +137,7 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                 ResourcesCompat.getFont(it, R.font.bangers_regular)
             )
             .setOnTextSelectCallback {
+                mTxtCurrentTool = this
                 binding.apply {
                     ivAddText.advVisible(false)
                     groupTextController.advVisible(true)
@@ -121,6 +150,7 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                     groupTextController.advVisible(false)
                     ivDone.advVisible(false)
                 }
+                mTxtCurrentTool = null
             }
             .build()
             .also {
@@ -153,7 +183,6 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                 if (rootView != null) {
                     mPhotoEditor.editText(rootView, inputText, styleBuilder)
                 }
-                mTxtCurrentTool?.setText("R.string.label_text")
             }
         })
     }
