@@ -5,7 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clipChildren="false"
-    android:clipToPadding="false">
+    android:clipToPadding="false"
+    tools:context="com.katorabian.editor.fragment.story_editor.ImageStoryEditorFragment">
 
     <com.katorabian.photoeditor.PhotoEditorView
         android:id="@+id/photoEditorView"
