@@ -187,7 +187,7 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     }
 
     private fun unselectText() {
-        binding.apply {
+        _binding?.apply {
             ivAddText.advVisible(true)
             groupTextController.advVisible(false)
             rvTextColorPicker.advVisible(null)
