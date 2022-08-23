@@ -9,6 +9,7 @@ import android.net.Uri
 import android.text.TextUtils
 import android.util.Log
 import android.view.GestureDetector
+import android.view.TextureView
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
@@ -38,6 +39,7 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
     private val photoEditorView: PhotoEditorView = builder.photoEditorView
     private val viewState: PhotoEditorViewState = PhotoEditorViewState()
     private val imageView: ImageView? = builder.imageView
+    private val textureView: TextureView? = builder.textureView
     private val deleteView: View? = builder.deleteView
     private val drawingView: DrawingView? = builder.drawingView
     private val mBrushDrawingStateListener: BrushDrawingStateListener =

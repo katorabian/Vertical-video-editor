@@ -140,9 +140,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             )
             Canvas(bitmap).drawColor(averageColor)
             binding.photoEditorView.source.setImageBitmap(bitmap)
-            mPhotoEditor.addVideo(
-                playerManager, video.uri
-            )
+            mPhotoEditor.addVideo(playerManager, video.uri)
         }
     }
 
