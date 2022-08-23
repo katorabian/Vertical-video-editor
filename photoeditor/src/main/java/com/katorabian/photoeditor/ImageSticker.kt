@@ -1,6 +1,9 @@
 package com.katorabian.photoeditor
 
 import android.graphics.Bitmap
+import android.net.Uri
+import android.view.SurfaceView
+import android.view.TextureView
 import android.view.View
 import android.widget.ImageView
 
@@ -9,7 +12,7 @@ import android.widget.ImageView
  *
  * @author <https:></https:>//github.com/burhanrashid52>
  */
-internal class Sticker(
+internal class ImageSticker(
     private val builder: PhotoEditor.Builder,
     private val mMultiTouchListener: MultiTouchListener,
     private val mViewState: PhotoEditorViewState,

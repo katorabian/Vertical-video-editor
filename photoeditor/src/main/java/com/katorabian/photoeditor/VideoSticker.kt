@@ -1,0 +1,44 @@
+package com.katorabian.photoeditor
+
+import android.net.Uri
+import android.view.TextureView
+import android.view.View
+
+/**
+ * Created by Burhanuddin Rashid on 14/05/21.
+ *
+ * @author <https:></https:>//github.com/burhanrashid52>
+ */
+internal class VideoSticker(
+    private val builder: PhotoEditor.Builder,
+    private val mMultiTouchListener: MultiTouchListener,
+    private val mViewState: PhotoEditorViewState,
+    graphicManager: GraphicManager?
+) : Graphic(
+    context = builder.photoEditorView.context,
+    graphicManager = graphicManager,
+    viewType = ViewType.VIDEO,
+    layoutId = R.layout.view_photo_editor_video
+) {
+    private var textureView: TextureView? = null
+    fun buildView(playerManager: PlayerManager, videoUri: Uri) {
+        textureView?.let {
+            playerManager.bindTextureViewWithVideo(it, videoUri, false)
+        }
+    }
+
+    private fun setupGesture() {
+        val onGestureControl = buildGestureController(builder, mViewState)
+        mMultiTouchListener.setOnGestureControl(onGestureControl)
+        val rootView = rootView
+        rootView.setOnTouchListener(mMultiTouchListener)
+    }
+
+    override fun setupView(rootView: View) {
+        textureView = rootView.findViewById(R.id.texturePhotoEditorVideo)
+    }
+
+    init {
+        setupGesture()
+    }
+}

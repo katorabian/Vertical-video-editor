@@ -3,6 +3,7 @@ package com.katorabian.editor.core.helpers
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -17,18 +18,24 @@ import android.text.style.ForegroundColorSpan
 import android.util.Log
 import android.util.TypedValue
 import android.view.MotionEvent
+import android.view.TextureView
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.annotation.AttrRes
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
+import androidx.recyclerview.widget.DividerItemDecoration
+import androidx.recyclerview.widget.RecyclerView
 import com.ablanco.zoomy.Zoomy
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
@@ -37,9 +44,11 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.CustomViewTarget
 import com.bumptech.glide.request.target.Target
+import com.bumptech.glide.request.transition.Transition
 import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
-import com.katorabian.editor.fragment.story_editor.ImageStoryEditorFragment
+import com.katorabian.editor.data.model.AttachmentModel
+import com.katorabian.editor.data.model.PostItemModel
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
 
 object UiHelper {
@@ -84,6 +93,14 @@ object UiHelper {
         }
     }
 
+    fun View.dialogRoundedReflectedWithCurrentTheme(systemViewModel: SystemViewModel) = apply {
+        when (systemViewModel.getSelectedTheme()) {
+            R.style.Theme_editor_Custom -> setBackgroundResource(R.drawable.dialog_rounded_bt)
+            R.style.Theme_editor_Light -> setBackgroundResource(R.drawable.dialog_rounded_wt)
+            R.style.Theme_editor_Dark -> setBackgroundResource(R.drawable.dialog_rounded_bt)
+        }
+    }
+
     fun View.advVisible(_visibility: Boolean?) {
         visibility =
             if (_visibility == true) View.VISIBLE
@@ -110,7 +127,7 @@ object UiHelper {
             .load(
                 when (uri) {
                     is Uri -> uri
-                    else -> "${BuildConfig.editor_BASE_URL}$uri"
+                    else -> "${BuildConfig.editor_BASE_URL_DOMAIN}$uri"
                 }
             )
             .placeholder(placeHolderId)
@@ -123,6 +140,7 @@ object UiHelper {
             .load(bitmap)
             .into(this)
     }
+
     fun ImageView.loadPic(drawable: Drawable?) {
         Glide
             .with(context)
@@ -224,6 +242,41 @@ object UiHelper {
         glideBuilder.into(this)
     }
 
+
+    fun ImageView.loadPic(
+        attachment: AttachmentModel?,
+        errorPlaceHolder: TextView,
+        textureView: TextureView? = null,
+        onThumbnailLoaded: () -> Unit = {}
+    ) {
+        attachment?.urlCompressed()?.let { url ->
+            Glide
+                .with(context)
+                .asBitmap()
+                .load(url)
+                .into(object : CustomViewTarget<ImageView, Bitmap>(this) {
+                    override fun onLoadFailed(errorDrawable: Drawable?) {
+                        errorPlaceHolder.advVisible(true)
+                        textureView?.advVisible(null)
+                    }
+
+                    override fun onResourceReady(
+                        resource: Bitmap,
+                        transition: Transition<in Bitmap>?
+                    ) {
+                        errorPlaceHolder.advVisible(null)
+                        setImageBitmap(resource)
+                        post { onThumbnailLoaded() }
+                    }
+
+                    override fun onResourceCleared(placeholder: Drawable?) {
+                        errorPlaceHolder.advVisible(null)
+                        textureView?.advVisible(null)
+                        setImageDrawable(null)
+                    }
+                })
+        }
+    }
 
     fun View.addZooming() = Zoomy.Builder(context as AppCompatActivity).target(this).register()
     fun View.addDoubleTapListener(onDt: () -> Unit) =
@@ -327,11 +380,10 @@ object UiHelper {
     fun Context.themeColor(
         @AttrRes themeAttrId: Int
     ): Int {
-        return obtainStyledAttributes(
-            intArrayOf(themeAttrId)
-        ).use {
-            it.getColor(0, Color.MAGENTA)
-        }
+        val typedArray = obtainStyledAttributes(intArrayOf(themeAttrId))
+        val color = typedArray.getColor(0, Color.MAGENTA)
+        typedArray.recycle()
+        return color
     }
 
     @ColorInt
@@ -348,34 +400,85 @@ object UiHelper {
 
     @ColorInt
     fun getAverageColorByUri(context: Context, imageUri: Uri): Int {
-        val bitmap: Bitmap = BitmapFactory.decodeFile(
-            PathUtil.getPath(context, imageUri)
-        )
-        var alphaBucket: Long = 0
-        var redBucket: Long = 0
-        var greenBucket: Long = 0
-        var blueBucket: Long = 0
-        var pixelCount: Long = 0
+        return kotlin.runCatching {
+            val bitmap: Bitmap = BitmapFactory.decodeFile(
+                PathUtil.getPath(context, imageUri)
+            )
+            var alphaBucket: Long = 0
+            var redBucket: Long = 0
+            var greenBucket: Long = 0
+            var blueBucket: Long = 0
+            var pixelCount: Long = 0
 
-        for (y in 0 until bitmap.height step 64) {
-            for (x in 0 until bitmap.width step 64) {
-                @ColorInt
-                val c: Int = bitmap.getPixel(x, y)
-                pixelCount++
-                alphaBucket += Color.alpha(c)
-                redBucket += Color.red(c)
-                greenBucket += Color.green(c)
-                blueBucket += Color.blue(c)
-                // does alpha matter?
+            for (y in 0 until bitmap.height step 64) {
+                for (x in 0 until bitmap.width step 64) {
+                    @ColorInt
+                    val c: Int = bitmap.getPixel(x, y)
+                    pixelCount++
+                    alphaBucket += Color.alpha(c)
+                    redBucket += Color.red(c)
+                    greenBucket += Color.green(c)
+                    blueBucket += Color.blue(c)
+                    // does alpha matter?
+                }
             }
-        }
 
-        return Color.argb(
-            alphaBucket.toFloat() / pixelCount,
-            redBucket.toFloat() / pixelCount,
-            greenBucket.toFloat() / pixelCount,
-            blueBucket.toFloat() / pixelCount
-        )
+            Color.argb(
+                alphaBucket.toFloat() / pixelCount,
+                redBucket.toFloat() / pixelCount,
+                greenBucket.toFloat() / pixelCount,
+                blueBucket.toFloat() / pixelCount
+            )
+        }.getOrDefault(Color.WHITE)
     }
 
+    fun View.deleteFocus() {
+        this.isEnabled = false
+        this.isEnabled = true
+    }
+
+    fun Context.openLinkSmart(
+        uri: String,
+        marketPackage: String
+    ) {
+        kotlin.runCatching {
+            ContextCompat.startActivity(this, createDeeplink(uri, marketPackage), null)
+        }.onFailure {
+            ContextCompat.startActivity(this, createDeeplink(uri), null)
+        }
+    }
+
+
+    private fun createDeeplink(
+        uri: String,
+        marketPackage: String? = null
+    ) = Intent(Intent.ACTION_VIEW).apply {
+        data = Uri.parse(uri)
+        marketPackage?.let { setPackage(it) }
+    }
+
+    fun Context.showToast(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
+    fun Fragment.showToast(message: String) {
+        requireContext().showToast(message)
+    }
+
+    fun RecyclerView.addItemDecorationDrawable(decoration: Int) {
+        context?.let main@{ context ->
+            DividerItemDecoration(context, DividerItemDecoration.VERTICAL).let {
+                it.setDrawable(ContextCompat.getDrawable(context, decoration) ?: return@main)
+                addItemDecoration(it)
+            }
+        }
+    }
+
+    fun ImageView.setImageDrawableLike(like: Boolean) {
+        val drawableRes = if (like)
+            R.drawable.ic_like_filled
+        else
+            R.drawable.ic_like
+        setImageDrawable(ContextCompat.getDrawable(context, drawableRes))
+    }
 }

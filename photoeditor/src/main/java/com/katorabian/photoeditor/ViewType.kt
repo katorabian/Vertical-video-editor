@@ -14,5 +14,6 @@ enum class ViewType {
     BRUSH_DRAWING,
     TEXT,
     IMAGE,
+    VIDEO,
     EMOJI
 }

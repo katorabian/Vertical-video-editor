@@ -3,7 +3,6 @@ package com.katorabian.editor.fragment.story_editor
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
@@ -39,7 +38,6 @@ import com.katorabian.editor.fragment.story_editor.UserPostsViewModel
 import com.katorabian.photoeditor.*
 import kotlinx.coroutines.*
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
-import java.lang.Exception
 
 
 class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
@@ -58,6 +56,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     private val textColorPickerAdapter by lazy { TextColorPickerAdapter(activity!!) }
     private val fontPickerAdapter by lazy { FontPickerAdapter(activity!!) }
 
+    private val playerManager by lazy { PlayerManager() }
     private val mSaveFileHelper: FileSaveHelper by lazy {
         FileSaveHelper(requireActivity() as AppCompatActivity)
     }
@@ -141,10 +140,8 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             )
             Canvas(bitmap).drawColor(averageColor)
             binding.photoEditorView.source.setImageBitmap(bitmap)
-            mPhotoEditor.addImage(
-                BitmapFactory.decodeFile(
-                    PathUtil.getPath(requireContext(), video.uri)
-                )
+            mPhotoEditor.addVideo(
+                playerManager, video.uri
             )
         }
     }

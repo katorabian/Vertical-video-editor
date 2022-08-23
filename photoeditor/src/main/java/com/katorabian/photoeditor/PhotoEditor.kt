@@ -5,6 +5,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Typeface
+import android.net.Uri
+import android.view.TextureView
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
@@ -26,6 +28,7 @@ interface PhotoEditor {
      * @param desiredImage bitmap image you want to add
      */
     fun addImage(desiredImage: Bitmap?)
+    fun addVideo(playerManager: PlayerManager, videoUri: Uri)
 
     /**
      * This add the text on the [PhotoEditorView] with provided parameters
@@ -288,6 +291,8 @@ interface PhotoEditor {
     class Builder(var context: Context, var photoEditorView: PhotoEditorView) {
         @JvmField
         var imageView: ImageView? = null
+        @JvmField
+        var textureView: TextureView? = null
         @JvmField
         var deleteView: View? = null
         @JvmField

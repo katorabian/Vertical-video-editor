@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Typeface
+import android.net.Uri
 import android.text.TextUtils
 import android.util.Log
 import android.view.GestureDetector
@@ -51,8 +52,15 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
 
     override fun addImage(desiredImage: Bitmap?) {
         val multiTouchListener = getMultiTouchListener(true)
-        val sticker = Sticker(builder, multiTouchListener, viewState, mGraphicManager)
+        val sticker = ImageSticker(builder, multiTouchListener, viewState, mGraphicManager)
         sticker.buildView(desiredImage)
+        addToEditor(sticker)
+    }
+
+    override fun addVideo(playerManager: PlayerManager, videoUri: Uri) {
+        val multiTouchListener = getMultiTouchListener(true)
+        val sticker = VideoSticker(builder, multiTouchListener, viewState, mGraphicManager)
+        sticker.buildView(playerManager, videoUri)
         addToEditor(sticker)
     }
 
