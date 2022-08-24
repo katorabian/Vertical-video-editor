@@ -29,6 +29,7 @@ interface PhotoEditor {
      */
     fun addImage(desiredImage: Bitmap?)
     fun addVideo(playerManager: PlayerManager, videoUri: Uri)
+    fun getVideoView(): TextureView?
 
     /**
      * This add the text on the [PhotoEditorView] with provided parameters

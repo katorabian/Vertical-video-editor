@@ -62,6 +62,11 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     }
     var mSaveImageUri: Uri? = null
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        lifecycle.addObserver(playerManager)
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -79,10 +84,18 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         binding.ivRedo.setOnClickListener { mPhotoEditor.redo() }
         binding.ivDone.setOnClickListener {
             if (binding.groupTextController.visibility == View.VISIBLE) unselectText()
-            else saveImage()
-            /** TODO
-             * нужно заменить сохранение фото на создание видео
-             * и добавить возможность добавлять SurfaceView так же как сейчас добавляется imageView */
+//            else saveImage()
+            else {
+                /** TODO
+                 * нужно заменить сохранение фото на создание видео
+                 * и добавить возможность добавлять SurfaceView так же как сейчас добавляется imageView
+                 *
+                 * Получаем поворот и множитель масштаба
+                 * */
+                (mPhotoEditor.getVideoView()?.parent?.parent as ViewGroup).let {
+                    showMessage("rotation ${it.rotation}, scale ${it.scaleX}:${it.scaleY}")
+                }
+            }
         }
 
         binding.rvTextColorPicker.adapter = textColorPickerAdapter
@@ -349,6 +362,11 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         context.apply {
             message?.let { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() }
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        lifecycle.removeObserver(playerManager)
     }
 
     override fun onDestroyView() {

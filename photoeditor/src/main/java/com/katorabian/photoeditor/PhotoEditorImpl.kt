@@ -52,6 +52,8 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
     private val mGraphicManager: GraphicManager = GraphicManager(builder.photoEditorView, viewState)
     private val context: Context = builder.context
 
+    override fun getVideoView(): TextureView? = photoEditorView.findViewById<TextureView>(R.id.texturePhotoEditorVideo)
+
     override fun addImage(desiredImage: Bitmap?) {
         val multiTouchListener = getMultiTouchListener(true)
         val sticker = ImageSticker(builder, multiTouchListener, viewState, mGraphicManager)
