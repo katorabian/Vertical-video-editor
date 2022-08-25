@@ -385,13 +385,23 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             path.mkdirs()
             val newFile = File(newFilePath, "newStory.mp4")
 
-            Log.e("video", averageColorString)
+
+            val videoView = kotlin.runCatching {
+                mPhotoEditor.getVideoView()?.parent?.parent as ViewGroup
+            }.getOrElse {
+                showMessage("path == null")
+                return@let
+            }
+            val rootView = binding.root
+
             val text =
                 "ffmpeg -y -i ${fileCopy.absolutePath} " +
-                "-vf pad=1920:1080:(ow-iw)/2:(oh-ih)/2:$averageColorString " +
+//                "-vf pad=1920:1080:(ow-iw)/2:(oh-ih)/2:$averageColorString " +
+                "-vf pad=${videoView.width}:${videoView.height}:${rootView.width}:${rootView.height/2}:$averageColorString " +
                 "-preset superfast ${newFile.absolutePath}"
             val commands = text.split(" ").toTypedArray()
             myRxFFmpegSubscriber = MyRxFFmpegSubscriber(this) {
+                mPhotoEditor.clearAllViews()
                 mPhotoEditor.addVideo(playerManager, Uri.parse(newFile.absolutePath))
             }
 
