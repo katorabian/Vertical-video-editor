@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.net.Uri
@@ -67,6 +68,9 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         FileSaveHelper(requireActivity() as AppCompatActivity)
     }
     var mSaveImageUri: Uri? = null
+    private var averageColor: Int = 0x000000
+    private val averageColorString: String
+        get() = String.format("#%06X", 0xFFFFFF and averageColor).replace("#", "").toLowerCase()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -152,7 +156,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     }
 
     private fun initPhotoEditor(height: Int, width: Int) {
-        val averageColor = getAverageColorByUri(binding.root.context, video.uri)
+        averageColor = getAverageColorByUri(binding.root.context, video.uri)
         binding.root.post {
             val bitmap = Bitmap.createBitmap(
                 width,
@@ -381,10 +385,15 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             path.mkdirs()
             val newFile = File(newFilePath, "newStory.mp4")
 
+            Log.e("video", averageColorString)
             val text =
-                "ffmpeg -y -i ${fileCopy.absolutePath} -vf boxblur=25:5 -preset superfast ${newFile.absolutePath}"
+                "ffmpeg -y -i ${fileCopy.absolutePath} " +
+                "-vf pad=1920:1080:(ow-iw)/2:(oh-ih)/2:$averageColorString " +
+                "-preset superfast ${newFile.absolutePath}"
             val commands = text.split(" ").toTypedArray()
-            myRxFFmpegSubscriber = MyRxFFmpegSubscriber(this)
+            myRxFFmpegSubscriber = MyRxFFmpegSubscriber(this) {
+                mPhotoEditor.addVideo(playerManager, Uri.parse(newFile.absolutePath))
+            }
 
             //开始执行FFmpeg命令
             RxFFmpegInvoke.getInstance()
@@ -396,7 +405,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     }
 
     companion object {
-        class MyRxFFmpegSubscriber(fragment: VideoStoryEditorFragment?) : RxFFmpegSubscriber() {
+        class MyRxFFmpegSubscriber(fragment: VideoStoryEditorFragment?, private val onSuccess: () -> Unit) : RxFFmpegSubscriber() {
 
             private val mWeakReference = WeakReference(fragment)
 
@@ -405,6 +414,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
 //            mFragment?.cancelProgressDialog("Success")
                 mFragment?.showMessage("Success")
                 Log.e("$TAG, video","Success")
+                onSuccess()
             }
 
             override fun onProgress(progress: Int, progressTime: Long) {
