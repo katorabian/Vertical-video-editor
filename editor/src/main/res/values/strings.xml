@@ -20,7 +20,7 @@
     <string name="phone_or_email">Phone number or email</string>
     <string name="phone">Phone</string>
     <string name="phone_number">Phone number</string>
-    <string name="email" translatable="false">E-mail</string>
+    <string name="email">E-mail</string>
     <string name="nickname">Nickname</string>
     <string name="password">Password</string>
     <string name="repeat_password">Repeat password</string>
@@ -53,8 +53,10 @@
     <string name="profile_description">Profile description</string>
     <string name="second_name">Second name</string>
     <string name="first_name">First name</string>
+    <string name="full_name">First name and Second name</string>
     <string name="save_changes">Save changes</string>
     <string name="skip">Skip</string>
+    <string name="coming_soon">Coming soon</string>
     <string name="change_profile_picture">Change profile picture</string>
     <string name="background_image">Background image</string>
     <string name="add_at_least_one_feedback_method">You must add at least one feedback method</string>
@@ -69,6 +71,8 @@
     <string name="posts">Posts</string>
     <string name="followers">Followers</string>
     <string name="following">Following</string>
+    <string name="follow_message">You are followed</string>
+    <string name="unfollow_message">Follow canceled</string>
     <string name="settings">Settings</string>
     <string name="calendar">Calendar</string>
     <string name="qr_announce">Announce</string>
@@ -95,6 +99,7 @@
     <string name="personal_data">Personal data</string>
     <string name="language">Language</string>
     <string name="closed_account">Closed account</string>
+    <string name="remove_account">Delete my account</string>
     <string name="contact_sync">Contact sync</string>
     <string name="data_transfer_from_instagram">Data transfer from Instagram</string>
     <string name="decor">Decor</string>
@@ -155,6 +160,11 @@
     <string name="share">Share</string>
     <string name="you_dont_have_any_posts">You don\'t have any posts yet.\nMake your first post</string>
 
+    <!-- Error message-->
+    <string name="error_reaction_id">Error, Id not defined</string>
+    <string name="error_reaction_reaction">Error, I can\'t understand what kind of reaction</string>
+    <string name="error_reaction_server">Server error %1$s, repeat later</string>
+
     <!-- Popup Post -->
     <string name="create">Create</string>
     <string name="post">Post</string>
@@ -194,12 +204,12 @@
     <string name="no_messages">It\'s empty here,\nyou need to fix it :)</string>
 
     <!-- Search -->
-    <string name="already_following">You are subscribed</string>
+    <string name="already_following">Following</string>
     <string name="no_content">No content</string>
-    <string name="publishments">publishments: %s</string>
+    <string name="publishments">Publishments: %s</string>
 
     <!--Comments-->
-    <string name="comments">Comments %d</string><!-- 29.07 %d -->
+    <string name="comments">Comments: %d</string><!-- 29.07 %d -->
     <string name="comments_tag">Comments</string>
 
     <!--Post Create-->
@@ -296,8 +306,8 @@
     <string name="file_type_is_not_supported">File type is not supported (%d)</string>
 
     <!--Item Announce-->
-    <string name="item_announce_edit">Edit</string>
-    <string name="item_announce_delete">Delete</string>
+    <string name="item_edit">Edit</string>
+    <string name="item_delete">Delete</string>
     <string name="actions">Actions</string>
     <string name="likes_arg">Likes: %d</string>
 
@@ -327,10 +337,10 @@
     <string name="action_like_announce">liked your announce</string>
 
     <!--search History-->
-    <string name="clear_history">clear</string>
+    <string name="clear_history">Clear</string>
     <string name="history">Search History</string>
 
-    <string name="cancel">cancel</string>
+    <string name="cancel">Cancel</string>
 
     <!--Filters-->
     <string name="filters_title">Filters</string>
@@ -349,6 +359,7 @@
     <!--Forgot Password-->
     <string name="restore_password">Restore password</string>
     <string name="info_forgot_text">To recover your account password,\n enter your phone number or email address</string>
+    <string name="info_forgot_text_no_phone">To recover your account password,\n enter your email address</string>
     <string name="email_example" translatable="false">example@gmail.com</string>
     <string name="change_password">Change Password</string>
     <string name="info_about_change_password">Your password has been successfully changed</string>
@@ -362,8 +373,8 @@
     <string name="to_publish">Publish</string>
     <string name="input_title">Input title</string>
     <string name="creation">Creation</string>
-    <string name="offline" translatable="false">Offline</string>
-    <string name="online_cap_word" translatable="false">Online</string>
+    <string name="offline">Offline</string>
+    <string name="online_cap_word">Online</string>
     <string name="education">Education</string>
     <string name="link_for_stream">Link for stream</string>
     <string name="desc_placeholder_hint">What\'s happening?</string>
@@ -381,46 +392,129 @@
     <string name="invite_friends">Invite friends</string>
 
     <string name="select_date">Selected Date</string>
-    <string name="select_time">Selected Time</string>
+    <string name="select_time_start">Selected Time Start</string>
+    <string name="select_time_end">Selected Time End</string>
     <string name="nav_top">Top</string>
     <string name="announces_title">announces</string>
     <string name="profile">Profile</string>
     <string name="support_chat">Support Chat</string>
     <string name="advertising_cabinet">Advertising cabinet</string>
 
+    <string name="error_create_announce_time">The information about the time of the event is not filled in</string>
+    <string name="error_create_announce_offline_location">An offline event is selected, you must specify the location</string>
+    <string name="error_create_announce_time_start_end">The end time cannot be earlier than the start time</string>
+    <string name="cancelCalendar">Cancel</string>
+    <string name="okCalendar">Ok</string>
+
     <!-- Popup Help -->
     <string name="editor_about">About qr\'me</string>
 
     <!-- Popup FAQ -->
     <string name="faq">FAQ</string>
-    <string name="faq_title_question_one">Я удалил сообщения. Как восстановить?</string>
-    <string name="faq_text_question_one">
-        Вернуть удалённые сообщения не получится. У агентов Поддержки такой магии тоже нет. Попросите собеседника сообщить вам
-        нужную информацию из переписки или переслать диалоги, если у него они сохранились. За один раз можно отправить до 100 сообщений.
-        Расширения, приложения и сайты, которые обещают просмотр удалённых сообщений или восстановление удалённой переписки — крадут пароли, встраивают рекламу, рассылают
-        вирусы и пр. Используя их, вы рискуете потерять аккаунт и навредить своему устройству.
-    </string>
-    <string name="faq_title_question_two">Как мне включить звуковые уведомления о новых сообщениях?</string>
-    <string name="faq_text_question_two">
-        Увы, эта возможность есть только в полной версии ВК. Но вы можете воспользоваться нашими клиентами vk.com/mobile,
-        в которых есть функция звуковых оповещений. Более того, можно настроить SMS-оповещения здесь.
-    </string>
-    <string name="faq_title_question_three">Как прикрепить к сообщению фотографию или видеозапись?</string>
-    <string name="faq_text_question_three">Нажмите на скрепку под полем для нового сообщения и выберите материалы, которые вы хотите отправить собеседнику.</string>
-    <string name="faq_title_question_four">Как удалить сообщение?</string>
-    <string name="faq_text_question_four">
-        Откройте сообщение, нажмите на дату его получения и выберите «Удалить». В течение 24 часов с момента отправки
-        сообщения вы можете удалить его и у собеседника. Для этого поставьте галочку напротив «Удалить для всех». При следующем удалении система
-        запомнит выбор и галочка уже будет стоять. Однако пересланные сообщения останутся в любом случае.
-    </string>
-    <string name="faq_title_question_five">Как удалить диалог?</string>
-    <string name="faq_text_question_five">Для этого нужно открыть диалог, нажать на его заголовок и выбрать «Очистить диалог».</string>
+    <string name="faq_title_question_one"> 1. What should I do if I forgot my account password? </string>
+    <string name="faq_text_question_one"> On the account login page there is a button “forgot your password?” You need to click on it and enter either a phone number or an email address in the line that appears, to which the password recovery code will be sent. </string>
+    <string name="faq_title_question_two"> 2. How do I file a complaint about prohibited/unacceptable content?</string>
+    <string name="faq_text_question_two"> If you want to file a complaint about a publication, story or announcement, you need to click on the three dots located in the upper right corner of the publication/story/announcement. Then click on the “complain” button and select the reason for the complaint. The complaint will be sent and will be considered by the Administration in the near future.</string>
+    <string name="faq_title_question_three"> 3. I am being sent inappropriate content in the QR\'ME chat. What to do? </string>
+    <string name="faq_text_question_three"> It is necessary to press and hold a message that contains unacceptable content. Next, click on the "complain" button and select the reason for the complaint. The complaint will be sent and reviewed by the Administration in the near future. </string>
+    <string name="faq_title_question_four"> 4. How can I prevent a user from viewing my content? </string>
+    <string name="faq_text_question_four"> You need to go to the profile of the user you want to block. Next - click on the 3 dots in the upper right corner of the screen and select "Lock" </string>
+    <string name="faq_title_question_five"> 5. How can I prevent a user from sending me messages? </string>
+    <string name="faq_text_question_five"> You need to go to the profile of the user you want to block. Next - click on the 3 dots in the upper right corner of the screen and select "Lock" </string>
+    <string name="faq_title_question_six"> 6. My account has been hacked! What to do? </string>
+    <string name="faq_text_question_six"> If you have lost access to your account due to hacking, first of all you need to try to restore access to your account yourself using the “Forgot password" function.\nTo do this, there is a button on the account login page “forgot your password?” You need to click on it and enter either a phone number or an email address in the line that appears, to which the password recovery code will be sent.\nIf it was not possible to restore access to your account, you need to contact support at the email address helpdesk@localhost </string>
+    <string name="faq_title_question_seven"> 7. The administration has blocked my account. How to appeal? </string>
+    <string name="faq_text_question_seven"> If your account has been blocked by the QR\'ME administration and you do not agree with this decision, you must send a letter explaining the reasons for disagreement with the blocking to support at helpdesk@localhost </string>
+    <string name="faq_title_question_eight"> 8. How do I change my password? </string>
+    <string name="faq_text_question_eight"> To change the account password, go to settings, select "Security". Then select "Change password". In the window that opens, you need to fill in the fields "Old password", "New password" and "New password again" and click "Save" </string>
+    <string name="faq_title_question_nine"> 9. How do I share a profile/copy a link to a profile? </string>
+    <string name="faq_text_question_nine"> If you want to share a profile, you need to click on the three dots located in the upper right corner of the profile. Next, click “share profile” and select the method by which you want to share the profile.\nTo copy the link to the profile, after clicking on the share profile button, in the window that appears, click on the “share in another way” button, which is located in the upper right corner. In the window that appears, click on the “copy link" button. </string>
+    <string name="faq_title_question_ten"> 10. How do I share content/copy a link to content? </string>
+    <string name="faq_text_question_ten"> If you want to share content, you need to click on the three dots located in the upper right corner of the publication/story/announcement. Next, click “share” and select the method by which you want to share the content.\nTo copy the link to the content, after clicking on the share profile button, in the window that appears, click on the “share in another way” button, which is located in the upper right corner. In the window that appears, click on the “copy link" button. </string>
+    <string name="faq_title_question_eleven"> 11. How can I post a post in the app? </string>
+    <string name="faq_text_question_eleven"> In order to post a publication, you need to click on "+" from the "Profile" or "Home" section. Next, select “Publish”, as a result of which you will be taken to the photo/video selection window from the gallery. Please note that the application needs to be given access to your gallery.\nFor your convenience, access to your phone\'s albums has been implemented.\nYou can select several photos/videos, then they will be filled in the “carousel" format.\nYou can select several photos/videos, then they will be filled in the “carousel" format. </string>
+    <string name="faq_title_question_twelve"> 12. How do I create an event announcement? </string>
+    <string name="faq_text_question_twelve"> In order to post an announcement, you need to click on "+" from the "Profile" or "Home" section. Next, select “Announcement”, as a result of which you will be taken to the announcement creation window. In it, you can set the cover of the announcement by clicking on “Add photo", after which you will go to the photo/video selection window from the gallery. Please note that the application needs to be given access to your gallery. For your convenience, the application has access to your phone's albums.\nTo publish an announcement, you need to fill in the fields “Name”, “Description”, select the status of the event (online or offline), select the category to which the announced event belongs, the date and time of the event, and also set privacy settings. If you are holding an event offline, you can specify the location.\nAfter filling in all the data about the event, click on the “Publish” button, which is located in the upper right corner. </string>
+    <string name="faq_title_question_thirteen"> 13. How to invite friends to the created announcement? </string>
+    <string name="faq_text_question_thirteen"> To share the announcement, you need to open it and click on “share”, located in the upper right corner (represented as an arrow pointing to the right). After clicking, you can choose the method by which you want to share the announcement. </string>
+    <string name="faq_title_question_fourteen"> 14. How do I post a story? </string>
+    <string name="faq_text_question_fourteen"> In order to publish a story, you need to click on "+" from the "Profile" or "Home" section. Next, select “History”, as a result of which you will be taken to the photo/video selection window from the gallery. You can also switch to the phone\'s camera using the corresponding button at the bottom of the screen.\nPlease note that the application needs to be given access to your gallery and phone camera.\nFor your convenience, access to your phone\'s albums has been implemented.\nAfter selecting a photo and clicking on “next”, which is located in the upper right corner, you can edit the photo/video using the built-in editor. After editing is complete, click on “Publish". Your story is now visible to your friends. </string>
+    <string name="faq_title_question_fifteen"> 15. How do I change the theme in the app? </string>
+    <string name="faq_text_question_fifteen"> In order to change the theme in the application, you need to go to the settings from the “Profile" section. The settings section is located in the upper right corner of the profile and is presented in the form of a hexagon.\nIn the settings section in the design column, you can choose a theme that you like. </string>
+    <string name="faq_title_question_sixteen"> 16. How do I delete an account that I have lost access to?</string>
+    <string name="faq_text_question_sixteen"> If it was not possible to restore access to the account, and you want to delete it from QR\'ME, you need to contact support at the email address helpdesk@localhost . The letter must provide proof that this account belongs to you, as well as indicate the reasons for the loss of access to this account. </string>
+    <string name="faq_title_question_seventeen"> 17. How do I find out what content is prohibited from being posted in QR\'ME? </string>
+    <string name="faq_text_question_seventeen"> To learn about the rules of using the social network, which contain a section on prohibited content, you need to familiarize yourself with the content of the user agreement, which is located at the link: helpdesk@localhost </string>
+    <string name="faq_title_question_eighteen"> 18. How do I ask a question to support? </string>
+    <string name="faq_text_question_eighteen"> You can contact support via telegram chat or by e-mail helpdesk@localhost\nIn order to get into the chat with support, you need to go to the settings from the “Profile" section. The "settings" section is located in the upper right corner of the profile and is presented in the form of a hexagon. Then click on “Chat with support". </string>
+    <string name="faq_title_question_nineteen"> 19. What is an announcement and what is it for? </string>
+    <string name="faq_text_question_nineteen"> QR\'ME has a special section “Announcements”, which allows you to make any event you hold popular or find an event that is interesting for you to attend.\nThe announcement is a published event, with all the information that is necessary to determine whether you are interested in the event or not. By subscribing to the announcement, you can track it in the calendar. The calendar is located in the “Profile" section.\nCreate announcements to make your events popular or just find a company for the evening. Do you want to go to the cinema and are you looking for company? Create an announcement. Do you want to gather a party and you need more people? Create an announcement!\nWhen creating each announcement, you can adjust the privacy settings depending on who you want to see at your event. </string>
+    <string name="faq_title_question_twenty"> 20. How do I delete chat messages or the entire chat?</string>
+    <string name="faq_text_question_twenty"> To delete an individual message in a chat, you need to tap and hold the specific message you want to delete. Next, in the menu that appears, click on “Delete”. The message is deleted from both you and your interlocutor.\nTo delete the entire chat, you need to swipe the chat you want to delete to the left in the “Messages” section. The chat is deleted from both you and your interlocutor. </string>
+    <string name="faq_title_question_twenty_one"> 21. Do I have an idea for development? How to convey it to the Administration?</string>
+    <string name="faq_text_question_twenty_one"> Write to support by email: helpdesk@localhost </string>
+    <string name="faq_title_question_twenty_two"> 22. How can I change my profile data?</string>
+    <string name="faq_text_question_twenty_two"> In order to change the profile data, you need to go to the “Profile" and click on “Edit". In this section, you can edit your last name and first name, your profile description, as well as change your profile photo and profile background. </string>
+    <string name="faq_title_question_twenty_three"> 23. How to delete your account?</string>
+    <string name="faq_text_question_twenty_three"> If you want to delete your account from QR\'ME, you need to contact support at the email address helpdesk@localhost </string>
+    <string name="faq_title_question_twenty_four"> 24. I found a bug. What to do? </string>
+    <string name="faq_text_question_twenty_four"> If you find a bug in QR\'ME, you can write about it in the chat support or contact support by email helpdesk@localhost . We will fix the error as soon as possible. </string>
+    <string name="faq_title_question_twenty_five"> 25. SMS / email is not sent to the mail during registration. </string>
+    <string name="faq_text_question_twenty_five"> If you do not receive an email with a confirmation code when registering your account, check the spam folder.\nIf the spam folder is empty, click on the “Send code again" button.\nIf the code has not arrived, contact the support service via a support chat or by writing an email to: helpdesk@localhost </string>
+    <string name="faq_title_question_twenty_six"> 26. How can I track the events I plan to participate in? </string>
+    <string name="faq_text_question_twenty_six"> For the convenience of tracking events that you have subscribed to, we have created a special calendar, which you can access through the profile section by clicking on the "calendar" in the upper left corner of the screen. Events are sorted as their dates approach. </string>
+    <string name="faq_title_question_twenty_seven"> 27. Will new features be added to the app?</string>
+    <string name="faq_text_question_twenty_seven"> Yes, we regularly release new updates constantly adding new functionality to the application. </string>
+    <string name="faq_title_question_twenty_eight"> 28. How do I delete the content/story/announcement that I posted?</string>
+    <string name="faq_text_question_twenty_eight"> If you want to delete a publication, story or announcement, you need to click on the three dots located in the upper right corner of the publication/story/announcement. Then click on “delete". </string>
+    <string name="faq_title_question_twenty_nine"> 29. I want to buy ads in QR\'ME.</string>
+    <string name="faq_text_question_twenty_nine"> Contact us by email: helpdesk@localhost </string>
+    <string name="faq_title_question_thirty"> 30. How do I crop a video when it is published?</string>
+    <string name="faq_text_question_thirty"> When publishing a video, after selecting it from the gallery, click on the “edit” icon, which is located on the thumbnail of the video. You are in the editor. Next, click on the “crop” button at the bottom of the screen. Then click on the thumbnail of the published video again.\nBy dragging the left and right ends of the tape, you crop the video. After the cropping is complete, click on the “Next" button. </string>
+    <string name="faq_title_question_thirty_one"> 31. I didn\'t find the answer to my question in this list. What to do?</string>
+    <string name="faq_text_question_thirty_one"> Contact the support service via live chat with support or by writing to the email address: helpdesk@localhost </string>
     <string name="error_create_announce">Not all data is filled in. The announcement has not been created</string>
 
     <!-- Maps -->
     <string name="sorry_no_permission">Sorry, but then you won\'t be able to specify the location</string>
     <string name="noAdress">The address is not defined</string>
     <string name="maps_hint">Choose a venue</string>
+    <string name="feature_future_camera">The function video capture to stories and editing will appear in the near future</string>
+
+    <!-- Story Photo Editor -->
     <string name="font_example" translatable="false">Aa</string>
 
+    <!-- Stories -->
+    <string name="root">root</string>
+    <string name="feature_future_video">The function of adding videos to stories and editing will appear in the near future</string>
+    <string name="error_camera">Camera binding error</string>
+    <string name="select_photo_video_hint">Tap for photo, hold for video</string>
+    <string name="history_value">Histories</string>
+    <string name="error_permission">Permissions not received</string>
+    <string name="error_save_photo">An error occurred while saving the photo</string>
+    <string name="error_save_photo_in_video_folder">You cannot save photos to folders intended for video files</string>
+    <string name="views_arg">Views: %d</string>
+
+    <!-- Account popup -->
+    <string name="delete_account">Delete my account</string>
+
+    <!-- QR Game -->
+    <string name="editor_start_game">Start the game</string>
+    <string name="editor_stop_game">Stop the game</string>
+    <string name="save_photo_default_folder">The photo is saved in the catalog %1$s</string>
+    <string name="enter_message">Enter message</string>
+    <string name="license_agreement">License Agreement</string>
+    <string name="community_rules">Community Rules</string>
+
+    <string name="error_license">Please accept the license agreement</string>
+    <string name="error_rules">Please accept the community rules</string>
+
+    <string name="game_profile_desc">To share your location with other users, you need to take a selfie so that your
+QR accessory and how you are dressed today,
+to make it easier to get to know you.
+    </string>
+    <string name="game_profile_attachment_hint">You can post multiple photos.</string>
+    <string name="profile_show_more">Show more…</string>
+    <string name="profile_show_least">Hide</string>
+    <string name="fragment_closed_before_editor_finished">The image editor was closed before the image was finished rendering. Photo sharing was canceled</string>
 </resources>

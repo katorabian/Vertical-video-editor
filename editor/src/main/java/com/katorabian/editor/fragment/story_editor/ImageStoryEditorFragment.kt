@@ -12,7 +12,6 @@ import android.os.Bundle
 import android.util.Log
 import android.view.*
 import android.widget.TextView
-import android.widget.Toast
 import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -27,6 +26,7 @@ import com.katorabian.editor.model.EMPTY_STRING
 import com.katorabian.editor.model.entity.enums.PostDimension
 import com.katorabian.editor.model.entity.enums.PostType
 import com.katorabian.editor.core.helpers.PathUtil
+import com.katorabian.editor.core.helpers.UiHelper.advClickable
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getAverageColorByUri
 import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
@@ -34,12 +34,12 @@ import com.katorabian.editor.core.presentation.component.photoEditor.FileSaveHel
 import com.katorabian.editor.core.presentation.component.photoEditor.FontPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextColorPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextEditorDialogFragment
+import com.katorabian.editor.presentation.extension.showMessage
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
 import com.katorabian.editor.fragment.story_editor.UserPostsViewModel
 import com.katorabian.photoeditor.*
 import kotlinx.coroutines.*
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
-import java.lang.Exception
 
 
 class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
@@ -290,8 +290,18 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                                         CoroutineScope(Dispatchers.Default).launch {
                                             delay(100)
                                             withContext(Dispatchers.Main) {
-                                                PathUtil.getPath(requireContext(), uri!!)?.let {
-                                                    createPost(it)
+                                                context?.let {
+                                                    uri?.let { uri ->
+                                                        PathUtil.getPath(it, uri)?.let {
+                                                            createPost(it)
+                                                        }
+                                                    }
+                                                }?: run {
+                                                    showMessage(
+                                                        getString(
+                                                            R.string.fragment_closed_before_editor_finished
+                                                        )
+                                                    )
                                                 }
                                             }
                                         }
@@ -319,22 +329,24 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             PostDimension.VERTICAL,
             PostType.STORY,
             EMPTY_STRING
-        ) {
-            if (it?.success == true && it.message != null) {
-                uploadMediaContent(it.message, listOf(path))
+        ) { qrResponse, postType ->
+            if (qrResponse?.success == true && qrResponse.message != null) {
+                uploadMediaContent(qrResponse.message, listOf(path), postType)
             }
         }
     }
+
     //todo:change
-    private fun uploadMediaContent(postId: String, paths: List<String>) {
-        postsViewModel.loadListOfPostMedia(binding.root.resources, postId, paths) {
-            if (it?.success == true) postPublish(postId)
+    private fun uploadMediaContent(postId: String, paths: List<String>, postType: PostType) {
+        // Временно поставил для проверки
+        postsViewModel.loadListOfPostMedia(resources, postId, paths) {
+            if (it?.success == true) postPublish(postId, postType)
             else showMessage(it?.message)
         }
     }
 
-    private fun postPublish(postId: String) {
-        postsViewModel.publishPost(postId) {
+    private fun postPublish(postId: String, postType: PostType) {
+        postsViewModel.publishPost(postId, postType) {
             if (it?.success == true) {
                 findNavController().popBackStack(R.id.nav_home, false)
             } else showMessage(resources.getString(R.string.smth_get_wrong))
@@ -342,15 +354,8 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     }
 
 
-
     private fun goBack() {
         findNavController().popBackStack()
-    }
-
-    private fun showMessage(message: String?) {
-        context.apply {
-            message?.let { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() }
-        }
     }
 
     override fun onDestroyView() {
