@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.R
@@ -40,9 +41,10 @@ import com.katorabian.editor.fragment.story_editor.UserPostsViewModel
 import com.katorabian.photoeditor.*
 import kotlinx.coroutines.*
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
+import kotlin.Exception
 
 
-class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
+class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
     private val safeArgs by navArgs<ImageStoryEditorFragmentArgs>()
     private val image by lazy { safeArgs.image }
 
@@ -162,7 +164,7 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     }
 
 
-    private fun buildPhotoEditor() = (context?: binding.root.context).let {
+    private fun buildPhotoEditor() = (context ?: binding.root.context).let {
         PhotoEditor.Builder(it, binding.photoEditorView)
             .setPinchTextScalable(true)
             .setClipSourceImage(true)
@@ -202,7 +204,8 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             colorCode
         )
 
-        textEditorDialogFragment.setOnTextEditorListener (object : TextEditorDialogFragment.TextEditorListener {
+        textEditorDialogFragment.setOnTextEditorListener(object :
+            TextEditorDialogFragment.TextEditorListener {
             override fun onDone(inputText: String?, colorCode: Int) {
                 val styleBuilder = TextStyleBuilder()
                 styleBuilder.withTextColor(colorCode)
@@ -234,11 +237,17 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         }
 
     override fun onAddViewListener(viewType: ViewType?, numberOfAddedViews: Int) {
-        Log.e(TAG, "onAddViewListener() called with: viewType = [$viewType], numberOfAddedViews = [$numberOfAddedViews]")
+        Log.e(
+            TAG,
+            "onAddViewListener() called with: viewType = [$viewType], numberOfAddedViews = [$numberOfAddedViews]"
+        )
     }
 
     override fun onRemoveViewListener(viewType: ViewType?, numberOfAddedViews: Int) {
-        Log.e(TAG, "onRemoveViewListener() called with: viewType = [$viewType], numberOfAddedViews = [$numberOfAddedViews]")
+        Log.e(
+            TAG,
+            "onRemoveViewListener() called with: viewType = [$viewType], numberOfAddedViews = [$numberOfAddedViews]"
+        )
     }
 
     override fun onStartViewChangeListener(viewType: ViewType?) {
@@ -288,7 +297,7 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                                             it.contentResolver
                                         )
                                         mSaveImageUri = uri
-                                        CoroutineScope(Dispatchers.Default).launch {
+                                        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Default) {
                                             delay(100)
                                             withContext(Dispatchers.Main) {
                                                 context?.let {
@@ -323,7 +332,6 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     }
 
 
-
     private fun createPost(path: String) {
         postsViewModel.createPost(
             PostDimension.VERTICAL,
@@ -339,14 +347,16 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     //todo:change
     private fun uploadMediaContent(postId: String, paths: List<String>, postType: PostType) {
         // Временно поставил для проверки
-        postsViewModel.loadListOfPostMedia(resources, postId, paths) {
-            if (it?.success == true) postPublish(postId, postType)
-            else showMessage(it?.message)
+        activity?.let {
+            postsViewModel.loadListOfPostMedia(resources, postId, paths) {
+                if (it?.success == true) postPublish(postId)
+                else showMessage(it?.message)
+            }
         }
     }
 
-    private fun postPublish(postId: String, postType: PostType) {
-        postsViewModel.publishPost(postId, postType) {
+    private fun postPublish(postId: String) {
+        postsViewModel.publishPost(postId, PostType.STORY) {
             if (it?.success == true) {
                 findNavController().popBackStack(R.id.nav_home, false)
             } else showMessage(resources.getString(R.string.smth_get_wrong))
