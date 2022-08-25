@@ -8,6 +8,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.util.Log
 import android.view.*
 import android.widget.TextView
@@ -35,9 +36,13 @@ import com.katorabian.editor.core.presentation.component.photoEditor.TextColorPi
 import com.katorabian.editor.core.presentation.component.photoEditor.TextEditorDialogFragment
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
 import com.katorabian.editor.fragment.story_editor.UserPostsViewModel
+import io.microshow.rxffmpeg.RxFFmpegInvoke
+import io.microshow.rxffmpeg.RxFFmpegSubscriber
 import com.katorabian.photoeditor.*
 import kotlinx.coroutines.*
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
+import java.io.*
+import java.lang.ref.WeakReference
 
 
 class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
@@ -56,6 +61,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     private val textColorPickerAdapter by lazy { TextColorPickerAdapter(activity!!) }
     private val fontPickerAdapter by lazy { FontPickerAdapter(activity!!) }
 
+    private var myRxFFmpegSubscriber: MyRxFFmpegSubscriber? = null
     private val playerManager by lazy { PlayerManager() }
     private val mSaveFileHelper: FileSaveHelper by lazy {
         FileSaveHelper(requireActivity() as AppCompatActivity)
@@ -92,9 +98,11 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                  *
                  * Получаем поворот и множитель масштаба
                  * */
+                showMessage("${video.uri.path}\n${video.uri.encodedPath}")
                 (mPhotoEditor.getVideoView()?.parent?.parent as ViewGroup).let {
                     showMessage("rotation ${it.rotation}, scale ${it.scaleX}:${it.scaleY}")
                 }
+                runFFmpegRxJava()
             }
         }
 
@@ -352,6 +360,75 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         }
     }
 
+    private fun runFFmpegRxJava() {
+        PathUtil.getPath(requireContext(), video.uri)?.let {
+            val file = File(it)
+
+            val path = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
+            path.mkdirs()
+            val fileCopy = File(path, "storyCopy.mp4")
+
+            val input = BufferedInputStream(FileInputStream(file))
+            val output = BufferedOutputStream(FileOutputStream(fileCopy))
+
+            while (input.available() > 0) {
+                output.write(input.readBytes())
+            }
+            input.close()
+            output.close()
+
+            val newFilePath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
+            path.mkdirs()
+            val newFile = File(newFilePath, "newStory.mp4")
+
+            val text =
+                "ffmpeg -y -i ${fileCopy.absolutePath} -vf boxblur=25:5 -preset superfast ${newFile.absolutePath}"
+            val commands = text.split(" ").toTypedArray()
+            myRxFFmpegSubscriber = MyRxFFmpegSubscriber(this)
+
+            //开始执行FFmpeg命令
+            RxFFmpegInvoke.getInstance()
+                .runCommandRxJava(commands)
+                .subscribe(myRxFFmpegSubscriber)
+        }?: run {
+            showMessage("path == null")
+        }
+    }
+
+    companion object {
+        class MyRxFFmpegSubscriber(fragment: VideoStoryEditorFragment?) : RxFFmpegSubscriber() {
+
+            private val mWeakReference = WeakReference(fragment)
+
+            override fun onFinish() {
+                val mFragment: VideoStoryEditorFragment? = mWeakReference.get()
+//            mFragment?.cancelProgressDialog("Success")
+                mFragment?.showMessage("Success")
+                Log.e("$TAG, video","Success")
+            }
+
+            override fun onProgress(progress: Int, progressTime: Long) {
+                val mFragment: VideoStoryEditorFragment? = mWeakReference.get()
+//                mFragment?.setProgressDialog(progress, progressTime)
+                mFragment?.showMessage("progress: $progress, progressTime: $progressTime")
+                Log.e("$TAG, video","progress: $progress, progressTime: $progressTime")
+            }
+
+            override fun onCancel() {
+                val mFragment: VideoStoryEditorFragment? = mWeakReference.get()
+//                mFragment?.cancelProgressDialog("Cancelled")
+                mFragment?.showMessage("Cancelled")
+                Log.e("$TAG, video","Cancelled")
+            }
+
+            override fun onError(message: String) {
+                val mFragment: VideoStoryEditorFragment? = mWeakReference.get()
+//                mFragment?.cancelProgressDialog("An error occurred：$message")
+                mFragment?.showMessage("An error occurred：$message")
+                Log.e("$TAG, video","An error occurred：$message")
+            }
+        }
+    }
 
 
     private fun goBack() {
@@ -367,6 +444,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     override fun onDestroy() {
         super.onDestroy()
         lifecycle.removeObserver(playerManager)
+        myRxFFmpegSubscriber?.dispose()
     }
 
     override fun onDestroyView() {
