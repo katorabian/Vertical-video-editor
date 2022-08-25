@@ -255,6 +255,7 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
 
     @RequiresPermission(allOf = [Manifest.permission.WRITE_EXTERNAL_STORAGE])
     private fun saveImage() {
+        binding.ivDone.advClickable(false)
         val fileName = System.currentTimeMillis().toString() + ".png"
         val hasStoragePermission = ContextCompat.checkSelfPermission(
             requireActivity(),
@@ -305,8 +306,7 @@ class ImageStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                                                 }
                                             }
                                         }
-                                        //TODO disable button while loading
-//                                        binding.photoEditorView.source.setImageURI(mSaveImageUri)
+                                        _binding?.ivDone?.advClickable(true)
                                     }
 
                                     override fun onFailure(exception: Exception) {
