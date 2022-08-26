@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.net.Uri
@@ -70,7 +69,13 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     var mSaveImageUri: Uri? = null
     private var averageColor: Int = 0x000000
     private val averageColorString: String
-        get() = String.format("#%06X", 0xFFFFFF and averageColor).replace("#", "").toLowerCase()
+        get() = String
+            .format("#%06X", 0xFFFFFF and averageColor)
+            .replace("#", "")
+            .toLowerCase()
+
+    private var videoAngle = 0F
+    private var videoScale = 0F
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -105,8 +110,16 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                 showMessage("${video.uri.path}\n${video.uri.encodedPath}")
                 (mPhotoEditor.getVideoView()?.parent?.parent as ViewGroup).let {
                     showMessage("rotation ${it.rotation}, scale ${it.scaleX}:${it.scaleY}")
+                    videoAngle = it.rotation
+                    videoScale = it.scaleX
                 }
-                runFFmpegRxJava()
+
+                PathUtil.getPath(requireContext(), video.uri)?.let {
+                    runFFmpegRxJava(File(it), FFmpegOperation.SCALE)
+                }?: run {
+                    showMessage("srcFile undefined")
+                    Log.e("video","srcFile undefined")
+                }
             }
         }
 
@@ -365,60 +378,69 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         }
     }
 
-    private fun runFFmpegRxJava() {
-        PathUtil.getPath(requireContext(), video.uri)?.let {
-            val file = File(it)
+    enum class FFmpegOperation {
+        SCALE,
+        ROTATE,
+        STICKER
+    }
 
-            val path = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
-            path.mkdirs()
-            val fileCopy = File(path, "storyCopy.mp4")
+    private fun runFFmpegRxJava(file: File,  operation: FFmpegOperation) {
+        val srcPath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
+        srcPath.mkdirs()
+        val srcFile = File(srcPath, "storyCopy.mp4")
 
-            val input = BufferedInputStream(FileInputStream(file))
-            val output = BufferedOutputStream(FileOutputStream(fileCopy))
+        val input = BufferedInputStream(FileInputStream(file))
+        val output = BufferedOutputStream(FileOutputStream(srcFile))
 
-            while (input.available() > 0) {
-                output.write(input.readBytes())
-            }
-            input.close()
-            output.close()
-
-            val newFilePath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
-            path.mkdirs()
-            val newFile = File(newFilePath, "newStory.mp4")
-
-
-            val videoView = kotlin.runCatching {
-                mPhotoEditor.getVideoView()?.parent?.parent as ViewGroup
-            }.getOrElse {
-                showMessage("path == null")
-                return@let
-            }
-            val rootView = binding.root
-
-            val text =
-                "ffmpeg -y -i ${fileCopy.absolutePath} " +
-                "-vf pad=1920/${videoView.scaleX}:1080/${videoView.scaleX}" + //width & height of whole video
-                ":(ow-iw)/2:(oh-ih)/2" + //coordinates
-                ":$averageColorString " + //background color
-//                "rotate=PI/180*${videoView.rotation} " + //rotation
-                "-preset superfast ${newFile.absolutePath}" //output
-            val commands = text.split(" ").toTypedArray()
-            myRxFFmpegSubscriber = MyRxFFmpegSubscriber(this) {
-                mPhotoEditor.clearAllViews()
-                mPhotoEditor.addVideo(playerManager, Uri.parse(newFile.absolutePath))
-            }
-
-            //开始执行FFmpeg命令
-            RxFFmpegInvoke.getInstance()
-                .runCommandRxJava(commands)
-                .subscribe(myRxFFmpegSubscriber)
-        }?: run {
-            showMessage("path == null")
+        while (input.available() > 0) {
+            output.write(input.readBytes())
         }
+        input.close()
+        output.close()
+
+        val newFilePath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
+        srcPath.mkdirs()
+        val newFile = File(newFilePath, "newStory.mp4")
+        val rootView = binding.root
+
+        val commandPrefix = "ffmpeg -y -i ${srcFile.absolutePath} -vf "
+        val commandSuffix = "-preset superfast ${newFile.absolutePath}" //output
+
+        val text = when (operation) {
+            FFmpegOperation.SCALE ->
+                "pad=1920/${videoScale}:1080/${videoScale}" + //width & height of whole video
+                ":(ow-iw)/2:(oh-ih)/2" + //coordinates
+                ":$averageColorString " //background color
+            FFmpegOperation.ROTATE -> "rotate=PI/180*${videoAngle} " //rotation
+            else -> return
+        }
+
+        val commands = (commandPrefix + text + commandSuffix).split(" ").toTypedArray()
+        myRxFFmpegSubscriber = MyRxFFmpegSubscriber(this) {
+
+            mPhotoEditor.clearAllViews()
+            mPhotoEditor.addVideo(playerManager, Uri.parse(newFile.absolutePath))
+
+            when (operation) {
+                FFmpegOperation.SCALE ->  runFFmpegRxJava(newFile, FFmpegOperation.ROTATE)
+                FFmpegOperation.ROTATE ->  runFFmpegRxJava(newFile, FFmpegOperation.STICKER)
+                else -> {
+                    showMessage("Стикеры")
+                }
+            }
+        }
+
+        //开始执行FFmpeg命令
+        RxFFmpegInvoke.getInstance()
+            .runCommandRxJava(commands)
+            .subscribe(myRxFFmpegSubscriber)
     }
 
     companion object {
-        class MyRxFFmpegSubscriber(fragment: VideoStoryEditorFragment?, private val onSuccess: () -> Unit) : RxFFmpegSubscriber() {
+        class MyRxFFmpegSubscriber(
+            fragment: VideoStoryEditorFragment?,
+            private val onSuccess: () -> Unit
+        ) : RxFFmpegSubscriber() {
 
             private val mWeakReference = WeakReference(fragment)
 
@@ -433,7 +455,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             override fun onProgress(progress: Int, progressTime: Long) {
                 val mFragment: VideoStoryEditorFragment? = mWeakReference.get()
 //                mFragment?.setProgressDialog(progress, progressTime)
-                mFragment?.showMessage("progress: $progress, progressTime: $progressTime")
+//                mFragment?.showMessage("progress: $progress, progressTime: $progressTime")
                 Log.e("$TAG, video","progress: $progress, progressTime: $progressTime")
             }
 
