@@ -13,7 +13,6 @@ import android.os.Environment
 import android.util.Log
 import android.view.*
 import android.widget.TextView
-import android.widget.Toast
 import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -35,6 +34,7 @@ import com.katorabian.editor.core.presentation.component.photoEditor.FileSaveHel
 import com.katorabian.editor.core.presentation.component.photoEditor.FontPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextColorPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextEditorDialogFragment
+import com.katorabian.editor.presentation.extension.showMessage
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
 import com.katorabian.editor.fragment.story_editor.UserPostsViewModel
 import io.microshow.rxffmpeg.RxFFmpegInvoke
@@ -342,22 +342,23 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             PostDimension.VERTICAL,
             PostType.STORY,
             EMPTY_STRING
-        ) {
-            if (it?.success == true && it.message != null) {
-                uploadMediaContent(it.message, listOf(path))
+        ) { qrResponse, postType ->
+            if (qrResponse?.success == true && qrResponse.message != null) {
+                uploadMediaContent(qrResponse.message, listOf(path), postType)
             }
         }
     }
+
     //todo:change
-    private fun uploadMediaContent(postId: String, paths: List<String>) {
+    private fun uploadMediaContent(postId: String, paths: List<String>, postType: PostType) {
         postsViewModel.loadListOfPostMedia(binding.root.resources, postId, paths) {
-            if (it?.success == true) postPublish(postId)
+            if (it?.success == true) postPublish(postId, postType)
             else showMessage(it?.message)
         }
     }
 
-    private fun postPublish(postId: String) {
-        postsViewModel.publishPost(postId) {
+    private fun postPublish(postId: String, postType: PostType) {
+        postsViewModel.publishPost(postId, postType) {
             if (it?.success == true) {
                 findNavController().popBackStack(R.id.nav_home, false)
             } else showMessage(resources.getString(R.string.smth_get_wrong))
@@ -396,9 +397,11 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
 
             val text =
                 "ffmpeg -y -i ${fileCopy.absolutePath} " +
-//                "-vf pad=1920:1080:(ow-iw)/2:(oh-ih)/2:$averageColorString " +
-                "-vf pad=${videoView.width}:${videoView.height}:${rootView.width}:${rootView.height/2}:$averageColorString " +
-                "-preset superfast ${newFile.absolutePath}"
+                "-vf pad=1920/${videoView.scaleX}:1080/${videoView.scaleX}" + //width & height of whole video
+                ":(ow-iw)/2:(oh-ih)/2" + //coordinates
+                ":$averageColorString " + //background color
+//                "rotate=PI/180*${videoView.rotation} " + //rotation
+                "-preset superfast ${newFile.absolutePath}" //output
             val commands = text.split(" ").toTypedArray()
             myRxFFmpegSubscriber = MyRxFFmpegSubscriber(this) {
                 mPhotoEditor.clearAllViews()
@@ -450,15 +453,8 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         }
     }
 
-
     private fun goBack() {
         findNavController().popBackStack()
-    }
-
-    private fun showMessage(message: String?) {
-        context.apply {
-            message?.let { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() }
-        }
     }
 
     override fun onDestroy() {
