@@ -1,16 +1,21 @@
 package com.katorabian.editor.fragment.story_editor
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.media.MediaMetadataRetriever
+import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT
+import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.util.Log
 import android.view.*
+import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AppCompatActivity
@@ -43,6 +48,8 @@ import kotlinx.coroutines.*
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
 import java.io.*
 import java.lang.ref.WeakReference
+import kotlin.math.PI
+import kotlin.math.roundToInt
 
 
 class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
@@ -76,6 +83,12 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
 
     private var videoAngle = 0F
     private var videoScale = 0F
+    private var videoViewWidth = 0
+    private var videoViewHeight = 0
+    private var videoWidth = 0
+    private var videoHeight = 0
+    private var videoXcoord = 0F
+    private var videoYcoord = 0F
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -112,13 +125,25 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                     showMessage("rotation ${it.rotation}, scale ${it.scaleX}:${it.scaleY}")
                     videoAngle = it.rotation
                     videoScale = it.scaleX
+                    videoViewWidth = it.width
+                    videoViewHeight = it.height
+                    videoXcoord = it.findViewById<FrameLayout>(com.katorabian.photoeditor.R.id.video_frame_root)?.x?: 0F
+                    videoYcoord = it.findViewById<FrameLayout>(com.katorabian.photoeditor.R.id.video_frame_root)?.y?: 0F
                 }
 
-                PathUtil.getPath(requireContext(), video.uri)?.let {
-                    runFFmpegRxJava(File(it), FFmpegOperation.SCALE)
+                context?.let { _context ->
+                    PathUtil.getPath(_context, video.uri)?.let {
+                        File(it).apply {
+                            getMediaDimensions(_context)
+                            runFFmpegRxJava(this, FFmpegOperation.SCALE)
+                        }
+                    }?: run {
+                        showMessage("srcFile undefined")
+                        Log.e("video","srcFile undefined")
+                    }
                 }?: run {
-                    showMessage("srcFile undefined")
-                    Log.e("video","srcFile undefined")
+                    showMessage("context == null")
+                    Log.e("video","context == null")
                 }
             }
         }
@@ -132,6 +157,17 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         binding.ivChangeBackground.setOnClickListener { changeBgClickListener() }
 
         view.post { initPhotoEditor(view.measuredHeight, view.measuredWidth) }
+    }
+
+    fun File.getMediaDimensions(context: Context) {
+        if (!exists()) return
+        val retriever = MediaMetadataRetriever()
+        retriever.setDataSource(context, Uri.parse(absolutePath))
+
+        videoWidth = retriever.extractMetadata(METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
+        videoHeight = retriever.extractMetadata(METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
+
+        retriever.release()
     }
 
     private fun changeBgClickListener() {
@@ -380,6 +416,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
 
     enum class FFmpegOperation {
         SCALE,
+        PAD,
         ROTATE,
         STICKER
     }
@@ -387,7 +424,9 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     private fun runFFmpegRxJava(file: File,  operation: FFmpegOperation) {
         val srcPath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
         srcPath.mkdirs()
-        val srcFile = File(srcPath, "storyCopy.mp4")
+        val srcFile = File(srcPath, "storyCopy.mp4").apply {
+            deleteOnExit()
+        }
 
         val input = BufferedInputStream(FileInputStream(file))
         val output = BufferedOutputStream(FileOutputStream(srcFile))
@@ -399,21 +438,29 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         output.close()
 
         val newFilePath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
-        srcPath.mkdirs()
+        newFilePath.mkdirs()
         val newFile = File(newFilePath, "newStory.mp4")
         val rootView = binding.root
 
         val commandPrefix = "ffmpeg -y -i ${srcFile.absolutePath} -vf "
-        val commandSuffix = "-preset superfast ${newFile.absolutePath}" //output
+        val commandSuffix = " -preset superfast ${newFile.absolutePath}" //output
+
+        val scaleX = (videoViewWidth*videoScale/2).toDivisibleBy2()
+        val scaleY = (videoViewWidth/videoWidth*videoHeight*videoScale/2).toDivisibleBy2()
 
         val text = when (operation) {
             FFmpegOperation.SCALE ->
-                "pad=1920/${videoScale}:1080/${videoScale}" + //width & height of whole video
-                ":(ow-iw)/2:(oh-ih)/2" + //coordinates
-                ":$averageColorString " //background color
-            FFmpegOperation.ROTATE -> "rotate=PI/180*${videoAngle} " //rotation
+                "scale=$scaleX:$scaleY"
+            FFmpegOperation.PAD ->
+                "pad=${rootView.width/2}:${rootView.height/2}" + //width & height of back frame
+                ":${scaleX/2 + videoXcoord.toDivisibleBy2()/2}" +
+                ":${scaleY/2 + videoYcoord.toDivisibleBy2()/2}" + //coordinates
+                ":color=$averageColorString" //background color
+            FFmpegOperation.ROTATE -> "rotate=${PI/180*videoAngle}" + //rotation
+                ":c=$averageColorString" //background color
             else -> return
         }
+        Log.e("vidx", text)
 
         val commands = (commandPrefix + text + commandSuffix).split(" ").toTypedArray()
         myRxFFmpegSubscriber = MyRxFFmpegSubscriber(this) {
@@ -422,7 +469,8 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             mPhotoEditor.addVideo(playerManager, Uri.parse(newFile.absolutePath))
 
             when (operation) {
-                FFmpegOperation.SCALE ->  runFFmpegRxJava(newFile, FFmpegOperation.ROTATE)
+                FFmpegOperation.SCALE ->  runFFmpegRxJava(newFile, FFmpegOperation.PAD)
+                FFmpegOperation.PAD ->  runFFmpegRxJava(newFile, FFmpegOperation.ROTATE)
                 FFmpegOperation.ROTATE ->  runFFmpegRxJava(newFile, FFmpegOperation.STICKER)
                 else -> {
                     showMessage("Стикеры")
@@ -434,6 +482,11 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         RxFFmpegInvoke.getInstance()
             .runCommandRxJava(commands)
             .subscribe(myRxFFmpegSubscriber)
+    }
+
+    private fun Float.toDivisibleBy2(): Int {
+        val result = if (this % 2 < 1) this else this + 1
+        return result.roundToInt()
     }
 
     companion object {
