@@ -32,6 +32,7 @@
     <string name="have_an_account">Have an account?</string>
     <string name="theme_color">Theme color</string>
     <string name="enter_email_or_phone_or_both">You may enter email/phone or both</string>
+    <string name="enter_email">You may enter email</string>
     <string name="send_code">Send code</string>
     <string name="where_to_send_code">Choose where to send the code</string>
     <string name="enter_verify_code_from_phone">Enter the last 4 digits of the number that will call you on the number</string>
@@ -73,6 +74,7 @@
     <string name="following">Following</string>
     <string name="follow_message">You are followed</string>
     <string name="unfollow_message">Follow canceled</string>
+    <string name="follow_request_message">Follow request is send</string>
     <string name="settings">Settings</string>
     <string name="calendar">Calendar</string>
     <string name="qr_announce">Announce</string>
@@ -195,6 +197,7 @@
     <string name="type_your_message">Type your message…</string>
     <string name="simple_time_example" translatable="false">22:10</string>
     <string name="to_follow">Follow</string>
+    <string name="unfollow">Unfollow</string>
     <string name="to_message">Message</string>
     <string name="remove">Remove</string>
     <string name="messages">Messages</string>
@@ -335,6 +338,7 @@
     <string name="action_follow_intent">Made a follow request</string>
     <string name="action_follow_announce">joined the announce</string>
     <string name="action_like_announce">liked your announce</string>
+    <string name="subscribe_in_response">Subscribe in response</string>
 
     <!--search History-->
     <string name="clear_history">Clear</string>
@@ -517,4 +521,10 @@ to make it easier to get to know you.
     <string name="profile_show_more">Show more…</string>
     <string name="profile_show_least">Hide</string>
     <string name="fragment_closed_before_editor_finished">The image editor was closed before the image was finished rendering. Photo sharing was canceled</string>
+    <string name="error_filters_online_or_offline">Choose Online or Offline</string>
+    <string name="error_filters_categories">Please select at least one category</string>
+    <string name="error_announces_find">Not found</string>
+
+    <!--Video Editor-->
+    <string name="failed_to_access_media_file">Failed to access media file</string>
 </resources>

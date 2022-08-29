@@ -1,8 +1,6 @@
 package com.katorabian.editor.fragment.story_editor
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Typeface
@@ -17,10 +15,9 @@ import android.util.Log
 import android.view.*
 import android.widget.FrameLayout
 import android.widget.TextView
-import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
@@ -68,12 +65,15 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     private val textColorPickerAdapter by lazy { TextColorPickerAdapter(activity!!) }
     private val fontPickerAdapter by lazy { FontPickerAdapter(activity!!) }
 
-    private var myRxFFmpegSubscriber: MyRxFFmpegSubscriber? = null
     private val playerManager by lazy { PlayerManager() }
+
+    private var myRxFFmpegSubscriber: MyRxFFmpegSubscriber? = null
     private val mSaveFileHelper: FileSaveHelper by lazy {
         FileSaveHelper(requireActivity() as AppCompatActivity)
     }
-    var mSaveImageUri: Uri? = null
+
+    var videoSrcPath: String? = null
+    var videoSrcFile: File? = null
     private var averageColor: Int = 0x000000
     private val averageColorString: String
         get() = String
@@ -85,8 +85,8 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     private var videoScale = 0F
     private var videoViewWidth = 0
     private var videoViewHeight = 0
-    private var videoWidth = 0
-    private var videoHeight = 0
+    private var mediaWidth = 0
+    private var mediaHeight = 0
     private var videoXcoord = 0F
     private var videoYcoord = 0F
 
@@ -106,13 +106,35 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        defineSourcePath(view.context) {
+            var videoView: TextureView? = null
+            CoroutineScope(Dispatchers.Default).launch {
+                do {
+                    withContext(Dispatchers.Main) {
+                        videoView = mPhotoEditor.getVideoView()
+                        if (videoView != null && mediaHeight != 0) {
+                            videoView!!.updateLayoutParams<FrameLayout.LayoutParams> {
+                                height = videoView!!.measuredWidth / mediaWidth * mediaHeight
+                                Log.e("qweq: height", "$height")
+                                Log.e("qweq: videoView!!.measuredWidth", "${videoView!!.measuredWidth}")
+                                Log.e("qweq: mediaWidth", "$mediaWidth")
+                                Log.e("qweq: mediaHeight",  "$mediaHeight")
+                            }
+                            binding.frameEditorLoadScreen.advVisible(null)
+                        }
+                        videoView
+                    }?: run {
+                        delay(100)
+                    }
+                } while (videoView == null)
+            }
+        }
         binding.navigateUp.setOnClickListener { goBack() }
         binding.ivAddText.setOnClickListener { addTextView() }
         binding.ivUndo.setOnClickListener { mPhotoEditor.undo() }
         binding.ivRedo.setOnClickListener { mPhotoEditor.redo() }
         binding.ivDone.setOnClickListener {
             if (binding.groupTextController.visibility == View.VISIBLE) unselectText()
-//            else saveImage()
             else {
                 /** TODO
                  * нужно заменить сохранение фото на создание видео
@@ -131,20 +153,9 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                     videoYcoord = it.findViewById<FrameLayout>(com.katorabian.photoeditor.R.id.video_frame_root)?.y?: 0F
                 }
 
-                context?.let { _context ->
-                    PathUtil.getPath(_context, video.uri)?.let {
-                        File(it).apply {
-                            getMediaDimensions(_context)
-                            runFFmpegRxJava(this, FFmpegOperation.SCALE)
-                        }
-                    }?: run {
-                        showMessage("srcFile undefined")
-                        Log.e("video","srcFile undefined")
-                    }
-                }?: run {
-                    showMessage("context == null")
-                    Log.e("video","context == null")
-                }
+                videoSrcFile?.let {
+                    runFFmpegRxJava(it, FFmpegOperation.SCALE)
+                }?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
             }
         }
 
@@ -159,13 +170,23 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         view.post { initPhotoEditor(view.measuredHeight, view.measuredWidth) }
     }
 
-    fun File.getMediaDimensions(context: Context) {
-        if (!exists()) return
-        val retriever = MediaMetadataRetriever()
-        retriever.setDataSource(context, Uri.parse(absolutePath))
+    private fun defineSourcePath(context: Context, inAddition: (() -> Unit)? = null) {
+        PathUtil.getPath(context, video.uri)?.let {
+            videoSrcPath = it
+            videoSrcFile = File(it).apply {
+                defineMediaDimensions(this, binding.root.context)
+            }
+            inAddition?.invoke()
+        }?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
+    }
 
-        videoWidth = retriever.extractMetadata(METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
-        videoHeight = retriever.extractMetadata(METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
+    private fun defineMediaDimensions(file: File, context: Context) {
+        if (!file.exists()) return
+        val retriever = MediaMetadataRetriever()
+        retriever.setDataSource(context, Uri.parse(file.absolutePath))
+
+        mediaWidth = retriever.extractMetadata(METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
+        mediaHeight = retriever.extractMetadata(METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
 
         retriever.release()
     }
@@ -325,66 +346,6 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         Log.e(TAG, "onTouchView() called with: event = [$event]")
     }
 
-    @RequiresPermission(allOf = [Manifest.permission.WRITE_EXTERNAL_STORAGE])
-    private fun saveImage() {
-        val fileName = System.currentTimeMillis().toString() + ".png"
-        val hasStoragePermission = ContextCompat.checkSelfPermission(
-            requireActivity(),
-            Manifest.permission.WRITE_EXTERNAL_STORAGE
-        ) == PackageManager.PERMISSION_GRANTED
-        activity?.let {
-            if (hasStoragePermission || FileSaveHelper.isSdkHigherThan28()) {
-//                showMessage("Saving...")
-                mSaveFileHelper.createFile(fileName, object : FileSaveHelper.OnFileCreateResult {
-
-                    @RequiresPermission(allOf = [Manifest.permission.WRITE_EXTERNAL_STORAGE])
-                    override fun onFileCreateResult(
-                        created: Boolean,
-                        filePath: String?,
-                        error: String?,
-                        uri: Uri?
-                    ) {
-                        if (created && filePath != null) {
-                            val saveSettings = SaveSettings.Builder()
-                                .setClearViewsEnabled(false)
-                                .setTransparencyEnabled(true)
-                                .build()
-
-                            mPhotoEditor.saveAsFile(
-                                filePath,
-                                saveSettings,
-                                object : PhotoEditor.OnSaveListener {
-                                    override fun onSuccess(imagePath: String) {
-                                        mSaveFileHelper.notifyThatFileIsNowPubliclyAvailable(
-                                            it.contentResolver
-                                        )
-                                        mSaveImageUri = uri
-                                        CoroutineScope(Dispatchers.Default).launch {
-                                            delay(100)
-                                            withContext(Dispatchers.Main) {
-                                                PathUtil.getPath(requireContext(), uri!!)?.let {
-                                                    createPost(it)
-                                                }
-                                            }
-                                        }
-                                        //TODO disable button while loading
-//                                        binding.photoEditorView.source.setImageURI(mSaveImageUri)
-                                    }
-
-                                    override fun onFailure(exception: Exception) {
-                                        showMessage(getString(R.string.smth_get_wrong))
-                                    }
-                                })
-                        } else {
-                            error?.let { showMessage(error) }
-                        }
-                    }
-                })
-            }
-        }
-    }
-
-
 
     private fun createPost(path: String) {
         postsViewModel.createPost(
@@ -446,18 +407,20 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         val commandSuffix = " -preset superfast ${newFile.absolutePath}" //output
 
         val scaleX = (videoViewWidth*videoScale/2).toDivisibleBy2()
-        val scaleY = (videoViewWidth/videoWidth*videoHeight*videoScale/2).toDivisibleBy2()
+        val scaleY = (videoViewWidth/mediaWidth*mediaHeight*videoScale/2).toDivisibleBy2()
 
         val text = when (operation) {
             FFmpegOperation.SCALE ->
-                "scale=$scaleX:$scaleY"
+                "scale=${scaleX.toDivisibleBy2()}:${scaleY.toDivisibleBy2()}"
             FFmpegOperation.PAD ->
                 "pad=${rootView.width/2}:${rootView.height/2}" + //width & height of back frame
                 ":${scaleX/2 + videoXcoord.toDivisibleBy2()/2}" +
                 ":${scaleY/2 + videoYcoord.toDivisibleBy2()/2}" + //coordinates
                 ":color=$averageColorString" //background color
-            FFmpegOperation.ROTATE -> "rotate=${PI/180*videoAngle}" + //rotation
+            FFmpegOperation.ROTATE -> {
+                "rotate=${PI / 180 * videoAngle}" + //rotation
                 ":c=$averageColorString" //background color
+            }
             else -> return
         }
         Log.e("vidx", text)
@@ -489,6 +452,10 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         return result.roundToInt()
     }
 
+    private fun Int.toDivisibleBy2(): Int {
+        return if (this % 2 < 1) this else this + 1
+    }
+
     companion object {
         class MyRxFFmpegSubscriber(
             fragment: VideoStoryEditorFragment?,
@@ -500,7 +467,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             override fun onFinish() {
                 val mFragment: VideoStoryEditorFragment? = mWeakReference.get()
 //            mFragment?.cancelProgressDialog("Success")
-                mFragment?.showMessage("Success")
+                //TODO mFragment?.showMessage("Success")
                 Log.e("$TAG, video","Success")
                 onSuccess()
             }
@@ -508,24 +475,32 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             override fun onProgress(progress: Int, progressTime: Long) {
                 val mFragment: VideoStoryEditorFragment? = mWeakReference.get()
 //                mFragment?.setProgressDialog(progress, progressTime)
-//                mFragment?.showMessage("progress: $progress, progressTime: $progressTime")
+                //TODO mFragment?.showMessage("progress: $progress, progressTime: $progressTime")
                 Log.e("$TAG, video","progress: $progress, progressTime: $progressTime")
             }
 
             override fun onCancel() {
                 val mFragment: VideoStoryEditorFragment? = mWeakReference.get()
 //                mFragment?.cancelProgressDialog("Cancelled")
-                mFragment?.showMessage("Cancelled")
+                //TODO mFragment?.showMessage("Cancelled")
                 Log.e("$TAG, video","Cancelled")
             }
 
             override fun onError(message: String) {
                 val mFragment: VideoStoryEditorFragment? = mWeakReference.get()
 //                mFragment?.cancelProgressDialog("An error occurred：$message")
-                mFragment?.showMessage("An error occurred：$message")
+                //TODO mFragment?.showMessage("An error occurred：$message")
                 Log.e("$TAG, video","An error occurred：$message")
             }
         }
+    }
+
+
+
+    private fun showMessageAndGoBack(message: String, inAddition: (() -> Unit)? = null) {
+        showMessage(message)
+        goBack()
+        inAddition?.invoke()
     }
 
     private fun goBack() {

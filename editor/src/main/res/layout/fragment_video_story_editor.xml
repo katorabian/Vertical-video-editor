@@ -8,6 +8,25 @@
     android:clipToPadding="false"
     tools:context="com.katorabian.editor.fragment.story_editor.VideoStoryEditorFragment">
 
+    <FrameLayout
+        android:id="@+id/frame_editor_load_screen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="?android:attr/colorPrimary"
+        android:elevation="12dp"
+        tools:visibility="gone">
+
+        <ProgressBar
+            android:id="@+id/loading_progress"
+            style="@style/Theme.Editor.ProgressBarStyle"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="4dp"
+            android:layout_gravity="center"/>
+    </FrameLayout>
+
     <com.katorabian.photoeditor.PhotoEditorView
         android:id="@+id/photoEditorView"
         android:layout_width="match_parent"
