@@ -8,6 +8,12 @@
     android:clipToPadding="false"
     tools:context="com.katorabian.editor.fragment.story_editor.VideoStoryEditorFragment">
 
+    <TextureView
+        android:id="@+id/texture_video"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center" />
+
     <FrameLayout
         android:id="@+id/frame_editor_load_screen"
         android:layout_width="match_parent"
@@ -30,8 +36,7 @@
     <com.katorabian.photoeditor.PhotoEditorView
         android:id="@+id/photoEditorView"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:photo_src="@drawable/ic_app_logo" />
+        android:layout_height="match_parent" />
 
     <ImageView
         android:id="@+id/navigate_up"
@@ -205,6 +210,8 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_goneMarginBottom="80dp"
+        android:visibility="gone"
+        tools:visibility="visible"
         tools:layout_height="wrap_content"
         tools:listitem="@layout/item_font_picker" />
 
@@ -221,6 +228,8 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        android:visibility="gone"
+        tools:visibility="visible"
         tools:layout_height="wrap_content"
         tools:listitem="@layout/item_color_picker" />
 

@@ -44,8 +44,9 @@ class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
         tv: TextureView,
         uri: Uri,
         cover: Boolean = true,
+        scaleType: ScaleType = ScaleType.CENTER_CROP
     ) {
-        tv.surfaceTextureListener = getSurfaceTextureListener(tv, uri, cover)
+        tv.surfaceTextureListener = getSurfaceTextureListener(tv, uri, cover, scaleType)
         tv.visibility = View.VISIBLE
     }
 
@@ -53,6 +54,7 @@ class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
         tv: TextureView,
         uri: Uri,
         cover: Boolean = true,
+        scaleType: ScaleType
     ) = object : TextureView.SurfaceTextureListener {
         override fun onSurfaceTextureAvailable(
             surface: SurfaceTexture,
@@ -77,7 +79,8 @@ class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
                             width,
                             height,
                             videoWidth,
-                            videoHeight
+                            videoHeight,
+                            scaleType
                         )
                         tv.setTransform(matrix)
                         start()
@@ -131,19 +134,44 @@ class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
         viewWidth: Int,
         viewHeight: Int,
         videoWidth: Int,
-        videoHeight: Int
+        videoHeight: Int,
+        scaleType: ScaleType
     ): Matrix {
-        val viewRatio = viewWidth / viewHeight.toFloat()
-        val videoRatio = videoWidth / videoHeight.toFloat()
+        val viewRatio: Float
+        val videoRatio: Float
+        val scaleY: Float
+        val scaleX: Float
 
-        val scaleY =
-            if (viewRatio > videoRatio) viewRatio / videoRatio else 1.0f
-        val scaleX =
-            if (viewRatio <= videoRatio) videoRatio / viewRatio else 1.0f
+        when (scaleType) {
+            ScaleType.CENTER_CROP -> {
+                viewRatio = viewWidth / viewHeight.toFloat()
+                videoRatio = videoWidth / videoHeight.toFloat()
+
+                scaleY = if (viewRatio > videoRatio) viewRatio / videoRatio else 1.0f //экран шире
+                scaleX = if (viewRatio <= videoRatio) videoRatio / viewRatio else 1.0f //видос шире
+            }
+            ScaleType.FIT_CENTER -> {
+                viewRatio = viewWidth / viewHeight.toFloat()
+                videoRatio = videoWidth / videoHeight.toFloat()
+
+                if (viewRatio > videoRatio) {
+                    scaleY = 1F
+                    scaleX = 1F / viewRatio * videoRatio
+                } else {
+                    scaleY = 1F / videoRatio * viewRatio
+                    scaleX = 1F
+                }
+            }
+        }
 
         val matrix = Matrix()
         matrix.setScale(scaleX, scaleY, viewWidth / 2f, viewHeight / 2f)
         return matrix
+    }
+
+    enum class ScaleType {
+        CENTER_CROP,
+        FIT_CENTER
     }
 
 }
