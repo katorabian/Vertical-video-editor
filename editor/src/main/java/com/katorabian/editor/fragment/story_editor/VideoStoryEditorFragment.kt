@@ -153,17 +153,19 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                  *
                  * Получаем поворот и множитель масштаба
                  * */
-                showMessage("${video.uri.path}\n${video.uri.encodedPath}")
-                (mPhotoEditor.getVideoView()?.parent?.parent as ViewGroup).let {
-                    showMessage("rotation ${it.rotation}, scale ${it.scaleX}:${it.scaleY}")
-                    videoAngle = it.rotation
-                    videoScale = it.scaleX
-                    videoViewWidth = it.width
-                    videoViewHeight = it.height
-                    videoXcoord = it.findViewById<FrameLayout>(com.katorabian.photoeditor.R.id.video_frame_root)?.x?: 0F
-                    videoYcoord = it.findViewById<FrameLayout>(com.katorabian.photoeditor.R.id.video_frame_root)?.y?: 0F
-                }
-
+                showMessage("Сохраняем только видео в данном формате")
+                showMessage("Еще никуда не отправляем")
+//                (mPhotoEditor.getVideoView()?.parent?.parent as ViewGroup).let {
+//                    showMessage("rotation ${it.rotation}, scale ${it.scaleX}:${it.scaleY}")
+//                    videoAngle = it.rotation
+//                    videoScale = it.scaleX
+//                    videoViewWidth = it.width
+//                    videoViewHeight = it.height
+//                    videoXcoord = it.findViewById<FrameLayout>(com.katorabian.photoeditor.R.id.video_frame_root)?.x?: 0F
+//                    videoYcoord = it.findViewById<FrameLayout>(com.katorabian.photoeditor.R.id.video_frame_root)?.y?: 0F
+//                }
+//
+                //TODO
 //                videoSrcFile?.let {
 //                    runFFmpegRxJava(it, FFmpegOperation.SCALE)
 //                }?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
@@ -466,6 +468,73 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             .runCommandRxJava(commands)
             .subscribe(myRxFFmpegSubscriber)
     }
+
+/** Реализация с поворотами видео
+    private fun runFFmpegRxJava(file: File,  operation: FFmpegOperation) {
+        val srcPath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
+        srcPath.mkdirs()
+        val srcFile = File(srcPath, "storyCopy.mp4").apply {
+            deleteOnExit()
+        }
+
+        val input = BufferedInputStream(FileInputStream(file))
+        val output = BufferedOutputStream(FileOutputStream(srcFile))
+
+        while (input.available() > 0) {
+            output.write(input.readBytes())
+        }
+        input.close()
+        output.close()
+
+        val newFilePath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
+        newFilePath.mkdirs()
+        val newFile = File(newFilePath, "newStory.mp4")
+        val rootView = binding.root
+
+        val commandPrefix = "ffmpeg -y -i ${srcFile.absolutePath} -vf "
+        val commandSuffix = " -preset superfast ${newFile.absolutePath}" //output
+
+        val scaleX = (videoViewWidth*videoScale/2).toDivisibleBy2()
+        val scaleY = (videoViewWidth/mediaWidth*mediaHeight*videoScale/2).toDivisibleBy2()
+
+        val text = when (operation) {
+            FFmpegOperation.SCALE ->
+                "scale=${scaleX.toDivisibleBy2()}:${scaleY.toDivisibleBy2()}"
+            FFmpegOperation.PAD ->
+                "pad=${rootView.width/2}:${rootView.height/2}" + //width & height of back frame
+                ":${scaleX/2 + videoXcoord.toDivisibleBy2()/2}" +
+                ":${scaleY/2 + videoYcoord.toDivisibleBy2()/2}" + //coordinates
+                ":color=$averageColorString" //background color
+            FFmpegOperation.ROTATE -> {
+                "rotate=${PI / 180 * videoAngle}" + //rotation
+                ":c=$averageColorString" //background color
+            }
+            else -> return
+        }
+        Log.e("vidx", text)
+
+        val commands = (commandPrefix + text + commandSuffix).split(" ").toTypedArray()
+        myRxFFmpegSubscriber = MyRxFFmpegSubscriber(this) {
+
+            mPhotoEditor.clearAllViews()
+            mPhotoEditor.addVideo(playerManager, Uri.parse(newFile.absolutePath))
+
+            when (operation) {
+                FFmpegOperation.SCALE ->  runFFmpegRxJava(newFile, FFmpegOperation.PAD)
+                FFmpegOperation.PAD ->  runFFmpegRxJava(newFile, FFmpegOperation.ROTATE)
+                FFmpegOperation.ROTATE ->  runFFmpegRxJava(newFile, FFmpegOperation.STICKER)
+                else -> {
+                    showMessage("Стикеры")
+                }
+            }
+        }
+
+        //开始执行FFmpeg命令
+        RxFFmpegInvoke.getInstance()
+            .runCommandRxJava(commands)
+            .subscribe(myRxFFmpegSubscriber)
+    }
+*/
 
     private fun Float.toDivisibleBy2(): Int {
         val result = if (this % 2 < 1) this else this + 1
