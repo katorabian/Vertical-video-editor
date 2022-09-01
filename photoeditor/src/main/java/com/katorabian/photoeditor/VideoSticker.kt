@@ -23,7 +23,12 @@ internal class VideoSticker(
     private var textureView: TextureView? = null
     fun buildView(playerManager: PlayerManager, videoUri: Uri) {
         textureView?.let {
-            playerManager.bindTextureViewWithVideo(it, videoUri, false)
+            playerManager.bindTextureViewWithVideo(
+                it,
+                videoUri,
+                false,
+                PlayerManager.ScaleType.FIT_CENTER
+            )
         }
     }
 

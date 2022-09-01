@@ -130,6 +130,12 @@ class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
         players = mutableListOf()
     }
 
+    //TODO Temp
+    fun destroy() {
+        players.forEach { it.release() }
+        players = mutableListOf()
+    }
+
     private fun getMatrix(
         viewWidth: Int,
         viewHeight: Int,
