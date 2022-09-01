@@ -4,9 +4,6 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
-import android.media.MediaMetadataRetriever
-import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT
-import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
@@ -39,6 +36,8 @@ import io.microshow.rxffmpeg.RxFFmpegInvoke
 import io.microshow.rxffmpeg.RxFFmpegSubscriber
 import com.katorabian.photoeditor.*
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
+import wseemann.media.FFmpegMediaMetadataRetriever
+import wseemann.media.FFmpegMediaMetadataRetriever.*
 import java.io.*
 import java.lang.ref.WeakReference
 import kotlin.math.PI
@@ -163,7 +162,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                 }
 
                 videoSrcFile?.let {
-                    runFFmpegRxJava(it, FFmpegOperation.SCALE)
+                    runFFmpegRxJava(it, FFmpegOperation.LENGTH)
                 }?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
             }
         }
@@ -203,7 +202,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
 
     private fun defineMediaDimensions(file: File, context: Context) {
         if (!file.exists()) return
-        val retriever = MediaMetadataRetriever()
+        val retriever = FFmpegMediaMetadataRetriever()
         retriever.setDataSource(context, Uri.parse(file.absolutePath))
 
         mediaWidth = retriever.extractMetadata(METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
@@ -402,6 +401,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     }
 
     enum class FFmpegOperation {
+        LENGTH,
         SCALE,
         PAD,
         ROTATE,
@@ -429,9 +429,8 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         val newFile = File(newFilePath, "newStory.mp4")
         val rootView = binding.root
 
-        val commandPrefix = "ffmpeg -y -i ${srcFile.absolutePath} -vf "
+        val commandPrefix = "ffmpeg -y -i ${srcFile.absolutePath} "
         val commandSuffix = " -preset superfast ${newFile.absolutePath}" //output
-
         val mediaDimen = mediaWidth.toFloat() / mediaHeight
         val videoViewDimen = videoViewWidth.toFloat() / videoViewHeight
         val xScaleMultiplier: Float =
@@ -450,15 +449,16 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             else (videoViewHeight * videoScale * yScaleMultiplier).toDivisibleBy2()
 
         val text = when (operation) {
+            FFmpegOperation.LENGTH -> "-t 15"
             FFmpegOperation.SCALE ->
-                "scale=${scaleX.toDivisibleBy2()}:${scaleY.toDivisibleBy2()}"
+                "-vf scale=${scaleX.toDivisibleBy2()}:${scaleY.toDivisibleBy2()}"
             FFmpegOperation.PAD ->
-                "pad=${rootView.width}:${rootView.height}" + //width & height of back frame
+                "-vf pad=${rootView.width}:${rootView.height}" + //width & height of back frame
                 ":${((videoViewWidth - scaleX)/2).toDivisibleBy2()}" +
                 ":${((videoViewHeight - scaleY)/2).toDivisibleBy2()}" + //coordinates
                 ":color=$averageColorString" //background color
             FFmpegOperation.ROTATE -> {
-                "rotate=${PI / 180 * videoAngle}" + //rotation
+                "-vf rotate=${PI / 180 * videoAngle}" + //rotation
                 ":c=$averageColorString" //background color
             }
             else -> return
@@ -480,9 +480,10 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             mPhotoEditor.addVideo(playerManager, Uri.parse(newFile.absolutePath))
 
             when (operation) {
+                FFmpegOperation.LENGTH ->  runFFmpegRxJava(newFile, FFmpegOperation.SCALE)
                 FFmpegOperation.SCALE ->  runFFmpegRxJava(newFile, FFmpegOperation.PAD)
-//                FFmpegOperation.PAD ->  runFFmpegRxJava(newFile, FFmpegOperation.ROTATE)
-//                FFmpegOperation.ROTATE ->  runFFmpegRxJava(newFile, FFmpegOperation.STICKER)
+                FFmpegOperation.PAD ->  runFFmpegRxJava(newFile, FFmpegOperation.ROTATE)
+                FFmpegOperation.ROTATE ->  runFFmpegRxJava(newFile, FFmpegOperation.STICKER)
                 else -> {
                     showMessage("Стикеры")
                 }
