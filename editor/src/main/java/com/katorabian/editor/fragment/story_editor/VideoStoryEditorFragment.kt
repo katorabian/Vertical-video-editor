@@ -402,10 +402,12 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
 
     enum class FFmpegOperation {
         LENGTH,
+        QUALITY,
         SCALE,
         PAD,
         ROTATE,
-        STICKER
+        STICKER,
+        FINISH
     }
 
     private fun runFFmpegRxJava(file: File,  operation: FFmpegOperation) {
@@ -450,6 +452,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
 
         val text = when (operation) {
             FFmpegOperation.LENGTH -> "-t 15"
+            FFmpegOperation.QUALITY -> "-vcodec mpeg4 -q:v 10 -r:v 24"
             FFmpegOperation.SCALE ->
                 "-vf scale=${scaleX.toDivisibleBy2()}:${scaleY.toDivisibleBy2()}"
             FFmpegOperation.PAD ->
@@ -480,7 +483,8 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             mPhotoEditor.addVideo(playerManager, Uri.parse(newFile.absolutePath))
 
             when (operation) {
-                FFmpegOperation.LENGTH ->  runFFmpegRxJava(newFile, FFmpegOperation.SCALE)
+                FFmpegOperation.LENGTH ->  runFFmpegRxJava(newFile, FFmpegOperation.QUALITY)
+                FFmpegOperation.QUALITY ->  runFFmpegRxJava(newFile, FFmpegOperation.SCALE)
                 FFmpegOperation.SCALE ->  runFFmpegRxJava(newFile, FFmpegOperation.PAD)
                 FFmpegOperation.PAD ->  runFFmpegRxJava(newFile, FFmpegOperation.ROTATE)
                 FFmpegOperation.ROTATE ->  runFFmpegRxJava(newFile, FFmpegOperation.STICKER)
