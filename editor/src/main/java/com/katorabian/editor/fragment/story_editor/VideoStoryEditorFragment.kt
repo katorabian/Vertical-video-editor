@@ -422,6 +422,14 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         FINISH
     }
 
+    private var commandPrefix: String = EMPTY_STRING
+    private var commandSuffix: String = EMPTY_STRING
+    private var mediaDimen: Float = 0F
+    private var videoViewDimen: Float = 0F
+    private var xScaleMultiplier: Float = 0F
+    private var yScaleMultiplier: Float = 0F
+    private var scaleX: Int = 0
+    private var scaleY: Int = 0
     private fun runFFmpegRxJava(file: File,  operation: FFmpegOperation) {
         context?.let { context ->
             val srcFile: File = sourceFileCopy(context, file, "storyCopy.mp4")?: run {
@@ -434,23 +442,26 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
 
             val rootView = binding.root
 
-            val commandPrefix = "ffmpeg -y -i ${srcFile.absolutePath} "
-            val commandSuffix = " -preset superfast ${newFile.absolutePath}" //output
-            val mediaDimen = mediaWidth.toFloat() / mediaHeight
-            val videoViewDimen = videoViewWidth.toFloat() / videoViewHeight
-            val xScaleMultiplier: Float =
-                if (mediaDimen > videoViewDimen) 1F
-                else 1F * mediaWidth / mediaHeight
-            val yScaleMultiplier: Float =
-                if (mediaDimen > videoViewDimen) 1F * mediaWidth / mediaHeight
-                else 1F
+            commandPrefix = "ffmpeg -y -i ${srcFile.absolutePath} "
+            commandSuffix = " -preset superfast ${newFile.absolutePath}" //output
+            mediaDimen = mediaWidth.toFloat() / mediaHeight
+            videoViewDimen = videoViewWidth.toFloat() / videoViewHeight
 
-            val scaleX =
-                if (mediaDimen > videoViewDimen) (videoViewWidth * videoScale * xScaleMultiplier).toDivisibleBy2()
-                else (videoViewHeight * videoScale * xScaleMultiplier).toDivisibleBy2()
-            val scaleY =
-                if (mediaDimen > videoViewDimen) (videoViewWidth * videoScale * yScaleMultiplier).toDivisibleBy2()
-                else (videoViewHeight * videoScale * yScaleMultiplier).toDivisibleBy2()
+            if (operation == FFmpegOperation.SCALE) {
+                xScaleMultiplier =
+                    if (mediaDimen > videoViewDimen) 1F
+                    else 1F * mediaWidth / mediaHeight
+                yScaleMultiplier =
+                    if (mediaDimen > videoViewDimen) 1F * mediaWidth / mediaHeight
+                    else 1F
+
+                scaleX =
+                    if (mediaDimen > videoViewDimen) (videoViewWidth * videoScale * xScaleMultiplier).toDivisibleBy2()
+                    else (videoViewHeight * videoScale * xScaleMultiplier).toDivisibleBy2()
+                scaleY =
+                    if (mediaDimen > videoViewDimen) (videoViewWidth * videoScale * yScaleMultiplier).toDivisibleBy2()
+                    else (videoViewHeight * videoScale * yScaleMultiplier).toDivisibleBy2()
+            }
 
             val text = when (operation) {
                 FFmpegOperation.LENGTH -> "-t 15"
@@ -474,8 +485,6 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                         Log.e("vidx", "${it.width}:${it.height}")
                         "-i ${bitmap.storeLocal().absolutePath} " +
                         "-filter_complex " +
-//                        "[1:v]scale=${it.width * container.scaleX}" +
-//                        ":${it.height * container.scaleX}[v1];[0:v][v1]" +
                         "overlay=" +
                         "${(it.getLeftCenterOffsetRecursively() - (bitmap.width / 2)).toDivisibleBy2()}:" +
                         "${(it.getTopOffsetRecursively() - (bitmap.height / 2)).toDivisibleBy2()}"
@@ -484,8 +493,6 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                 else -> return
             }
             Log.e("vidx", text)
-//        Log.e("vidx", "scaleX|Y + videoXcoord: $scaleX + $scaleY + $videoXcoord")
-//        Log.e("vidx", "mediaWidth + mediaHeight: $mediaWidth + $mediaHeight")
 
             val commands = (commandPrefix + text + commandSuffix).split(" ").toTypedArray()
             myRxFFmpegSubscriber = MyRxFFmpegSubscriber(this) {
