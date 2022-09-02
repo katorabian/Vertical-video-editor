@@ -1,13 +1,11 @@
 package com.katorabian.editor.fragment.story_editor
 
-import android.content.ContentResolver
 import android.content.Context
 import android.graphics.*
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
-import android.provider.OpenableColumns
 import android.util.Log
 import android.view.*
 import android.widget.FrameLayout
@@ -15,7 +13,6 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentActivity
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.R
@@ -447,7 +444,6 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             val yScaleMultiplier: Float =
                 if (mediaDimen > videoViewDimen) 1F * mediaWidth / mediaHeight
                 else 1F
-            Log.e("vidx", "xScaleMultiplier: $xScaleMultiplier + yScaleMultiplier: $yScaleMultiplier")
 
             val scaleX =
                 if (mediaDimen > videoViewDimen) (videoViewWidth * videoScale * xScaleMultiplier).toDivisibleBy2()
@@ -463,24 +459,26 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                     "-vf scale=${scaleX.toDivisibleBy2()}:${scaleY.toDivisibleBy2()}"
                 FFmpegOperation.PAD ->
                     "-vf pad=${rootView.width}:${rootView.height}" + //width & height of back frame
-                            ":${((videoViewWidth - scaleX)/2).toDivisibleBy2()}" +
-                            ":${((videoViewHeight - scaleY)/2).toDivisibleBy2()}" + //coordinates
-                            ":color=$averageColorString" //background color
+                    ":${((videoViewWidth - scaleX)/2).toDivisibleBy2()}" +
+                    ":${((videoViewHeight - scaleY)/2).toDivisibleBy2()}" + //coordinates
+                    ":color=$averageColorString" //background color
                 FFmpegOperation.ROTATE -> {
                     "-vf rotate=${PI / 180 * videoAngle}" + //rotation
-                            ":c=$averageColorString" //background color
+                    ":c=$averageColorString" //background color
                 }
                 FFmpegOperation.STICKER -> {
                     binding.photoEditorView.findViewById<TextView>(
                         com.katorabian.photoeditor.R.id.tvPhotoEditorText
                     )?.let {
-                        val container = it.parent.parent as ViewGroup
+                        val bitmap = it.convertToBitmap()
                         Log.e("vidx", "${it.width}:${it.height}")
-                        "-i ${it.convertToBitmap().storeLocal().absolutePath} " +
+                        "-i ${bitmap.storeLocal().absolutePath} " +
                         "-filter_complex " +
 //                        "[1:v]scale=${it.width * container.scaleX}" +
 //                        ":${it.height * container.scaleX}[v1];[0:v][v1]" +
-                        "overlay=${container.x / container.scaleX}:${container.y / container.scaleX}"
+                        "overlay=" +
+                        "${(it.getLeftCenterOffsetRecursively() - (bitmap.width / 2)).toDivisibleBy2()}:" +
+                        "${(it.getTopOffsetRecursively() - (bitmap.height / 2)).toDivisibleBy2()}"
                     }?: return
                 }
                 else -> return
@@ -524,6 +522,26 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             showMessageAndGoBack("Загрузка прервана")
             return
         }
+    }
+
+    private fun View.getLeftCenterOffsetRecursively(): Float {
+        var view = this
+        var left = 0F
+        while (view.parent != binding.root) {
+            left += view.x
+            view = view.parent as View
+        }
+        return left + (width) / 2
+    }
+
+    private fun View.getTopOffsetRecursively(): Float {
+        var view = this
+        var top = 0F
+        while (view != binding.root) {
+            top += view.y
+            view = view.parent as View
+        }
+        return top + (height / 2)
     }
 
     private fun sourceFileCopy(context: Context, file: File, fileName: String): File? {
