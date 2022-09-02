@@ -1,12 +1,13 @@
 package com.katorabian.editor.fragment.story_editor
 
+import android.content.ContentResolver
 import android.content.Context
-import android.graphics.Color
-import android.graphics.Typeface
+import android.graphics.*
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
+import android.provider.OpenableColumns
 import android.util.Log
 import android.view.*
 import android.widget.FrameLayout
@@ -14,6 +15,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentActivity
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.R
@@ -23,9 +25,11 @@ import com.katorabian.editor.model.EMPTY_STRING
 import com.katorabian.editor.model.entity.enums.PostDimension
 import com.katorabian.editor.model.entity.enums.PostType
 import com.katorabian.editor.core.helpers.PathUtil
+import com.katorabian.editor.core.helpers.PresentationHelpers.requestStoragePermission
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getAverageColorByUri
 import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
+import com.katorabian.editor.core.helpers.UiHelper.showToast
 import com.katorabian.editor.core.presentation.component.photoEditor.FontPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextColorPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextEditorDialogFragment
@@ -35,6 +39,7 @@ import com.katorabian.editor.fragment.story_editor.UserPostsViewModel
 import io.microshow.rxffmpeg.RxFFmpegInvoke
 import io.microshow.rxffmpeg.RxFFmpegSubscriber
 import com.katorabian.photoeditor.*
+import ly.img.android.pesdk.backend.exif.IOUtils
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
 import wseemann.media.FFmpegMediaMetadataRetriever
 import wseemann.media.FFmpegMediaMetadataRetriever.*
@@ -105,40 +110,65 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             PlayerManager.ScaleType.FIT_CENTER
         )
 
-        binding.root.post {
-            activity?.runOnUiThread {
-                initPhotoEditor(view.measuredHeight, view.measuredWidth) {
-                    defineSourcePath(view.context) {
-                        binding.frameEditorLoadScreen.advVisible(null)
+        requestStoragePermission(
+            success = {
+                binding.root.post {
+                    activity?.runOnUiThread {
+                        initPhotoEditor(view.measuredHeight, view.measuredWidth) {
+                            defineSourcePath(view.context) {
+                                binding.frameEditorLoadScreen.advVisible(null)
 
-//            var videoView: TextureView? = null
-//            CoroutineScope(Dispatchers.Default).launch {
-//                do {
-//                    withContext(Dispatchers.Main) {
-//                        videoView = mPhotoEditor.getVideoView()
-//                        if (videoView != null && mediaHeight != 0) {
-//                            videoView!!.updateLayoutParams<FrameLayout.LayoutParams> {
-//                                height = videoView!!.measuredWidth / mediaWidth * mediaHeight
-//                                Log.e("qweq: height", "$height")
-//                                Log.e("qweq: videoView!!.measuredWidth", "${videoView!!.measuredWidth}")
-//                                Log.e("qweq: mediaWidth", "$mediaWidth")
-//                                Log.e("qweq: mediaHeight",  "$mediaHeight")
-//                            }
-//                            binding.frameEditorLoadScreen.advVisible(null)
-//                        }
-//                        videoView
-//                    }?: run {
-//                        delay(100)
-//                    }
-//                } while (videoView == null)
-//            }
+/*
+            var videoView: TextureView? = null
+            CoroutineScope(Dispatchers.Default).launch {
+                do {
+                    withContext(Dispatchers.Main) {
+                        videoView = mPhotoEditor.getVideoView()
+                        if (videoView != null && mediaHeight != 0) {
+                            videoView!!.updateLayoutParams<FrameLayout.LayoutParams> {
+                                height = videoView!!.measuredWidth / mediaWidth * mediaHeight
+                                Log.e("qweq: height", "$height")
+                                Log.e("qweq: videoView!!.measuredWidth", "${videoView!!.measuredWidth}")
+                                Log.e("qweq: mediaWidth", "$mediaWidth")
+                                Log.e("qweq: mediaHeight",  "$mediaHeight")
+                            }
+                            binding.frameEditorLoadScreen.advVisible(null)
+                        }
+                        videoView
+                    }?: run {
+                        delay(100)
+                    }
+                } while (videoView == null)
+            }
+*/
+                            }
+                        }
                     }
                 }
+                setOnClickListeners()
+                prepareColorLists()
+            },
+            failed = {
+                showToast(getString(R.string.error_permission))
+                findNavController().popBackStack()
             }
-        }
-        setOnClickListeners()
-        prepareColorLists()
+        )
 
+    }
+
+    private fun getVideoView(): TextureView? {
+//        return mPhotoEditor.getVideoView()
+        return _binding?.textureVideo
+    }
+
+    private fun setOnClickListeners() {
+        binding.ivChangeGravity.setOnClickListener { selectGravity() }
+        binding.ivChangeStyle.setOnClickListener { changeTextStyleClickListener() }
+        binding.ivChangeBackground.setOnClickListener { changeBgClickListener() }
+        binding.navigateUp.setOnClickListener { goBack() }
+        binding.ivAddText.setOnClickListener { addTextView() }
+        binding.ivUndo.setOnClickListener { mPhotoEditor.undo() }
+        binding.ivRedo.setOnClickListener { mPhotoEditor.redo() }
         binding.ivDone.setOnClickListener {
             if (binding.groupTextController.visibility == View.VISIBLE) unselectText()
             else {
@@ -166,21 +196,6 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                 }?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
             }
         }
-    }
-
-    private fun getVideoView(): TextureView? {
-//        return mPhotoEditor.getVideoView()
-        return _binding?.textureVideo
-    }
-
-    private fun setOnClickListeners() {
-        binding.ivChangeGravity.setOnClickListener { selectGravity() }
-        binding.ivChangeStyle.setOnClickListener { changeTextStyleClickListener() }
-        binding.ivChangeBackground.setOnClickListener { changeBgClickListener() }
-        binding.navigateUp.setOnClickListener { goBack() }
-        binding.ivAddText.setOnClickListener { addTextView() }
-        binding.ivUndo.setOnClickListener { mPhotoEditor.undo() }
-        binding.ivRedo.setOnClickListener { mPhotoEditor.redo() }
     }
 
     private fun prepareColorLists() {
@@ -411,96 +426,122 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     }
 
     private fun runFFmpegRxJava(file: File,  operation: FFmpegOperation) {
-        val srcPath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
-        srcPath.mkdirs()
-        val srcFile = File(srcPath, "storyCopy.mp4").apply {
-            deleteOnExit()
-        }
-
-        val input = BufferedInputStream(FileInputStream(file))
-        val output = BufferedOutputStream(FileOutputStream(srcFile))
-
-        while (input.available() > 0) {
-            output.write(input.readBytes())
-        }
-        input.close()
-        output.close()
-
-        val newFilePath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
-        newFilePath.mkdirs()
-        val newFile = File(newFilePath, "newStory.mp4")
-        val rootView = binding.root
-
-        val commandPrefix = "ffmpeg -y -i ${srcFile.absolutePath} "
-        val commandSuffix = " -preset superfast ${newFile.absolutePath}" //output
-        val mediaDimen = mediaWidth.toFloat() / mediaHeight
-        val videoViewDimen = videoViewWidth.toFloat() / videoViewHeight
-        val xScaleMultiplier: Float =
-            if (mediaDimen > videoViewDimen) 1F
-            else 1F * mediaWidth / mediaHeight
-        val yScaleMultiplier: Float =
-            if (mediaDimen > videoViewDimen) 1F * mediaWidth / mediaHeight
-            else 1F
-        Log.e("vidx", "xScaleMultiplier: $xScaleMultiplier + yScaleMultiplier: $yScaleMultiplier")
-
-        val scaleX =
-            if (mediaDimen > videoViewDimen) (videoViewWidth * videoScale * xScaleMultiplier).toDivisibleBy2()
-            else (videoViewHeight * videoScale * xScaleMultiplier).toDivisibleBy2()
-        val scaleY =
-            if (mediaDimen > videoViewDimen) (videoViewWidth * videoScale * yScaleMultiplier).toDivisibleBy2()
-            else (videoViewHeight * videoScale * yScaleMultiplier).toDivisibleBy2()
-
-        val text = when (operation) {
-            FFmpegOperation.LENGTH -> "-t 15"
-            FFmpegOperation.QUALITY -> "-vcodec mpeg4 -q:v 10 -r:v 24"
-            FFmpegOperation.SCALE ->
-                "-vf scale=${scaleX.toDivisibleBy2()}:${scaleY.toDivisibleBy2()}"
-            FFmpegOperation.PAD ->
-                "-vf pad=${rootView.width}:${rootView.height}" + //width & height of back frame
-                ":${((videoViewWidth - scaleX)/2).toDivisibleBy2()}" +
-                ":${((videoViewHeight - scaleY)/2).toDivisibleBy2()}" + //coordinates
-                ":color=$averageColorString" //background color
-            FFmpegOperation.ROTATE -> {
-                "-vf rotate=${PI / 180 * videoAngle}" + //rotation
-                ":c=$averageColorString" //background color
+        context?.let { context ->
+            val srcFile: File = sourceFileCopy(context, file, "storyCopy.mp4")?: run {
+                showMessageAndGoBack("Не удалось получить доступ к видео")
+                return
             }
-            else -> return
-        }
-        Log.e("vidx", text)
-        Log.e("vidx", "scaleX|Y + videoXcoord: $scaleX + $scaleY + $videoXcoord")
-        Log.e("vidx", "mediaWidth + mediaHeight: $mediaWidth + $mediaHeight")
+            val newFile = File(context.filesDir, "newStory.mp4")
+            newFile.parentFile?.mkdirs()
 
-        val commands = (commandPrefix + text + commandSuffix).split(" ").toTypedArray()
-        myRxFFmpegSubscriber = MyRxFFmpegSubscriber(this) {
 
-            _binding?.textureVideo?.apply {
-                if (visibility != View.GONE) {
-                    playerManager.destroy()
-                    advVisible(null)
+            val rootView = binding.root
+
+            val commandPrefix = "ffmpeg -y -i ${srcFile.absolutePath} "
+            val commandSuffix = " -preset superfast ${newFile.absolutePath}" //output
+            val mediaDimen = mediaWidth.toFloat() / mediaHeight
+            val videoViewDimen = videoViewWidth.toFloat() / videoViewHeight
+            val xScaleMultiplier: Float =
+                if (mediaDimen > videoViewDimen) 1F
+                else 1F * mediaWidth / mediaHeight
+            val yScaleMultiplier: Float =
+                if (mediaDimen > videoViewDimen) 1F * mediaWidth / mediaHeight
+                else 1F
+            Log.e("vidx", "xScaleMultiplier: $xScaleMultiplier + yScaleMultiplier: $yScaleMultiplier")
+
+            val scaleX =
+                if (mediaDimen > videoViewDimen) (videoViewWidth * videoScale * xScaleMultiplier).toDivisibleBy2()
+                else (videoViewHeight * videoScale * xScaleMultiplier).toDivisibleBy2()
+            val scaleY =
+                if (mediaDimen > videoViewDimen) (videoViewWidth * videoScale * yScaleMultiplier).toDivisibleBy2()
+                else (videoViewHeight * videoScale * yScaleMultiplier).toDivisibleBy2()
+
+            val text = when (operation) {
+                FFmpegOperation.LENGTH -> "-t 15"
+                FFmpegOperation.QUALITY -> "-vcodec mpeg4 -q:v 10 -r:v 24"
+                FFmpegOperation.SCALE ->
+                    "-vf scale=${scaleX.toDivisibleBy2()}:${scaleY.toDivisibleBy2()}"
+                FFmpegOperation.PAD ->
+                    "-vf pad=${rootView.width}:${rootView.height}" + //width & height of back frame
+                            ":${((videoViewWidth - scaleX)/2).toDivisibleBy2()}" +
+                            ":${((videoViewHeight - scaleY)/2).toDivisibleBy2()}" + //coordinates
+                            ":color=$averageColorString" //background color
+                FFmpegOperation.ROTATE -> {
+                    "-vf rotate=${PI / 180 * videoAngle}" + //rotation
+                            ":c=$averageColorString" //background color
+                }
+                FFmpegOperation.STICKER -> {
+                    binding.photoEditorView.findViewById<TextView>(
+                        com.katorabian.photoeditor.R.id.tvPhotoEditorText
+                    )?.let {
+                        val container = it.parent.parent as ViewGroup
+                        Log.e("vidx", "${it.width}:${it.height}")
+                        "-i ${it.convertToBitmap().storeLocal().absolutePath} " +
+                        "-filter_complex " +
+//                        "[1:v]scale=${it.width * container.scaleX}" +
+//                        ":${it.height * container.scaleX}[v1];[0:v][v1]" +
+                        "overlay=${container.x / container.scaleX}:${container.y / container.scaleX}"
+                    }?: return
+                }
+                else -> return
+            }
+            Log.e("vidx", text)
+//        Log.e("vidx", "scaleX|Y + videoXcoord: $scaleX + $scaleY + $videoXcoord")
+//        Log.e("vidx", "mediaWidth + mediaHeight: $mediaWidth + $mediaHeight")
+
+            val commands = (commandPrefix + text + commandSuffix).split(" ").toTypedArray()
+            myRxFFmpegSubscriber = MyRxFFmpegSubscriber(this) {
+
+                _binding?.textureVideo?.apply {
+                    if (visibility != View.GONE) {
+                        playerManager.destroy()
+                        advVisible(null)
+                    }
+                }
+
+                when (operation) {
+                    FFmpegOperation.LENGTH ->  runFFmpegRxJava(newFile, FFmpegOperation.QUALITY)
+                    FFmpegOperation.QUALITY ->  runFFmpegRxJava(newFile, FFmpegOperation.SCALE)
+                    FFmpegOperation.SCALE ->  runFFmpegRxJava(newFile, FFmpegOperation.PAD)
+                    FFmpegOperation.PAD ->  runFFmpegRxJava(newFile, FFmpegOperation.ROTATE)
+                    FFmpegOperation.ROTATE ->  runFFmpegRxJava(newFile, FFmpegOperation.STICKER)
+//                    FFmpegOperation.STICKER ->  runFFmpegRxJava(newFile, FFmpegOperation.FINISH)
+                    else -> {
+                        showMessage("Стикеры")
+                        activity?.runOnUiThread {
+                            mPhotoEditor.clearAllViews()
+                            mPhotoEditor.addVideo(playerManager, Uri.parse(newFile.absolutePath))
+                        }
+                    }
                 }
             }
-            mPhotoEditor.clearAllViews()
-            mPhotoEditor.addVideo(playerManager, Uri.parse(newFile.absolutePath))
 
-            when (operation) {
-                FFmpegOperation.LENGTH ->  runFFmpegRxJava(newFile, FFmpegOperation.QUALITY)
-                FFmpegOperation.QUALITY ->  runFFmpegRxJava(newFile, FFmpegOperation.SCALE)
-                FFmpegOperation.SCALE ->  runFFmpegRxJava(newFile, FFmpegOperation.PAD)
-                FFmpegOperation.PAD ->  runFFmpegRxJava(newFile, FFmpegOperation.ROTATE)
-                FFmpegOperation.ROTATE ->  runFFmpegRxJava(newFile, FFmpegOperation.STICKER)
-                else -> {
-                    showMessage("Стикеры")
-                }
-            }
+            //开始执行FFmpeg命令
+            RxFFmpegInvoke.getInstance()
+                .runCommandRxJava(commands)
+                .subscribe(myRxFFmpegSubscriber)
+        }?: run {
+            showMessageAndGoBack("Загрузка прервана")
+            return
         }
-
-        //开始执行FFmpeg命令
-        RxFFmpegInvoke.getInstance()
-            .runCommandRxJava(commands)
-            .subscribe(myRxFFmpegSubscriber)
     }
 
-/** Реализация с поворотами видео
+    private fun sourceFileCopy(context: Context, file: File, fileName: String): File? {
+        val fileUri = Uri.fromFile(file)
+        val parcelFileDescriptor =
+            context.contentResolver.openFileDescriptor(fileUri, "r", null)
+
+        return parcelFileDescriptor?.let {
+            val inputStream = FileInputStream(parcelFileDescriptor.fileDescriptor)
+            val srcFile = File(context.filesDir, fileName)
+            srcFile.parentFile?.mkdirs()
+            val outputStream = FileOutputStream(srcFile)
+            IOUtils.copy(inputStream, outputStream)
+            srcFile.apply { deleteOnExit() }
+        }
+    }
+
+    /** Реализация с поворотами видео
     private fun runFFmpegRxJava(file: File,  operation: FFmpegOperation) {
         val srcPath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
         srcPath.mkdirs()
@@ -566,6 +607,41 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             .subscribe(myRxFFmpegSubscriber)
     }
 */
+
+    private fun Bitmap.storeLocal(): File {
+        val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES).apply { mkdirs() }
+        val file = File(dir, "sticker.png").apply { deleteOnExit() }
+        val fos = FileOutputStream(file)
+        val bos = BufferedOutputStream(fos)
+        compress(Bitmap.CompressFormat.PNG, 50, bos)
+        bos.flush()
+        bos.close()
+        return file
+    }
+
+    private fun TextView.convertToBitmap(): Bitmap {
+        val bitmap = Bitmap.createBitmap(
+            width,
+            height,
+            Bitmap.Config.ARGB_8888
+        )
+        layout(left, top, right, bottom)
+        draw(Canvas(bitmap))
+
+        val tvContainer = parent.parent as ViewGroup
+        val matrix = Matrix()
+        matrix.postRotate(tvContainer.rotation)
+        matrix.postScale(tvContainer.scaleX, tvContainer.scaleY)
+        return Bitmap.createBitmap(
+            bitmap,
+            0,
+            0,
+            bitmap.width,
+            bitmap.height,
+            matrix,
+            true
+        )
+    }
 
     private fun Float.toDivisibleBy2(): Int {
         val result = if (this % 2 < 1) this else this + 1
