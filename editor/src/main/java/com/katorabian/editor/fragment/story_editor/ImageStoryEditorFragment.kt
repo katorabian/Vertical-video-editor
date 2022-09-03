@@ -29,7 +29,7 @@ import com.katorabian.editor.model.entity.enums.PostType
 import com.katorabian.editor.core.helpers.PathUtil
 import com.katorabian.editor.core.helpers.UiHelper.advClickable
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
-import com.katorabian.editor.core.helpers.UiHelper.getAverageColorByUri
+import com.katorabian.editor.core.helpers.UiHelper.getDominantColorByUri
 import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
 import com.katorabian.editor.core.presentation.component.photoEditor.FileSaveHelper
 import com.katorabian.editor.core.presentation.component.photoEditor.FontPickerAdapter
@@ -131,7 +131,7 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
     }
 
     private fun initPhotoEditor(height: Int, width: Int) {
-        val averageColor = getAverageColorByUri(binding.root.context, image.uri)
+        val averageColor = getDominantColorByUri(binding.root.context, image.uri)
         binding.root.post {
             val bitmap = Bitmap.createBitmap(
                 width,
@@ -297,6 +297,7 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
                                             it.contentResolver
                                         )
                                         mSaveImageUri = uri
+                                        if (view == null) return
                                         viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Default) {
                                             delay(100)
                                             withContext(Dispatchers.Main) {
@@ -306,7 +307,7 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
                                                             createPost(it)
                                                         }
                                                     }
-                                                }?: run {
+                                                } ?: run {
                                                     showMessage(
                                                         getString(
                                                             R.string.fragment_closed_before_editor_finished

@@ -1,5 +1,6 @@
 package com.katorabian.editor.core.helpers
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
@@ -20,6 +21,7 @@ import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.TextureView
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.ImageView
@@ -32,6 +34,7 @@ import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import androidx.recyclerview.widget.DividerItemDecoration
@@ -48,7 +51,6 @@ import com.bumptech.glide.request.transition.Transition
 import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
 import com.katorabian.editor.data.model.AttachmentModel
-import com.katorabian.editor.data.model.PostItemModel
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
 
 object UiHelper {
@@ -106,6 +108,10 @@ object UiHelper {
             if (_visibility == true) View.VISIBLE
             else if (_visibility == false) View.INVISIBLE
             else View.GONE
+    }
+
+    fun View.simpleVisible(visibility: Boolean) {
+        this.visibility = if (visibility) View.VISIBLE else View.GONE
     }
 
     fun View.advAlphaVisible(_visibility: Boolean) {
@@ -399,37 +405,21 @@ object UiHelper {
     }
 
     @ColorInt
-    fun getAverageColorByUri(context: Context, imageUri: Uri): Int {
+    fun getDominantColorByUri(context: Context, imageUri: Uri): Int {
         return kotlin.runCatching {
             val bitmap: Bitmap = BitmapFactory.decodeFile(
                 PathUtil.getPath(context, imageUri)
             )
-            var alphaBucket: Long = 0
-            var redBucket: Long = 0
-            var greenBucket: Long = 0
-            var blueBucket: Long = 0
-            var pixelCount: Long = 0
-
-            for (y in 0 until bitmap.height step 64) {
-                for (x in 0 until bitmap.width step 64) {
-                    @ColorInt
-                    val c: Int = bitmap.getPixel(x, y)
-                    pixelCount++
-                    alphaBucket += Color.alpha(c)
-                    redBucket += Color.red(c)
-                    greenBucket += Color.green(c)
-                    blueBucket += Color.blue(c)
-                    // does alpha matter?
-                }
-            }
-
-            Color.argb(
-                alphaBucket.toFloat() / pixelCount,
-                redBucket.toFloat() / pixelCount,
-                greenBucket.toFloat() / pixelCount,
-                blueBucket.toFloat() / pixelCount
-            )
+            bitmap.getDominantColor()
         }.getOrDefault(Color.WHITE)
+    }
+
+    @ColorInt
+    fun Bitmap.getDominantColor(): Int {
+        val newBitmap = Bitmap.createScaledBitmap(this, 1, 1, true)
+        val color = newBitmap.getPixel(0, 0)
+        newBitmap.recycle()
+        return color
     }
 
     fun View.deleteFocus() {
@@ -462,7 +452,11 @@ object UiHelper {
     }
 
     fun Fragment.showToast(message: String) {
-        requireContext().showToast(message)
+        context?.showToast(message)
+    }
+
+    fun Fragment.showToast(resId: Int, vararg values: String) {
+        context?.showToast(getString(resId, *values))
     }
 
     fun RecyclerView.addItemDecorationDrawable(decoration: Int) {
@@ -480,5 +474,48 @@ object UiHelper {
         else
             R.drawable.ic_like
         setImageDrawable(ContextCompat.getDrawable(context, drawableRes))
+    }
+
+    fun DialogFragment.setFullScreen() {
+        dialog?.window?.setLayout(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+    }
+
+    fun DialogFragment.setWidthPercent(percentage: Int) {
+        val percent = percentage.toFloat() / 100
+        val dm = Resources.getSystem().displayMetrics
+        val rect = dm.run { Rect(0, 0, widthPixels, heightPixels) }
+        val percentWidth = rect.width() * percent
+        dialog?.window?.setLayout(percentWidth.toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
+    fun View.startAnimateAlpha(duration: Long) {
+        val animator = ValueAnimator.ofFloat(1f, 0f)
+        animator.duration = duration
+        animator.addUpdateListener { valueAnimator ->
+            val animatedValue = valueAnimator.animatedValue as Float
+            alpha = animatedValue
+        }
+        animator.start()
+    }
+
+    fun Context.sendSharePostIntent(usedId: String, postId: String) {
+        val intent = Intent().apply {
+            action = Intent.ACTION_SEND
+            putExtra(
+                Intent.EXTRA_TEXT,
+                getString(
+                    R.string.share_intent_text,
+                    "http://localhost/$usedId/feed?postId=$postId"
+                )
+            )
+            type = "text/plain"
+        }
+
+        if (intent.resolveActivity(packageManager) != null) {
+            startActivity(Intent.createChooser(intent, getString(R.string.select_app)))
+        }
     }
 }

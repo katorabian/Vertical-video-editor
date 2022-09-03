@@ -3,6 +3,7 @@ package com.katorabian.editor.fragment.story_editor
 import android.content.Context
 import android.graphics.*
 import android.graphics.drawable.Drawable
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
@@ -24,7 +25,7 @@ import com.katorabian.editor.model.entity.enums.PostType
 import com.katorabian.editor.core.helpers.PathUtil
 import com.katorabian.editor.core.helpers.PresentationHelpers.requestStoragePermission
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
-import com.katorabian.editor.core.helpers.UiHelper.getAverageColorByUri
+import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
 import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
 import com.katorabian.editor.core.helpers.UiHelper.showToast
 import com.katorabian.editor.core.presentation.component.photoEditor.FontPickerAdapter
@@ -111,34 +112,34 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             success = {
                 binding.root.post {
                     activity?.runOnUiThread {
-                        initPhotoEditor(view.measuredHeight, view.measuredWidth) {
-                            defineSourcePath(view.context) {
-                                binding.frameEditorLoadScreen.advVisible(null)
+                        defineSourcePath(view.context) {
+                            binding.root.setBackgroundColor(averageColor)
+//                            mPhotoEditor.addVideo(playerManager, video.uri)
+                            binding.frameEditorLoadScreen.advVisible(null)
 
 /*
-            var videoView: TextureView? = null
-            CoroutineScope(Dispatchers.Default).launch {
-                do {
-                    withContext(Dispatchers.Main) {
-                        videoView = mPhotoEditor.getVideoView()
-                        if (videoView != null && mediaHeight != 0) {
-                            videoView!!.updateLayoutParams<FrameLayout.LayoutParams> {
-                                height = videoView!!.measuredWidth / mediaWidth * mediaHeight
-                                Log.e("qweq: height", "$height")
-                                Log.e("qweq: videoView!!.measuredWidth", "${videoView!!.measuredWidth}")
-                                Log.e("qweq: mediaWidth", "$mediaWidth")
-                                Log.e("qweq: mediaHeight",  "$mediaHeight")
-                            }
-                            binding.frameEditorLoadScreen.advVisible(null)
+        var videoView: TextureView? = null
+        CoroutineScope(Dispatchers.Default).launch {
+            do {
+                withContext(Dispatchers.Main) {
+                    videoView = mPhotoEditor.getVideoView()
+                    if (videoView != null && mediaHeight != 0) {
+                        videoView!!.updateLayoutParams<FrameLayout.LayoutParams> {
+                            height = videoView!!.measuredWidth / mediaWidth * mediaHeight
+                            Log.e("qweq: height", "$height")
+                            Log.e("qweq: videoView!!.measuredWidth", "${videoView!!.measuredWidth}")
+                            Log.e("qweq: mediaWidth", "$mediaWidth")
+                            Log.e("qweq: mediaHeight",  "$mediaHeight")
                         }
-                        videoView
-                    }?: run {
-                        delay(100)
+                        binding.frameEditorLoadScreen.advVisible(null)
                     }
-                } while (videoView == null)
-            }
+                    videoView
+                }?: run {
+                    delay(100)
+                }
+            } while (videoView == null)
+        }
 */
-                            }
                         }
                     }
                 }
@@ -205,18 +206,22 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         PathUtil.getPath(context, video.uri)?.let {
             videoSrcPath = it
             val file = File(it).apply {
-                defineMediaDimensions(this, binding.root.context)
+                retrieveMediaData(this, binding.root.context)
             }
             videoSrcFile = file
             inAddition?.invoke(file)
         }?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
     }
 
-    private fun defineMediaDimensions(file: File, context: Context) {
+    private fun retrieveMediaData(file: File, context: Context) {
         if (!file.exists()) return
         val retriever = FFmpegMediaMetadataRetriever()
         retriever.setDataSource(context, Uri.parse(file.absolutePath))
 
+        averageColor = retriever
+            .getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+            ?.getDominantColor()
+            ?: Color.WHITE
         mediaWidth = retriever.extractMetadata(METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
         mediaHeight = retriever.extractMetadata(METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
 
@@ -258,9 +263,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     }
 
     private fun initPhotoEditor(height: Int, width: Int, inAddition: (() -> Unit)? = null) {
-        averageColor = getAverageColorByUri(binding.root.context, video.uri)
         binding.root.post {
-            binding.root.setBackgroundColor(Color.BLACK) //TODO temp solution
 //            binding.root.setBackgroundColor(averageColor) //temp solution
 /*
             val bitmap = Bitmap.createBitmap(
@@ -270,7 +273,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             )
             Canvas(bitmap).drawColor(averageColor)
             binding.photoEditorView.source.setImageBitmap(bitmap)
-            mPhotoEditor.addVideo(playerManager, video.uri)
+
 */
             inAddition?.invoke()
         }
