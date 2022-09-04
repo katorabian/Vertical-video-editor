@@ -12,7 +12,9 @@
         android:id="@+id/texture_video"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_gravity="center" />
+        android:layout_gravity="center"
+        android:clickable="false"
+        android:focusable="false" />
 
     <FrameLayout
         android:id="@+id/frame_editor_load_screen"

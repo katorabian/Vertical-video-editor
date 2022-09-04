@@ -105,6 +105,13 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                 binding.root.post {
                     activity?.runOnUiThread {
                         defineSourcePath(view.context) {
+                            val bitmap = Bitmap.createBitmap(
+                                binding.root.measuredWidth,
+                                binding.root.measuredHeight,
+                                Bitmap.Config.ARGB_8888
+                            )
+                            Canvas(bitmap).drawColor(Color.TRANSPARENT)
+                            binding.photoEditorView.source.setImageBitmap(bitmap)
                             binding.root.setBackgroundColor(averageColor)
 //                            mPhotoEditor.addVideo(playerManager, video.uri)
                             binding.frameEditorLoadScreen.advVisible(null)
