@@ -1,6 +1,7 @@
 package com.katorabian.editor.fragment.story_editor
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.*
 import android.graphics.drawable.Drawable
 import android.media.MediaMetadataRetriever
@@ -12,6 +13,7 @@ import android.view.*
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
@@ -22,7 +24,7 @@ import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
 import com.katorabian.editor.model.entity.StoryVideoEditorStickerMetaData
 import com.katorabian.editor.core.helpers.PathUtil
 import com.katorabian.editor.core.helpers.PresentationHelpers.requestStoragePermission
-import com.katorabian.editor.core.helpers.StoryVideoEditorRxFFmpegManager
+import com.katorabian.editor.core.helpers.StoryVideoEditorRxFFmpegServiceManager
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
 import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
@@ -33,12 +35,14 @@ import com.katorabian.editor.core.presentation.component.photoEditor.TextEditorD
 import com.katorabian.editor.presentation.extension.showMessage
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
 import com.katorabian.photoeditor.*
+import ly.img.android.pesdk.backend.exif.IOUtils
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
 import wseemann.media.FFmpegMediaMetadataRetriever
 import wseemann.media.FFmpegMediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT
 import wseemann.media.FFmpegMediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH
 import java.io.BufferedOutputStream
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
 import kotlin.math.roundToInt
 
@@ -158,14 +162,8 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         binding.ivDone.setOnClickListener {
             if (binding.groupTextController.visibility == View.VISIBLE) unselectText()
             else {
-                /** TODO
-                 * нужно заменить сохранение фото на создание видео
-                 * и добавить возможность добавлять SurfaceView так же как сейчас добавляется imageView
-                 *
-                 * Получаем поворот и множитель масштаба
-                 * */
-                showMessage("Сохраняем только видео в данном формате")
-                showMessage("Еще никуда не отправляем")
+                unselectText()
+                binding.frameEditorLoadScreen.advVisible(true)
                 getVideoView()?.let {
 //                (getVideoView()?.parent?.parent as ViewGroup).let {
 //                    showMessage("rotation ${it.rotation}, scale ${it.scaleX}:${it.scaleY}")
@@ -187,7 +185,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                                 Log.e("vidx", "${it.width}:${it.height}")
                                 textStickersMetadata.add(
                                     StoryVideoEditorStickerMetaData(
-                                        bitmap.storeLocal().absolutePath,
+                                        bitmap.storeLocal(n).absolutePath,
                                         bitmap.width,
                                         bitmap.height,
                                         it.getLeftCenterOffsetRecursively(),
@@ -196,14 +194,14 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                                 )
                             }
                         }
-
                     }}
                 }
 
-                videoSrcFile?.let {
-                    StoryVideoEditorRxFFmpegManager(
+                val context = context?: return@setOnClickListener
+                videoSrcFile?.let { file ->
+                    StoryVideoEditorRxFFmpegServiceManager.newIntent(
                         context,
-                        it,
+                        file.absolutePath,
                         binding.root.width,
                         binding.root.height,
                         videoViewWidth,
@@ -213,23 +211,16 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                         videoScale,
                         videoAngle,
                         averageColor,
-                        textStickersMetadata.toTypedArray(),
-                        {
-                            _binding?.textureVideo?.apply {
-                                if (visibility != View.GONE) {
-                                    playerManager.destroy()
-                                    advVisible(null)
-                                }
-                            }
-                        },
-                        { newFile ->
-                            showMessage("Стикеры")
-                            activity?.runOnUiThread {
-                                mPhotoEditor.clearAllViews()
-                                mPhotoEditor.addVideo(playerManager, Uri.parse(newFile.absolutePath))
-                            }
+                        textStickersMetadata.toTypedArray()
+                    ).also {
+                        ContextCompat.startForegroundService(context, it)
+                    }
+                    _binding?.root?.postDelayed({
+                        _binding?.run {
+                            findNavController().popBackStack(R.id.storySelectionFragment, true)
                         }
-                    ).runEditor()
+                    }, 500)
+
                 }?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
             }
         }
@@ -425,14 +416,6 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         Log.e(TAG, "onTouchView() called with: event = [$event]")
     }
 
-    private fun onVideoBuildComplete(newFile: File) {
-        showMessage("Стикеры")
-        activity?.runOnUiThread {
-            mPhotoEditor.clearAllViews()
-            mPhotoEditor.addVideo(playerManager, Uri.parse(newFile.absolutePath))
-        }
-    }
-
     private fun View.getLeftCenterOffsetRecursively(): Float {
         var view = this
         var left = 0F
@@ -520,9 +503,16 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     }
      */
 
-    private fun Bitmap.storeLocal(): File {
-        val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES).apply { mkdirs() }
-        val file = File(dir, "sticker.png").apply { deleteOnExit() }
+    private fun Bitmap.storeLocal(bitmapNumber: Int): File {
+        val file = File(
+            context?.filesDir?:
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
+            "sticker$bitmapNumber.png"
+        ).apply {
+            parentFile?.mkdirs()
+            deleteOnExit()
+        }
+
         val fos = FileOutputStream(file)
         val bos = BufferedOutputStream(fos)
         compress(Bitmap.CompressFormat.PNG, 50, bos)
@@ -553,15 +543,6 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             matrix,
             true
         )
-    }
-
-    private fun Float.toDivisibleBy2(): Int {
-        val result = if (this % 2 < 1) this else this + 1
-        return result.roundToInt()
-    }
-
-    private fun Int.toDivisibleBy2(): Int {
-        return if (this % 2 < 1) this else this + 1
     }
 
 
