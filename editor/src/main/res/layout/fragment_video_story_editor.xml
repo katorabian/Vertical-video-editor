@@ -164,6 +164,25 @@
         app:srcCompat="@drawable/ic_round_accept" />
 
     <ImageView
+        android:id="@+id/iv_audio_switcher"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginEnd="32dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/round_dark_colorless_ripple"
+        android:clickable="true"
+        android:contentDescription="@null"
+        android:focusable="true"
+        android:foreground="@drawable/rect_ripple"
+        android:padding="10dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="12dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/iv_undo"
+        app:srcCompat="@drawable/ic_baseline_volume_up_24"
+        app:tint="@color/white" />
+
+    <ImageView
         android:id="@+id/iv_undo"
         android:layout_width="40dp"
         android:layout_height="40dp"

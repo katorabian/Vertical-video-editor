@@ -31,6 +31,11 @@ class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
         return players[indexFreePlayer]
     }
 
+    fun switchAudio(enable: Boolean) {
+        if (enable) players.forEach { it.setVolume(1F, 1F) }
+        else players.forEach { it.setVolume(0F, 0F) }
+    }
+
     fun free(tv: TextureView) {
         val index = bindTextureView.indexOf(tv)
         if (index == -1)
@@ -70,7 +75,7 @@ class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
                     }
                     setSurface(Surface(surface))
                     isLooping = true
-                    setVolume(0f, 0f)
+                    setVolume(1F, 1F)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
                         setVideoScalingMode(MediaCodec.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING)
                     }

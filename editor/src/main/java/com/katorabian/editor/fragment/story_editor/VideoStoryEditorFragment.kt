@@ -73,6 +73,8 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     private var videoXcoord = 0F
     private var videoYcoord = 0F
 
+    var withAudio = true
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycle.addObserver(playerManager)
@@ -162,6 +164,14 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         binding.ivAddText.setOnClickListener { addTextView() }
         binding.ivUndo.setOnClickListener { mPhotoEditor.undo() }
         binding.ivRedo.setOnClickListener { mPhotoEditor.redo() }
+        binding.ivAudioSwitcher.setOnClickListener {
+            withAudio = !withAudio
+            playerManager.switchAudio(withAudio)
+            binding.ivAudioSwitcher.setImageResource(
+                if (withAudio) R.drawable.ic_baseline_volume_up_24
+                else R.drawable.ic_baseline_volume_mute_24
+            )
+        }
         binding.ivDone.setOnClickListener {
             if (binding.groupTextController.visibility == View.VISIBLE) unselectText()
             else {
@@ -213,6 +223,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                         videoScale,
                         videoAngle,
                         averageColor,
+                        withAudio,
                         textStickersMetadata.toTypedArray()
                     ).also {
                         ContextCompat.startForegroundService(context, it)
