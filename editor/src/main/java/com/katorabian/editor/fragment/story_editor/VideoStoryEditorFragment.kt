@@ -169,7 +169,6 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         binding.ivDone.setOnClickListener {
             if (binding.groupTextController.visibility == View.VISIBLE) unselectText()
             else {
-                unselectText()
                 binding.frameEditorLoadScreen.advVisible(true)
                 getVideoView()?.let {
 //                (getVideoView()?.parent?.parent as ViewGroup).let {
