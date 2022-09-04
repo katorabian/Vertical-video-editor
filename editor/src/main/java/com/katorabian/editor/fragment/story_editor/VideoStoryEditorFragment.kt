@@ -1,7 +1,6 @@
 package com.katorabian.editor.fragment.story_editor
 
 import android.content.Context
-import android.content.Intent
 import android.graphics.*
 import android.graphics.drawable.Drawable
 import android.media.MediaMetadataRetriever
@@ -35,16 +34,13 @@ import com.katorabian.editor.core.presentation.component.photoEditor.TextEditorD
 import com.katorabian.editor.presentation.extension.showMessage
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
 import com.katorabian.photoeditor.*
-import ly.img.android.pesdk.backend.exif.IOUtils
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
 import wseemann.media.FFmpegMediaMetadataRetriever
 import wseemann.media.FFmpegMediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT
 import wseemann.media.FFmpegMediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH
 import java.io.BufferedOutputStream
 import java.io.File
-import java.io.FileInputStream
 import java.io.FileOutputStream
-import kotlin.math.roundToInt
 
 
 class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
@@ -261,6 +257,12 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         mediaWidth = retriever.extractMetadata(METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
         mediaHeight = retriever.extractMetadata(METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
 
+        val metaAngle = retriever.extractMetadata(FFmpegMediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
+        if (metaAngle == 90 || metaAngle == 270) {
+            mediaWidth = mediaHeight.also {
+                mediaHeight = mediaWidth
+            }
+        }
         retriever.release()
     }
 
