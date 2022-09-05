@@ -229,7 +229,7 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                         ContextCompat.startForegroundService(context, it)
                     }
                     _binding?.root?.postDelayed({
-                        _binding?.run {
+                        kotlin.runCatching {
                             findNavController().popBackStack(R.id.storySelectionFragment, true)
                         }
                     }, 500)
