@@ -34,12 +34,14 @@ import com.katorabian.editor.core.presentation.component.photoEditor.TextEditorD
 import com.katorabian.editor.presentation.extension.showMessage
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
 import com.katorabian.photoeditor.*
+import ly.img.android.pesdk.backend.exif.IOUtils
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
 import wseemann.media.FFmpegMediaMetadataRetriever
 import wseemann.media.FFmpegMediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT
 import wseemann.media.FFmpegMediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH
 import java.io.BufferedOutputStream
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
 
 
@@ -245,14 +247,26 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         fontPickerAdapter.setOnColorPickerClickListener(fontPickerClickListener)
     }
 
+    private fun sourceFileCopy(context: Context, uri: Uri, fileName: String): File? {
+        val parcelFileDescriptor =
+            context.contentResolver.openFileDescriptor(uri, "r", null)
+
+        return parcelFileDescriptor?.let {
+            val inputStream = FileInputStream(parcelFileDescriptor.fileDescriptor)
+            val srcFile = File(context.filesDir, fileName)
+            srcFile.parentFile?.mkdirs()
+            val outputStream = FileOutputStream(srcFile)
+            IOUtils.copy(inputStream, outputStream)
+            srcFile.apply { deleteOnExit() }
+        }
+    }
+
     private fun defineSourcePath(context: Context, inAddition: ((File) -> Unit)? = null) {
-        PathUtil.getPath(context, video.uri)?.let {
-            videoSrcPath = it
-            val file = File(it).apply {
-                retrieveMediaData(this, binding.root.context)
-            }
-            videoSrcFile = file
-            inAddition?.invoke(file)
+        sourceFileCopy(context, video.uri, "sourceFileCopy")?.let {
+            retrieveMediaData(it, binding.root.context)
+            videoSrcPath = it.absolutePath
+            videoSrcFile = it
+            inAddition?.invoke(it)
         }?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
     }
 
