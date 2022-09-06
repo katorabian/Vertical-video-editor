@@ -7,7 +7,6 @@ import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
-import android.util.Log
 import android.view.*
 import android.widget.ImageView
 import android.widget.TextView
@@ -45,10 +44,6 @@ import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
-import kotlin.math.cos
-import kotlin.math.min
-import kotlin.math.sin
-import kotlin.math.sqrt
 
 
 class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
@@ -296,7 +291,7 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
                     com.katorabian.photoeditor.R.id.imgPhotoEditorImage
                 )?.let {
                     val bitmap: Bitmap = it.convertToBitmap()
-                    val offset = it.getLeftAndTopOffset()
+//                    val offset = it.getLeftAndTopOffset()
                     val leftOffset = it.getLeftCenterOffsetRecursively(binding.root)
                     val topOffset = it.getTopCenterOffsetRecursively(binding.root)
                     StoryImageEditorStickerMetaData(
@@ -313,14 +308,16 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
                         child.findViewById<TextView>(com.katorabian.photoeditor.R.id.tvPhotoEditorText)
                             ?.let {
                                 val bitmap: Bitmap = it.convertToBitmap()
-                                val offset = it.getLeftAndTopOffset()
+//                                val offset = it.getLeftAndTopOffset()
+                                val leftOffset = it.getLeftCenterOffsetRecursively(binding.root)
+                                val topOffset = it.getTopCenterOffsetRecursively(binding.root)
                                 textStickersMetadata.add(
                                     StoryImageEditorStickerMetaData(
                                         bitmap,
                                         bitmap.width,
                                         bitmap.height,
-                                        it.getLeftCenterOffsetRecursively(binding.root),
-                                        it.getTopCenterOffsetRecursively(binding.root)
+                                        leftOffset,
+                                        topOffset
                                     )
                                 )
                             }
@@ -330,11 +327,19 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
 
             //TODO Сервис или поток
             sourceBitmap?.let {
-                bitmapBackground.drawOver(it.bitmap, it.leftCenterOffset - (it.width/2), it.topCenterOffset - (it.height/2))
+                bitmapBackground.drawOver(
+                    it.bitmap,
+                    it.leftCenterOffset - (it.width/2),
+                    it.topCenterOffset - (it.height/2)
+                )
             }
             while (textStickersMetadata.isNotEmpty()) {
                 textStickersMetadata.removeFirst().let {
-                    bitmapBackground.drawOver(it.bitmap, it.leftCenterOffset, it.topCenterOffset)
+                    bitmapBackground.drawOver(
+                        it.bitmap,
+                        it.leftCenterOffset - (it.width/2),
+                        it.topCenterOffset - (it.height/2)
+                    )
                 }
             }
 
@@ -372,10 +377,13 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
 //        _binding?.ivDone?.advClickable(true)
     }
 
-    private fun View.getLeftAndTopOffset(): Pair<Int, Int> {
+    private fun View.getLeftAndTopOffset(): Pair<Float, Float> {
+        val pts = FloatArray(2)
+        matrix.mapPoints(pts)
+
         val location = IntArray(2)
         getLocationInWindow(location)
-        return location[0] to location[1]
+        return (pts[0] + location[0]) to (pts[1] + location[1])
     }
 
     private fun View.getLeftCenterOffsetRecursively(from: View): Float {
