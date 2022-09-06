@@ -8,11 +8,29 @@
     android:clipToPadding="false"
     tools:context="com.katorabian.editor.fragment.story_editor.ImageStoryEditorFragment">
 
+    <FrameLayout
+        android:id="@+id/frame_editor_load_screen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="?android:attr/colorPrimary"
+        android:elevation="12dp"
+        tools:visibility="gone">
+
+        <ProgressBar
+            android:id="@+id/loading_progress"
+            style="@style/Theme.Editor.ProgressBarStyle"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="4dp"
+            android:layout_gravity="center"/>
+    </FrameLayout>
+
     <com.katorabian.photoeditor.PhotoEditorView
         android:id="@+id/photoEditorView"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:photo_src="@drawable/ic_app_logo" />
+        android:layout_height="match_parent" />
 
     <ImageView
         android:id="@+id/navigate_up"
@@ -186,7 +204,8 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_goneMarginBottom="80dp"
-        tools:layout_height="wrap_content"
+        android:visibility="gone"
+        tools:visibility="visible"
         tools:listitem="@layout/item_font_picker" />
 
     <androidx.recyclerview.widget.RecyclerView
@@ -202,6 +221,8 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        android:visibility="gone"
+        tools:visibility="visible"
         tools:layout_height="wrap_content"
         tools:listitem="@layout/item_color_picker" />
 

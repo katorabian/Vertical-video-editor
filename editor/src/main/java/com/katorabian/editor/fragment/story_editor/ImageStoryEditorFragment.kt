@@ -1,47 +1,54 @@
 package com.katorabian.editor.fragment.story_editor
 
 import android.Manifest
-import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.Typeface
+import android.content.Context
+import android.graphics.*
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.util.Log
 import android.view.*
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.R
-import com.katorabian.editor.TAG
 import com.katorabian.editor.databinding.FragmentImageStoryEditorBinding
 import com.katorabian.editor.model.EMPTY_STRING
+import com.katorabian.editor.model.entity.StoryImageEditorStickerMetaData
 import com.katorabian.editor.model.entity.enums.PostDimension
 import com.katorabian.editor.model.entity.enums.PostType
-import com.katorabian.editor.core.helpers.PathUtil
+import com.katorabian.editor.core.helpers.PresentationHelpers.requestStoragePermission
 import com.katorabian.editor.core.helpers.UiHelper.advClickable
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
+import com.katorabian.editor.core.helpers.UiHelper.convertToBitmap
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColorByUri
 import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
-import com.katorabian.editor.core.presentation.component.photoEditor.FileSaveHelper
 import com.katorabian.editor.core.presentation.component.photoEditor.FontPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextColorPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextEditorDialogFragment
 import com.katorabian.editor.presentation.extension.showMessage
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
 import com.katorabian.editor.fragment.story_editor.UserPostsViewModel
-import com.katorabian.photoeditor.*
-import kotlinx.coroutines.*
+import com.katorabian.photoeditor.OnPhotoEditorListener
+import com.katorabian.photoeditor.PhotoEditor
+import com.katorabian.photoeditor.TextStyleBuilder
+import com.katorabian.photoeditor.ViewType
+import ly.img.android.pesdk.backend.exif.IOUtils
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
-import kotlin.Exception
+import java.io.BufferedOutputStream
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 
 class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
@@ -60,10 +67,10 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
     private val textColorPickerAdapter by lazy { TextColorPickerAdapter(activity!!) }
     private val fontPickerAdapter by lazy { FontPickerAdapter(activity!!) }
 
-    private val mSaveFileHelper: FileSaveHelper by lazy {
-        FileSaveHelper(requireActivity() as AppCompatActivity)
-    }
-    var mSaveImageUri: Uri? = null
+    private lateinit var bitmapBackground: Bitmap
+    private var averageColor: Int = 0x000000
+
+    private val textStickersMetadata = mutableListOf<StoryImageEditorStickerMetaData>()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -76,24 +83,57 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.navigateUp.setOnClickListener { goBack() }
-        binding.ivAddText.setOnClickListener { addTextView() }
-        binding.ivUndo.setOnClickListener { mPhotoEditor.undo() }
-        binding.ivRedo.setOnClickListener { mPhotoEditor.redo() }
-        binding.ivDone.setOnClickListener {
-            if (binding.groupTextController.visibility == View.VISIBLE) unselectText()
-            else saveImage()
+        requestStoragePermission(
+            success = {
+                binding.navigateUp.setOnClickListener { goBack() }
+                binding.ivAddText.setOnClickListener { addTextView() }
+                binding.ivUndo.setOnClickListener { mPhotoEditor.undo() }
+                binding.ivRedo.setOnClickListener { mPhotoEditor.redo() }
+                binding.ivDone.setOnClickListener {
+                    if (binding.groupTextController.visibility == View.VISIBLE) unselectText()
+                    else saveImage()
+                }
+
+                binding.rvTextColorPicker.adapter = textColorPickerAdapter
+                binding.rvTextFontPicker.adapter = fontPickerAdapter
+
+                fontPickerAdapter.setOnColorPickerClickListener(fontPickerClickListener)
+                binding.ivChangeGravity.setOnClickListener { selectGravity() }
+                binding.ivChangeStyle.setOnClickListener { changeTextStyleClickListener() }
+                binding.ivChangeBackground.setOnClickListener { changeBgClickListener() }
+
+                binding.root.post { _binding?.root?.apply {
+                    initPhotoEditor(measuredHeight, measuredWidth)
+                    sourceFileCopy(context, image.uri, "sourceFileCopy")?.let { file ->
+                        val bitmap = decodeBitmapFile(file)
+                        mPhotoEditor.addImage(bitmap)
+                        binding.frameEditorLoadScreen.advVisible(null)
+                    }?: showMessageAndGoBack("Не удалось получить доступ к изображению")
+                } }
+            },
+            failed = {
+                binding.navigateUp.setOnClickListener { goBack() }
+            }
+        )
+    }
+
+    private fun decodeBitmapFile(file: File) = BitmapFactory.decodeFile(
+        file.absolutePath,
+        BitmapFactory.Options()
+    )
+
+    private fun sourceFileCopy(context: Context, uri: Uri, fileName: String): File? {
+        val parcelFileDescriptor =
+            context.contentResolver.openFileDescriptor(uri, "r", null)
+
+        return parcelFileDescriptor?.let {
+            val inputStream = FileInputStream(parcelFileDescriptor.fileDescriptor)
+            val srcFile = File(context.filesDir, fileName)
+            srcFile.parentFile?.mkdirs()
+            val outputStream = FileOutputStream(srcFile)
+            IOUtils.copy(inputStream, outputStream)
+            srcFile.apply { deleteOnExit() }
         }
-
-        binding.rvTextColorPicker.adapter = textColorPickerAdapter
-        binding.rvTextFontPicker.adapter = fontPickerAdapter
-
-        fontPickerAdapter.setOnColorPickerClickListener(fontPickerClickListener)
-        binding.ivChangeGravity.setOnClickListener { selectGravity() }
-        binding.ivChangeStyle.setOnClickListener { changeTextStyleClickListener() }
-        binding.ivChangeBackground.setOnClickListener { changeBgClickListener() }
-
-        view.post { initPhotoEditor(view.measuredHeight, view.measuredWidth) }
     }
 
     private fun changeBgClickListener() {
@@ -131,22 +171,21 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
     }
 
     private fun initPhotoEditor(height: Int, width: Int) {
-        val averageColor = getDominantColorByUri(binding.root.context, image.uri)
-        binding.root.post {
-            val bitmap = Bitmap.createBitmap(
-                width,
-                height,
-                Bitmap.Config.ARGB_8888
-            )
-            Canvas(bitmap).drawColor(averageColor)
-            binding.photoEditorView.source.setImageBitmap(bitmap)
-            mPhotoEditor.addImage(
-                BitmapFactory.decodeFile(
-                    PathUtil.getPath(requireContext(), image.uri)
-                )
-            )
-        }
+        averageColor = getDominantColorByUri(binding.root.context, image.uri)
+        bitmapBackground = Bitmap.createBitmap(
+            width,
+            height,
+            Bitmap.Config.ARGB_8888
+        )
+        Canvas(bitmapBackground).drawColor(averageColor)
+        binding.photoEditorView.source.setImageBitmap(bitmapBackground)
     }
+
+    private fun Bitmap.drawOver(bitmap: Bitmap, x: Float, y: Float) = apply {
+        val canvas = Canvas(this)
+        canvas.drawBitmap(bitmap, x, y, null)
+    }
+
 
     private fun addTextView() {
         val textEditorDialogFragment = TextEditorDialogFragment.show(
@@ -236,100 +275,147 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
             }
         }
 
-    override fun onAddViewListener(viewType: ViewType?, numberOfAddedViews: Int) {
-        Log.e(
-            TAG,
-            "onAddViewListener() called with: viewType = [$viewType], numberOfAddedViews = [$numberOfAddedViews]"
-        )
-    }
-
-    override fun onRemoveViewListener(viewType: ViewType?, numberOfAddedViews: Int) {
-        Log.e(
-            TAG,
-            "onRemoveViewListener() called with: viewType = [$viewType], numberOfAddedViews = [$numberOfAddedViews]"
-        )
-    }
-
-    override fun onStartViewChangeListener(viewType: ViewType?) {
-        Log.e(TAG, "onStartViewChangeListener() called with: viewType = [$viewType]")
-    }
-
-    override fun onStopViewChangeListener(viewType: ViewType?) {
-        Log.e(TAG, "onStopViewChangeListener() called with: viewType = [$viewType]")
-    }
-
-    override fun onTouchSourceImage(event: MotionEvent?) {
-        Log.e(TAG, "onTouchView() called with: event = [$event]")
-    }
+    override fun onAddViewListener(viewType: ViewType?, numberOfAddedViews: Int) {}
+    override fun onRemoveViewListener(viewType: ViewType?, numberOfAddedViews: Int) {}
+    override fun onStartViewChangeListener(viewType: ViewType?) {}
+    override fun onStopViewChangeListener(viewType: ViewType?) {}
+    override fun onTouchSourceImage(event: MotionEvent?) {}
 
     @RequiresPermission(allOf = [Manifest.permission.WRITE_EXTERNAL_STORAGE])
     private fun saveImage() {
         binding.ivDone.advClickable(false)
-        val fileName = System.currentTimeMillis().toString() + ".png"
-        val hasStoragePermission = ContextCompat.checkSelfPermission(
-            requireActivity(),
-            Manifest.permission.WRITE_EXTERNAL_STORAGE
-        ) == PackageManager.PERMISSION_GRANTED
-        activity?.let {
-            if (hasStoragePermission || FileSaveHelper.isSdkHigherThan28()) {
-//                showMessage("Saving...")
-                mSaveFileHelper.createFile(fileName, object : FileSaveHelper.OnFileCreateResult {
+        binding.frameEditorLoadScreen.advVisible(true)
 
-                    @RequiresPermission(allOf = [Manifest.permission.WRITE_EXTERNAL_STORAGE])
-                    override fun onFileCreateResult(
-                        created: Boolean,
-                        filePath: String?,
-                        error: String?,
-                        uri: Uri?
-                    ) {
-                        if (created && filePath != null) {
-                            val saveSettings = SaveSettings.Builder()
-                                .setClearViewsEnabled(false)
-                                .setTransparencyEnabled(true)
-                                .build()
+        _binding?.root?.apply {
+            var sourceBitmap: StoryImageEditorStickerMetaData? = null
+            textStickersMetadata.clear()
 
-                            mPhotoEditor.saveAsFile(
-                                filePath,
-                                saveSettings,
-                                object : PhotoEditor.OnSaveListener {
-                                    override fun onSuccess(imagePath: String) {
-                                        mSaveFileHelper.notifyThatFileIsNowPubliclyAvailable(
-                                            it.contentResolver
-                                        )
-                                        mSaveImageUri = uri
-                                        if (view == null) return
-                                        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Default) {
-                                            delay(100)
-                                            withContext(Dispatchers.Main) {
-                                                context?.let {
-                                                    uri?.let { uri ->
-                                                        PathUtil.getPath(it, uri)?.let {
-                                                            createPost(it)
-                                                        }
-                                                    }
-                                                } ?: run {
-                                                    showMessage(
-                                                        getString(
-                                                            R.string.fragment_closed_before_editor_finished
-                                                        )
-                                                    )
-                                                }
-                                            }
-                                        }
-                                        _binding?.ivDone?.advClickable(true)
-                                    }
+            _binding?.photoEditorView?.apply {
 
-                                    override fun onFailure(exception: Exception) {
-                                        showMessage(getString(R.string.smth_get_wrong))
-                                    }
-                                })
-                        } else {
-                            error?.let { showMessage(error) }
-                        }
+                sourceBitmap = findViewById<ImageView>(
+                    com.katorabian.photoeditor.R.id.imgPhotoEditorImage
+                )?.let {
+                    val bitmap: Bitmap = it.convertToBitmap()
+                    val offset = it.getLeftAndTopOffset()
+                    val leftOffset = it.getLeftCenterOffsetRecursively(binding.root)
+                    val topOffset = it.getTopCenterOffsetRecursively(binding.root)
+                    StoryImageEditorStickerMetaData(
+                        bitmap,
+                        bitmap.width,
+                        bitmap.height,
+                        leftOffset,
+                        topOffset
+                    )
+                }
+
+                for (n in 0 .. childCount) { getChildAt(n)?.let { child ->
+                    if (child.id == com.katorabian.photoeditor.R.id.view_photo_editor_text) {
+                        child.findViewById<TextView>(com.katorabian.photoeditor.R.id.tvPhotoEditorText)
+                            ?.let {
+                                val bitmap: Bitmap = it.convertToBitmap()
+                                val offset = it.getLeftAndTopOffset()
+                                textStickersMetadata.add(
+                                    StoryImageEditorStickerMetaData(
+                                        bitmap,
+                                        bitmap.width,
+                                        bitmap.height,
+                                        it.getLeftCenterOffsetRecursively(binding.root),
+                                        it.getTopCenterOffsetRecursively(binding.root)
+                                    )
+                                )
+                            }
                     }
-                })
+                }}
+            }?: showMessageAndGoBack("Создание изображения прервано")
+
+            //TODO Сервис или поток
+            sourceBitmap?.let {
+                bitmapBackground.drawOver(it.bitmap, it.leftCenterOffset - (it.width/2), it.topCenterOffset - (it.height/2))
             }
+            while (textStickersMetadata.isNotEmpty()) {
+                textStickersMetadata.removeFirst().let {
+                    bitmapBackground.drawOver(it.bitmap, it.leftCenterOffset, it.topCenterOffset)
+                }
+            }
+
+            bitmapBackground.run {
+                //TODO REMOVE JUST FOR TESTING
+                val file = File(
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
+                    "testResult.png"
+                ).apply {
+                    parentFile?.mkdirs()
+                    deleteOnExit()
+                }
+
+                val fos = FileOutputStream(file)
+                val bos = BufferedOutputStream(fos)
+                compress(Bitmap.CompressFormat.PNG, 50, bos)
+                bos.flush()
+                bos.close()
+                file
+            }
+            _binding?.frameEditorLoadScreen?.advVisible(null)
+            showMessage("Ready")
+
+
         }
+
+//        mSaveImageUri = file.toUri()
+//        context?.let {
+//            PathUtil.getPath(it, file.toUri())?.let {
+//                createPost(it)
+//            }
+//        } ?: run {
+//            showToast(R.string.fragment_closed_before_editor_finished)
+//        }
+//        _binding?.ivDone?.advClickable(true)
+    }
+
+    private fun View.getLeftAndTopOffset(): Pair<Int, Int> {
+        val location = IntArray(2)
+        getLocationInWindow(location)
+        return location[0] to location[1]
+    }
+
+    private fun View.getLeftCenterOffsetRecursively(from: View): Float {
+        var view = this
+        var left = 0F
+
+        while (view != from) {
+            left += (view.x)
+            view = view.parent as View
+        }
+        return left + width / 2
+    }
+
+    private fun View.getTopCenterOffsetRecursively(from: View): Float {
+        var view = this
+        var top = 0F
+
+        while (view != from) {
+            top += view.y
+            view = view.parent as View
+        }
+        return top + height / 2
+    }
+
+    private fun Bitmap.storeLocal(bitmapNumber: Int): File {
+        val file = File(
+            context?.filesDir?:
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
+            "sticker$bitmapNumber.png"
+        ).apply {
+            parentFile?.mkdirs()
+            deleteOnExit()
+        }
+
+        val fos = FileOutputStream(file)
+        val bos = BufferedOutputStream(fos)
+        compress(Bitmap.CompressFormat.PNG, 50, bos)
+        bos.flush()
+        bos.close()
+        return file
     }
 
 
@@ -367,6 +453,12 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
 
     private fun goBack() {
         findNavController().popBackStack()
+    }
+
+    private fun showMessageAndGoBack(message: String, inAddition: (() -> Unit)? = null) {
+        showMessage(message)
+        goBack()
+        inAddition?.invoke()
     }
 
     override fun onDestroyView() {

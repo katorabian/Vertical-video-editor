@@ -6,10 +6,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Color
-import android.graphics.Rect
+import android.graphics.*
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
@@ -34,9 +31,7 @@ import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
-import androidx.fragment.app.DialogFragment
-import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentTransaction
+import androidx.fragment.app.*
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.RecyclerView
 import com.ablanco.zoomy.Zoomy
@@ -51,6 +46,9 @@ import com.bumptech.glide.request.transition.Transition
 import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
 import com.katorabian.editor.data.model.AttachmentModel
+import com.katorabian.editor.presentation.activity.MainActivity
+import com.katorabian.editor.fragment.story_editor.PopupProfileOptionsFragment
+import com.katorabian.editor.fragment.story_editor.PopupShowFeature
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
 
 object UiHelper {
@@ -517,5 +515,34 @@ object UiHelper {
         if (intent.resolveActivity(packageManager) != null) {
             startActivity(Intent.createChooser(intent, getString(R.string.select_app)))
         }
+    }
+
+    fun showComingSoon(fm: FragmentManager, tag: String) {
+        PopupShowFeature.Instance().show(fm, tag)
+    }
+
+    @Deprecated("только для редакторов сторис")
+    fun View.convertToBitmap(): Bitmap {
+        val bitmap = Bitmap.createBitmap(
+            width,
+            height,
+            Bitmap.Config.ARGB_8888
+        )
+        layout(left, top, right, bottom)
+        draw(Canvas(bitmap))
+
+        val tvContainer = parent.parent as ViewGroup
+        val matrix = Matrix()
+        matrix.postRotate(tvContainer.rotation, tvContainer.width.toFloat()/2, tvContainer.height.toFloat()/2)
+        matrix.postScale(tvContainer.scaleX, tvContainer.scaleY)
+        return Bitmap.createBitmap(
+            bitmap,
+            0,
+            0,
+            bitmap.width,
+            bitmap.height,
+            matrix,
+            true
+        )
     }
 }

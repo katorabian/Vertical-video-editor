@@ -1,9 +1,11 @@
 package com.katorabian.editor.fragment.story_editor
 
 import android.content.Context
-import android.graphics.*
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
-import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
@@ -21,10 +23,10 @@ import com.katorabian.editor.R
 import com.katorabian.editor.TAG
 import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
 import com.katorabian.editor.model.entity.StoryVideoEditorStickerMetaData
-import com.katorabian.editor.core.helpers.PathUtil
 import com.katorabian.editor.core.helpers.PresentationHelpers.requestStoragePermission
 import com.katorabian.editor.core.helpers.StoryVideoEditorRxFFmpegServiceManager
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
+import com.katorabian.editor.core.helpers.UiHelper.convertToBitmap
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
 import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
 import com.katorabian.editor.core.helpers.UiHelper.showToast
@@ -37,8 +39,7 @@ import com.katorabian.photoeditor.*
 import ly.img.android.pesdk.backend.exif.IOUtils
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
 import wseemann.media.FFmpegMediaMetadataRetriever
-import wseemann.media.FFmpegMediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT
-import wseemann.media.FFmpegMediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH
+import wseemann.media.FFmpegMediaMetadataRetriever.*
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileInputStream
@@ -196,14 +197,13 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                         if (child.id == com.katorabian.photoeditor.R.id.view_photo_editor_text) {
                             child.findViewById<TextView>(com.katorabian.photoeditor.R.id.tvPhotoEditorText)?.let {
                                 val bitmap: Bitmap = it.convertToBitmap()
-                                Log.e("vidx", "${it.width}:${it.height}")
                                 textStickersMetadata.add(
                                     StoryVideoEditorStickerMetaData(
                                         bitmap.storeLocal(n).absolutePath,
                                         bitmap.width,
                                         bitmap.height,
-                                        it.getLeftCenterOffsetRecursively(),
-                                        it.getTopCenterOffsetRecursively()
+                                        it.getLeftCenterOffsetRecursively(binding.root),
+                                        it.getTopCenterOffsetRecursively(binding.root)
                                     )
                                 )
                             }
@@ -276,13 +276,13 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         retriever.setDataSource(context, Uri.parse(file.absolutePath))
 
         averageColor = retriever
-            .getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+            .getFrameAtTime(0, OPTION_CLOSEST_SYNC)
             ?.getDominantColor()
             ?: Color.WHITE
         mediaWidth = retriever.extractMetadata(METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
         mediaHeight = retriever.extractMetadata(METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
 
-        val metaAngle = retriever.extractMetadata(FFmpegMediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
+        val metaAngle = retriever.extractMetadata(METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
         if (metaAngle == 90 || metaAngle == 270) {
             mediaWidth = mediaHeight.also {
                 mediaHeight = mediaWidth
@@ -449,20 +449,20 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         Log.e(TAG, "onTouchView() called with: event = [$event]")
     }
 
-    private fun View.getLeftCenterOffsetRecursively(): Float {
+    private fun View.getLeftCenterOffsetRecursively(from: View): Float {
         var view = this
         var left = 0F
-        while (view.parent != binding.root) {
+        while (view.parent != from) {
             left += view.x
             view = view.parent as View
         }
         return left + (width) / 2
     }
 
-    private fun View.getTopCenterOffsetRecursively(): Float {
+    private fun View.getTopCenterOffsetRecursively(from: View): Float {
         var view = this
         var top = 0F
-        while (view != binding.root) {
+        while (view != from) {
             top += view.y
             view = view.parent as View
         }
@@ -553,32 +553,6 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         bos.close()
         return file
     }
-
-    private fun TextView.convertToBitmap(): Bitmap {
-        val bitmap = Bitmap.createBitmap(
-            width,
-            height,
-            Bitmap.Config.ARGB_8888
-        )
-        layout(left, top, right, bottom)
-        draw(Canvas(bitmap))
-
-        val tvContainer = parent.parent as ViewGroup
-        val matrix = Matrix()
-        matrix.postRotate(tvContainer.rotation)
-        matrix.postScale(tvContainer.scaleX, tvContainer.scaleY)
-        return Bitmap.createBitmap(
-            bitmap,
-            0,
-            0,
-            bitmap.width,
-            bitmap.height,
-            matrix,
-            true
-        )
-    }
-
-
 
     private fun showMessageAndGoBack(message: String, inAddition: (() -> Unit)? = null) {
         showMessage(message)

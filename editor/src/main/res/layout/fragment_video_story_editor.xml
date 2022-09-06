@@ -233,7 +233,6 @@
         app:layout_goneMarginBottom="80dp"
         android:visibility="gone"
         tools:visibility="visible"
-        tools:layout_height="wrap_content"
         tools:listitem="@layout/item_font_picker" />
 
     <androidx.recyclerview.widget.RecyclerView
