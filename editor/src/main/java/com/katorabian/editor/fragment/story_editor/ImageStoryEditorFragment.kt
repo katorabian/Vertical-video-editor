@@ -7,6 +7,7 @@ import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
+import android.util.Log
 import android.view.*
 import android.widget.ImageView
 import android.widget.TextView
@@ -19,7 +20,7 @@ import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.R
 import com.katorabian.editor.databinding.FragmentImageStoryEditorBinding
 import com.katorabian.editor.model.EMPTY_STRING
-import com.katorabian.editor.model.entity.StoryImageEditorStickerMetaData
+import com.katorabian.editor.model.entity.StoryImageEditorStickerData
 import com.katorabian.editor.model.entity.enums.PostDimension
 import com.katorabian.editor.model.entity.enums.PostType
 import com.katorabian.editor.core.helpers.PresentationHelpers.requestStoragePermission
@@ -44,6 +45,9 @@ import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.lang.Float.min
+import kotlin.math.cos
+import kotlin.math.sin
 
 
 class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
@@ -65,7 +69,13 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
     private lateinit var bitmapBackground: Bitmap
     private var averageColor: Int = 0x000000
 
-    private val textStickersMetadata = mutableListOf<StoryImageEditorStickerMetaData>()
+    private val textStickersMetadata = mutableListOf<StoryImageEditorStickerData>()
+    private val statusBarHeight by lazy {
+        val intArr = IntArray(2)
+        _binding?.root?.getLocationOnScreen(intArr)?.let {
+            intArr[1]
+        }?: 0
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -278,11 +288,11 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
 
     @RequiresPermission(allOf = [Manifest.permission.WRITE_EXTERNAL_STORAGE])
     private fun saveImage() {
-        binding.ivDone.advClickable(false)
+        statusBarHeight
         binding.frameEditorLoadScreen.advVisible(true)
 
         _binding?.root?.apply {
-            var sourceBitmap: StoryImageEditorStickerMetaData? = null
+            var sourceBitmap: StoryImageEditorStickerData? = null
             textStickersMetadata.clear()
 
             _binding?.photoEditorView?.apply {
@@ -291,15 +301,15 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
                     com.katorabian.photoeditor.R.id.imgPhotoEditorImage
                 )?.let {
                     val bitmap: Bitmap = it.convertToBitmap()
-//                    val offset = it.getLeftAndTopOffset()
+                    val offset = it.getLeftAndTopOffset()
                     val leftOffset = it.getLeftCenterOffsetRecursively(binding.root)
                     val topOffset = it.getTopCenterOffsetRecursively(binding.root)
-                    StoryImageEditorStickerMetaData(
-                        bitmap,
-                        bitmap.width,
-                        bitmap.height,
-                        leftOffset,
-                        topOffset
+
+                    StoryImageEditorStickerData(
+                        bitmap, it.width, it.height,
+                        StoryTextStickerViewRect.collectData(
+                            it, leftOffset, topOffset
+                        )
                     )
                 }
 
@@ -312,12 +322,11 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
                                 val leftOffset = it.getLeftCenterOffsetRecursively(binding.root)
                                 val topOffset = it.getTopCenterOffsetRecursively(binding.root)
                                 textStickersMetadata.add(
-                                    StoryImageEditorStickerMetaData(
-                                        bitmap,
-                                        bitmap.width,
-                                        bitmap.height,
-                                        leftOffset,
-                                        topOffset
+                                    StoryImageEditorStickerData(
+                                        bitmap, it.width, it.height,
+                                        StoryTextStickerViewRect.collectData(
+                                            it, leftOffset, topOffset
+                                        )
                                     )
                                 )
                             }
@@ -327,18 +336,20 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
 
             //TODO Сервис или поток
             sourceBitmap?.let {
+                val newRectCoords = it.stickerRect.getLeftAndTopCoordCalculated()
                 bitmapBackground.drawOver(
                     it.bitmap,
-                    it.leftCenterOffset - (it.width/2),
-                    it.topCenterOffset - (it.height/2)
+                    newRectCoords.first,
+                    newRectCoords.second
                 )
             }
             while (textStickersMetadata.isNotEmpty()) {
                 textStickersMetadata.removeFirst().let {
+                    val newRectCoords = it.stickerRect.getLeftAndTopCoordCalculated()
                     bitmapBackground.drawOver(
                         it.bitmap,
-                        it.leftCenterOffset - (it.width/2),
-                        it.topCenterOffset - (it.height/2)
+                        newRectCoords.first,
+                        newRectCoords.second
                     )
                 }
             }
@@ -474,4 +485,70 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
         _binding = null
     }
 
+}
+
+data class StoryTextStickerViewRect(
+    val centerX: Float,
+    val centerY: Float,
+    val viewWidth: Float,
+    val viewHeight: Float,
+    val angle: Float
+) {
+    val left: Float = -viewWidth / 2
+    val top: Float = -viewHeight / 2
+    val right: Float = viewWidth / 2
+    val bottom: Float = viewHeight / 2
+
+    fun getLeftAndTopCoordCalculated(): Pair<Float, Float> {
+        val rawAxy = Pair(left, top)
+        val rawBxy = Pair(right, top)
+        val rawCxy = Pair(right, bottom)
+        val rawDxy = Pair(left, bottom)
+
+        //TODO mb need to use delay offset
+
+        val rotAxy = Pair(
+            rawAxy.first * cos(angle) - rawAxy.second * sin(angle),
+            rawAxy.first * sin(angle) + rawAxy.second * cos(angle)
+        )
+        val rotBxy = Pair(
+            rawBxy.first * cos(angle) - rawBxy.second * sin(angle),
+            rawBxy.first * sin(angle) + rawBxy.second * cos(angle)
+        )
+        val rotCxy = Pair(
+            rawCxy.first * cos(angle) - rawCxy.second * sin(angle),
+            rawCxy.first * sin(angle) + rawCxy.second * cos(angle)
+        )
+        val rotDxy = Pair(
+            rawDxy.first * cos(angle) - rawDxy.second * sin(angle),
+            rawDxy.first * sin(angle) + rawDxy.second * cos(angle)
+        )
+        Log.e("vidx", ".")
+        Log.e("vidx", "rxa: ${rotAxy.first}, rya: ${rotAxy.second}")
+        Log.e("vidx", "rxb: ${rotBxy.first}, ryb: ${rotBxy.second}")
+        Log.e("vidx", "rxc: ${rotCxy.first}, ryc: ${rotCxy.second}")
+        Log.e("vidx", "rxd: ${rotDxy.first}, ryd: ${rotDxy.second}")
+
+        return Pair(
+            min(
+                min(rotAxy.first, rotBxy.first),
+                min(rotCxy.first, rotDxy.first)
+            ) + centerX,
+            min(
+                min(rotAxy.second, rotBxy.second),
+                min(rotCxy.second, rotDxy.second)
+            ) + centerY
+        )
+    }
+
+    companion object {
+        fun collectData(view: View, centerX: Float, centerY: Float): StoryTextStickerViewRect {
+            val scaleMultiplier = (view.parent.parent as View).scaleX
+            return StoryTextStickerViewRect(
+                centerX, centerY,
+                view.width * scaleMultiplier, view.height * scaleMultiplier,
+                -(view.parent.parent as View).rotation
+            )
+        }
+    }
 }

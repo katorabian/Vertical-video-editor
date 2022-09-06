@@ -533,7 +533,7 @@ object UiHelper {
 
         val tvContainer = parent.parent as ViewGroup
         val matrix = Matrix()
-        matrix.postRotate(tvContainer.rotation, tvContainer.width.toFloat()/2, tvContainer.height.toFloat()/2)
+        matrix.postRotate(tvContainer.rotation)
         matrix.postScale(tvContainer.scaleX, tvContainer.scaleY)
         return Bitmap.createBitmap(
             bitmap,
