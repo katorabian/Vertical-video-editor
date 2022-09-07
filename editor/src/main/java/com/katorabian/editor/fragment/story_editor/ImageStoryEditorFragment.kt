@@ -11,9 +11,12 @@ import android.util.Log
 import android.view.*
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.net.toUri
+import androidx.core.view.children
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
@@ -23,16 +26,16 @@ import com.katorabian.editor.model.EMPTY_STRING
 import com.katorabian.editor.model.entity.StoryImageEditorStickerData
 import com.katorabian.editor.model.entity.enums.PostDimension
 import com.katorabian.editor.model.entity.enums.PostType
+import com.katorabian.editor.core.helpers.PathUtil
 import com.katorabian.editor.core.helpers.PresentationHelpers.requestStoragePermission
-import com.katorabian.editor.core.helpers.UiHelper.advClickable
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.convertToBitmap
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColorByUri
 import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
+import com.katorabian.editor.core.helpers.UiHelper.showToast
 import com.katorabian.editor.core.presentation.component.photoEditor.FontPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextColorPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextEditorDialogFragment
-import com.katorabian.editor.presentation.extension.showMessage
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
 import com.katorabian.editor.fragment.story_editor.UserPostsViewModel
 import com.katorabian.photoeditor.OnPhotoEditorListener
@@ -76,6 +79,7 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
             intArr[1]
         }?: 0
     }
+    var mSaveImageUri: Uri? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -95,8 +99,10 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
                 binding.ivUndo.setOnClickListener { mPhotoEditor.undo() }
                 binding.ivRedo.setOnClickListener { mPhotoEditor.redo() }
                 binding.ivDone.setOnClickListener {
-                    if (binding.groupTextController.visibility == View.VISIBLE) unselectText()
-                    else saveImage()
+                    if (binding.groupTextController.visibility == View.VISIBLE)
+                        unselectText()
+                    else
+                        saveImage()
                 }
 
                 binding.rvTextColorPicker.adapter = textColorPickerAdapter
@@ -112,7 +118,6 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
                     sourceFileCopy(context, image.uri, "sourceFileCopy")?.let { file ->
                         val bitmap = decodeBitmapFile(file)
                         mPhotoEditor.addImage(bitmap)
-                        binding.frameEditorLoadScreen.advVisible(null)
                     }?: showMessageAndGoBack("Не удалось получить доступ к изображению")
                 } }
             },
@@ -184,6 +189,7 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
         )
         Canvas(bitmapBackground).drawColor(averageColor)
         binding.photoEditorView.source.setImageBitmap(bitmapBackground)
+        bitmapBackground = Bitmap.createBitmap(bitmapBackground)
     }
 
     private fun Bitmap.drawOver(bitmap: Bitmap, x: Float, y: Float) = apply {
@@ -288,8 +294,7 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
 
     @RequiresPermission(allOf = [Manifest.permission.WRITE_EXTERNAL_STORAGE])
     private fun saveImage() {
-        statusBarHeight
-        binding.frameEditorLoadScreen.advVisible(true)
+        showStateLoading()
 
         _binding?.root?.apply {
             var sourceBitmap: StoryImageEditorStickerData? = null
@@ -369,23 +374,11 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
                 compress(Bitmap.CompressFormat.PNG, 50, bos)
                 bos.flush()
                 bos.close()
-                file
+                mSaveImageUri = file.toUri()
+
+                createPost(file.absolutePath)
             }
-            _binding?.frameEditorLoadScreen?.advVisible(null)
-            showMessage("Ready")
-
-
         }
-
-//        mSaveImageUri = file.toUri()
-//        context?.let {
-//            PathUtil.getPath(it, file.toUri())?.let {
-//                createPost(it)
-//            }
-//        } ?: run {
-//            showToast(R.string.fragment_closed_before_editor_finished)
-//        }
-//        _binding?.ivDone?.advClickable(true)
     }
 
     private fun View.getLeftAndTopOffset(): Pair<Float, Float> {
@@ -437,6 +430,23 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
         return file
     }
 
+    private fun showStateLoading() {
+        binding.root.children.forEach {
+            if (it.id == R.id.pbLoading)
+                it.advVisible(true)
+            else
+                it.isEnabled = false
+        }
+    }
+
+    private fun hideStateLoading() {
+        binding.root.children.forEach {
+            if (it.id == R.id.pbLoading)
+                it.advVisible(null)
+            else
+                it.isEnabled = true
+        }
+    }
 
     private fun createPost(path: String) {
         postsViewModel.createPost(
@@ -446,17 +456,22 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
         ) { qrResponse, postType ->
             if (qrResponse?.success == true && qrResponse.message != null) {
                 uploadMediaContent(qrResponse.message, listOf(path), postType)
+            } else {
+                hideStateLoading()
             }
         }
     }
 
     //todo:change
     private fun uploadMediaContent(postId: String, paths: List<String>, postType: PostType) {
-        // Временно поставил для проверки
-        activity?.let {
-            postsViewModel.loadListOfPostMedia(resources, postId, paths) {
-                if (it?.success == true) postPublish(postId)
-                else showMessage(it?.message)
+        postsViewModel.loadListOfPostMedia(resources, postId, paths) {
+            if (it?.success == true) {
+                postPublish(postId)
+            } else {
+                hideStateLoading()
+                context?.applicationContext?.let { context ->
+                    Toast.makeText(context, it?.message.toString(), Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
@@ -464,8 +479,19 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
     private fun postPublish(postId: String) {
         postsViewModel.publishPost(postId, PostType.STORY) {
             if (it?.success == true) {
-                findNavController().popBackStack(R.id.nav_home, false)
-            } else showMessage(resources.getString(R.string.smth_get_wrong))
+                kotlin.runCatching {
+                    findNavController().popBackStack(R.id.story_selection_graph, true)
+                }
+            } else {
+                hideStateLoading()
+                context?.applicationContext?.let { context ->
+                    Toast.makeText(
+                        context,
+                        it?.message?: context.getString(R.string.smth_get_wrong),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
         }
     }
 
@@ -475,7 +501,7 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
     }
 
     private fun showMessageAndGoBack(message: String, inAddition: (() -> Unit)? = null) {
-        showMessage(message)
+        showToast(message)
         goBack()
         inAddition?.invoke()
     }
