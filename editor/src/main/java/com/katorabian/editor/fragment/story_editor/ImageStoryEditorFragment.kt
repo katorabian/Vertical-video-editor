@@ -98,23 +98,22 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
         requestStoragePermission(
             success = {
                 binding.navigateUp.setOnClickListener {
-                    binding.photoEditorView.performClick()
+                    unselectText()
                     goBack()
                 }
                 binding.ivAddText.setOnClickListener {
-                    binding.photoEditorView.performClick()
+                    unselectText()
                     addTextView()
                 }
                 binding.ivUndo.setOnClickListener {
-                    binding.photoEditorView.performClick()
+                    unselectText()
                     mPhotoEditor.undo()
                 }
                 binding.ivRedo.setOnClickListener {
-                    binding.photoEditorView.performClick()
+                    unselectText()
                     mPhotoEditor.redo()
                 }
                 binding.ivDone.setOnClickListener {
-                    binding.photoEditorView.performClick()
                     if (binding.groupTextController.visibility == View.VISIBLE)
                         unselectText()
                     else
@@ -125,9 +124,18 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
                 binding.rvTextFontPicker.adapter = fontPickerAdapter
 
                 fontPickerAdapter.setOnColorPickerClickListener(fontPickerClickListener)
-                binding.ivChangeGravity.setOnClickListener { selectGravity() }
-                binding.ivChangeStyle.setOnClickListener { changeTextStyleClickListener() }
-                binding.ivChangeBackground.setOnClickListener { changeBgClickListener() }
+                binding.ivChangeGravity.setOnClickListener {
+                    unselectText(false)
+                    selectGravity()
+                }
+                binding.ivChangeStyle.setOnClickListener {
+                    unselectText(false)
+                    changeTextStyleClickListener()
+                }
+                binding.ivChangeBackground.setOnClickListener {
+                    unselectText(false)
+                    changeBgClickListener()
+                }
 
                 binding.root.post { _binding?.root?.apply {
                     initPhotoEditor(measuredHeight, measuredWidth)
@@ -216,18 +224,9 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
 
 
     private fun addTextView() {
-//        val textEditorDialogFragment = TextEditorDialogFragment.show(
-//            requireActivity() as AppCompatActivity
-//        )
-//        textEditorDialogFragment.setOnTextEditorListener(
-//            object : TextEditorDialogFragment.TextEditorListener {
-//                override fun onDone(inputText: String?, colorCode: Int) {
-                    val styleBuilder = TextStyleBuilder()
-                    styleBuilder.withTextColor(Color.BLACK)
-                    mPhotoEditor.addText(EMPTY_STRING, styleBuilder)
-//                }
-//            }
-//        )
+        val styleBuilder = TextStyleBuilder()
+        styleBuilder.withTextColor(Color.BLACK)
+        mPhotoEditor.addText(EMPTY_STRING, styleBuilder)
     }
 
 
@@ -244,6 +243,7 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
                     ivAddText.advVisible(false)
                     groupTextController.advVisible(true)
                 }
+                binding.groupTextController.advVisible(true)
             }
             .setOnTextUnselectCallback {
                 unselectText()
@@ -265,10 +265,25 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
             }
     }
 
-    private fun unselectText() {
+    private fun unselectText(hideTextController: Boolean = true) {
+        mTxtCurrentTool?.let {
+            val tv = it
+            val ed = (it.parent as? ViewGroup)?.findViewById<EditText>(
+                com.katorabian.photoeditor.R.id.edPhotoEditorText
+            )
+            ed?.let { ed ->
+                tv.text = ed.text
+                ed.clearFocus()
+                tv.visibility = View.VISIBLE
+                ed.visibility = View.GONE
+                hideKeyboard(tv)
+            }
+        }
         _binding?.apply {
-            ivAddText.advVisible(true)
-            groupTextController.advVisible(false)
+            if (hideTextController) {
+                ivAddText.advVisible(true)
+                groupTextController.advVisible(false)
+            }
             rvTextColorPicker.advVisible(null)
             rvTextFontPicker.advVisible(null)
         }
@@ -295,21 +310,42 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
 
     private val fontPickerClickListener = object : FontPickerAdapter.OnColorPickerClickListener {
         override fun onFontPickerClickListener(typeface: Typeface) {
-            mTxtCurrentTool?.typeface = typeface
+            mTxtCurrentTool?.let {
+                (it.parent as? ViewGroup)?.findViewById<EditText>(
+                    com.katorabian.photoeditor.R.id.edPhotoEditorText
+                )?.let {
+                    it.typeface = typeface
+                }
+                it.typeface = typeface
+            }
         }
     }
 
     private val bgPickerClickListener =
         object : TextColorPickerAdapter.OnColorPickerClickListener {
             override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
-                mTxtCurrentTool?.background = colorBg
+                mTxtCurrentTool?.let {
+                    (it.parent as? ViewGroup)?.findViewById<EditText>(
+                        com.katorabian.photoeditor.R.id.edPhotoEditorText
+                    )?.let {
+                        it.background = colorBg
+                    }
+                    it.background = colorBg
+                }
             }
         }
 
     private val colorPickerClickListener =
         object : TextColorPickerAdapter.OnColorPickerClickListener {
             override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
-                mTxtCurrentTool?.setTextColor(colorCode)
+                mTxtCurrentTool?.let {
+                    (it.parent as? ViewGroup)?.findViewById<EditText>(
+                        com.katorabian.photoeditor.R.id.edPhotoEditorText
+                    )?.let {
+                        it.setTextColor(colorCode)
+                    }
+                    it.setTextColor(colorCode)
+                }
             }
         }
 

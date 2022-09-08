@@ -80,6 +80,13 @@ internal class Text(
         rootView.post {
             mTextView?.let {
                 _onTextSelectCallback?.invoke(it)
+                val tv = it
+                val ed = rootView.findViewById<EditText>(R.id.edPhotoEditorText)
+                tv.text = ed.text
+                ed.visibility = View.VISIBLE
+                tv.visibility = View.GONE
+                ed.requestFocus()
+                showKeyboard(ed)
             }
         }
     }
