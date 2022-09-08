@@ -362,7 +362,8 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
             bitmapBackground.run {
                 //TODO REMOVE JUST FOR TESTING
                 val file = File(
-                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
+                    context.filesDir,
+//                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
                     "testResult.png"
                 ).apply {
                     parentFile?.mkdirs()
