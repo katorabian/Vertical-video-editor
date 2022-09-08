@@ -1,9 +1,16 @@
 package com.katorabian.photoeditor
 
+import android.annotation.SuppressLint
 import android.graphics.Typeface
+import android.os.Build
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.TextView
+import androidx.annotation.RequiresApi
+import com.katorabian.photoeditor.UiHelper.showKeyboard
 
 /**
  * Created by Burhanuddin Rashid on 14/05/21.
@@ -46,6 +53,14 @@ internal class Text(
         mTextView?.apply {
             this.text = text
             styleBuilder?.applyStyle(this)
+
+            val parent = parent as ViewGroup
+            val ed = parent.findViewById<EditText>(R.id.edPhotoEditorText)
+            ed?.setText(text)
+            ed?.visibility = View.VISIBLE
+            visibility = View.GONE
+            ed?.requestFocus()
+            showKeyboard(ed)
         }
     }
 

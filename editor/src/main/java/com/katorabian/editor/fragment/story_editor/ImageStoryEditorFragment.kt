@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.util.Log
 import android.view.*
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -31,7 +32,9 @@ import com.katorabian.editor.core.helpers.PresentationHelpers.requestStoragePerm
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.convertToBitmap
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColorByUri
+import com.katorabian.editor.core.helpers.UiHelper.hideKeyboard
 import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
+import com.katorabian.editor.core.helpers.UiHelper.showKeyboard
 import com.katorabian.editor.core.helpers.UiHelper.showToast
 import com.katorabian.editor.core.presentation.component.photoEditor.FontPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextColorPickerAdapter
@@ -94,11 +97,24 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
         super.onViewCreated(view, savedInstanceState)
         requestStoragePermission(
             success = {
-                binding.navigateUp.setOnClickListener { goBack() }
-                binding.ivAddText.setOnClickListener { addTextView() }
-                binding.ivUndo.setOnClickListener { mPhotoEditor.undo() }
-                binding.ivRedo.setOnClickListener { mPhotoEditor.redo() }
+                binding.navigateUp.setOnClickListener {
+                    binding.photoEditorView.performClick()
+                    goBack()
+                }
+                binding.ivAddText.setOnClickListener {
+                    binding.photoEditorView.performClick()
+                    addTextView()
+                }
+                binding.ivUndo.setOnClickListener {
+                    binding.photoEditorView.performClick()
+                    mPhotoEditor.undo()
+                }
+                binding.ivRedo.setOnClickListener {
+                    binding.photoEditorView.performClick()
+                    mPhotoEditor.redo()
+                }
                 binding.ivDone.setOnClickListener {
+                    binding.photoEditorView.performClick()
                     if (binding.groupTextController.visibility == View.VISIBLE)
                         unselectText()
                     else
@@ -200,18 +216,18 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
 
 
     private fun addTextView() {
-        val textEditorDialogFragment = TextEditorDialogFragment.show(
-            requireActivity() as AppCompatActivity
-        )
-        textEditorDialogFragment.setOnTextEditorListener(
-            object : TextEditorDialogFragment.TextEditorListener {
-                override fun onDone(inputText: String?, colorCode: Int) {
+//        val textEditorDialogFragment = TextEditorDialogFragment.show(
+//            requireActivity() as AppCompatActivity
+//        )
+//        textEditorDialogFragment.setOnTextEditorListener(
+//            object : TextEditorDialogFragment.TextEditorListener {
+//                override fun onDone(inputText: String?, colorCode: Int) {
                     val styleBuilder = TextStyleBuilder()
-                    styleBuilder.withTextColor(colorCode)
-                    mPhotoEditor.addText(inputText, styleBuilder)
-                }
-            }
-        )
+                    styleBuilder.withTextColor(Color.BLACK)
+                    mPhotoEditor.addText(EMPTY_STRING, styleBuilder)
+//                }
+//            }
+//        )
     }
 
 
@@ -231,6 +247,16 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
             }
             .setOnTextUnselectCallback {
                 unselectText()
+                mTxtCurrentTool?.let {
+                    (it.parent as? ViewGroup)?.findViewById<EditText>(
+                        com.katorabian.photoeditor.R.id.edPhotoEditorText
+                    )?.let {
+                        it.clearFocus()
+                        hideKeyboard(it)
+                    }
+
+                    if (it.text.isEmpty()) binding.photoEditorView.removeView(it)
+                }
                 mTxtCurrentTool = null
             }
             .build()

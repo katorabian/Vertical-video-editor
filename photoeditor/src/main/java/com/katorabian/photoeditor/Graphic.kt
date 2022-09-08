@@ -1,11 +1,15 @@
 package com.katorabian.photoeditor
 
 import android.content.Context
+import android.os.Build
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.annotation.RequiresApi
 import com.katorabian.photoeditor.MultiTouchListener.OnGestureControl
+import com.katorabian.photoeditor.UiHelper.hideKeyboard
 
 /**
  * Created by Burhanuddin Rashid on 14/05/21.
@@ -77,7 +81,16 @@ internal abstract class Graphic(
             }
 
             override fun onLongClick() {
-                updateView(rootView)
+                val tv = rootView.findViewById<TextView>(R.id.tvPhotoEditorText)
+                val ed = rootView.findViewById<EditText>(R.id.edPhotoEditorText)
+
+                tv?.let { tv ->
+                    ed.setText(tv.text)
+                    ed.visibility = View.VISIBLE
+                    tv.visibility = View.GONE
+                    UiHelper.showKeyboard(ed)
+                    ed.setOnFocusChangeListener { view, focused -> if (!focused) hideKeyboard(view) }
+                }?: updateView(rootView)
             }
         }
     }

@@ -6,6 +6,12 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
+import android.content.res.TypedArray
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.Rect
+import android.graphics.drawable.ColorDrawable
 import android.graphics.*
 import android.graphics.drawable.Drawable
 import android.net.Uri
@@ -16,7 +22,6 @@ import android.text.style.ForegroundColorSpan
 import android.util.Log
 import android.util.TypedValue
 import android.view.MotionEvent
-import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
@@ -31,7 +36,10 @@ import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
-import androidx.fragment.app.*
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.FragmentTransaction
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.RecyclerView
 import com.ablanco.zoomy.Zoomy
@@ -46,10 +54,9 @@ import com.bumptech.glide.request.transition.Transition
 import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
 import com.katorabian.editor.data.model.AttachmentModel
-import com.katorabian.editor.presentation.activity.MainActivity
-import com.katorabian.editor.fragment.story_editor.PopupProfileOptionsFragment
 import com.katorabian.editor.fragment.story_editor.PopupShowFeature
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
+import jp.wasabeef.blurry.Blurry
 
 object UiHelper {
 
@@ -76,6 +83,12 @@ object UiHelper {
         val imm: InputMethodManager =
             view.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(view.windowToken, 0)
+    }
+
+    fun showKeyboard(view: View) {
+        val imm: InputMethodManager =
+            view.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        imm.showSoftInput(view, InputMethodManager.SHOW_FORCED)
     }
 
     fun FragmentTransaction.setPrettyAnimations() = setCustomAnimations(
@@ -236,7 +249,27 @@ object UiHelper {
         if (cornersRadius != 0) {
             glideBuilder.transform(RoundedCorners(cornersRadius))
         }
+        glideBuilder.listener(object : RequestListener<Drawable> {
+            override fun onLoadFailed(
+                e: GlideException?, model: Any?,
+                target: Target<Drawable>?, isFirstResource: Boolean
+            ): Boolean {
+                Log.e(
+                    "qwe", "Glide loading exception." +
+                            "\nContext: $fragment" +
+                            "\nPicUrl: $url"
+                )
+                return false
+            }
 
+            override fun onResourceReady(
+                resource: Drawable?, model: Any?,
+                target: Target<Drawable>?, dataSource: DataSource?,
+                isFirstResource: Boolean
+            ): Boolean {
+                return false
+            }
+        })
         placeHolderId?.let {
             glideBuilder.placeholder(placeHolderId)
         }
@@ -249,9 +282,7 @@ object UiHelper {
 
     fun ImageView.loadPic(
         attachment: AttachmentModel?,
-        errorPlaceHolder: TextView,
-        textureView: TextureView? = null,
-        onThumbnailLoaded: () -> Unit = {}
+        errorPlaceHolder: TextView
     ) {
         attachment?.urlCompressed()?.let { url ->
             Glide
@@ -261,7 +292,6 @@ object UiHelper {
                 .into(object : CustomViewTarget<ImageView, Bitmap>(this) {
                     override fun onLoadFailed(errorDrawable: Drawable?) {
                         errorPlaceHolder.advVisible(true)
-                        textureView?.advVisible(null)
                     }
 
                     override fun onResourceReady(
@@ -270,16 +300,72 @@ object UiHelper {
                     ) {
                         errorPlaceHolder.advVisible(null)
                         setImageBitmap(resource)
-                        post { onThumbnailLoaded() }
                     }
 
                     override fun onResourceCleared(placeholder: Drawable?) {
                         errorPlaceHolder.advVisible(null)
-                        textureView?.advVisible(null)
                         setImageDrawable(null)
                     }
                 })
         }
+    }
+
+    fun ImageView.loadPics(
+        bgIv: ImageView,
+        attachment: AttachmentModel?
+    ) {
+        attachment?.urlCompressed()?.let { url ->
+            Glide
+                .with(context)
+                .asBitmap()
+                .load(url)
+                .addListener(
+                    object : RequestListener<Bitmap?> {
+                        override fun onLoadFailed(
+                            e: GlideException?, model: Any?,
+                            target: Target<Bitmap?>?, isFirstResource: Boolean
+                        ): Boolean {
+                            bgIv.post {
+                                Glide
+                                    .with(bgIv.context)
+                                    .load(ColorDrawable(bgIv.backgroundColor()))
+                                    .into(bgIv)
+                            }
+                            return false
+                        }
+
+                        override fun onResourceReady(
+                            resource: Bitmap?, model: Any?,
+                            target: Target<Bitmap?>?, dataSource: DataSource?,
+                            isFirstResource: Boolean
+                        ): Boolean {
+                            resource?.let {
+                                Glide
+                                    .with(context)
+                                    .load(it)
+                                    .into(this@loadPics)
+                                Blurry
+                                    .with(bgIv.context)
+                                    .from(it)
+                                    .into(bgIv)
+                            }
+                            return false
+                        }
+                    }
+                ).preload()
+        }
+    }
+
+    private fun ImageView.backgroundColor(): Int {
+        val typedValue = TypedValue()
+        val a: TypedArray =
+            this.context.obtainStyledAttributes(
+                typedValue.data,
+                intArrayOf(android.R.attr.background)
+            )
+        val color = a.getColor(0, 0)
+        a.recycle()
+        return color
     }
 
     fun View.addZooming() = Zoomy.Builder(context as AppCompatActivity).target(this).register()
@@ -454,7 +540,19 @@ object UiHelper {
     }
 
     fun Fragment.showToast(resId: Int, vararg values: String) {
-        context?.showToast(getString(resId, *values))
+        context?.let { context ->
+            context.showToast(context.resources.getString(resId, *values))
+        } ?: run {
+            activity?.let { activity ->
+                activity.showToast(activity.resources.getString(resId, *values))
+            }
+        }
+    }
+
+    fun Fragment.showToast(message: String?, elseDefault: Int) {
+        message?.let {
+            showToast(message)
+        } ?: showToast(elseDefault)
     }
 
     fun RecyclerView.addItemDecorationDrawable(decoration: Int) {
@@ -519,6 +617,12 @@ object UiHelper {
 
     fun showComingSoon(fm: FragmentManager, tag: String) {
         PopupShowFeature.Instance().show(fm, tag)
+    }
+
+    fun ImageView.setBadgeImg(count: Int) {
+        if (count > 0) {
+            setImageResource(R.drawable.ic_notifications)
+        } else setImageResource(R.drawable.ic_empty_notification)
     }
 
     @Deprecated("только для редакторов сторис")
