@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.util.Log
 import android.view.*
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -22,9 +23,11 @@ import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.R
 import com.katorabian.editor.TAG
 import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
+import com.katorabian.editor.model.EMPTY_STRING
 import com.katorabian.editor.model.entity.StoryVideoEditorStickerMetaData
 import com.katorabian.editor.core.helpers.PresentationHelpers.requestStoragePermission
 import com.katorabian.editor.core.helpers.StoryVideoEditorRxFFmpegServiceManager
+import com.katorabian.editor.core.helpers.UiHelper
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.convertToBitmap
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
@@ -160,13 +163,34 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     }
 
     private fun setOnClickListeners() {
-        binding.ivChangeGravity.setOnClickListener { selectGravity() }
-        binding.ivChangeStyle.setOnClickListener { changeTextStyleClickListener() }
-        binding.ivChangeBackground.setOnClickListener { changeBgClickListener() }
-        binding.navigateUp.setOnClickListener { goBack() }
-        binding.ivAddText.setOnClickListener { addTextView() }
-        binding.ivUndo.setOnClickListener { mPhotoEditor.undo() }
-        binding.ivRedo.setOnClickListener { mPhotoEditor.redo() }
+        binding.ivChangeGravity.setOnClickListener {
+            unselectText(false)
+            selectGravity()
+        }
+        binding.ivChangeStyle.setOnClickListener {
+            unselectText(false)
+            changeTextStyleClickListener()
+        }
+        binding.ivChangeBackground.setOnClickListener {
+            unselectText(false)
+            changeBgClickListener()
+        }
+        binding.navigateUp.setOnClickListener {
+            unselectText()
+            goBack()
+        }
+        binding.ivAddText.setOnClickListener {
+            unselectText()
+            addTextView()
+        }
+        binding.ivUndo.setOnClickListener {
+            unselectText()
+            mPhotoEditor.undo()
+        }
+        binding.ivRedo.setOnClickListener {
+            unselectText()
+            mPhotoEditor.redo()
+        }
         binding.ivAudioSwitcher.setOnClickListener {
             withAudio = !withAudio
             playerManager.switchAudio(withAudio)
@@ -230,9 +254,11 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                     ).also {
                         ContextCompat.startForegroundService(context, it)
                     }
+                    showToast("Подготовка видеоистории займет продолжительное время")
+                    showToast("Мы уведомим вас, когда история будет доступна")
                     _binding?.root?.postDelayed({
                         kotlin.runCatching {
-                            findNavController().popBackStack(R.id.storySelectionFragment, true)
+                            findNavController().popBackStack(R.id.story_selection_graph, true)
                         }
                     }, 500)
 
@@ -343,18 +369,9 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
     }
 
     private fun addTextView() {
-        val textEditorDialogFragment = TextEditorDialogFragment.show(
-            requireActivity() as AppCompatActivity
-        )
-        textEditorDialogFragment.setOnTextEditorListener(
-            object : TextEditorDialogFragment.TextEditorListener {
-                override fun onDone(inputText: String?, colorCode: Int) {
-                    val styleBuilder = TextStyleBuilder()
-                    styleBuilder.withTextColor(colorCode)
-                    mPhotoEditor.addText(inputText, styleBuilder)
-                }
-            }
-        )
+        val styleBuilder = TextStyleBuilder()
+        styleBuilder.withTextColor(Color.BLACK)
+        mPhotoEditor.addText(EMPTY_STRING, styleBuilder)
     }
 
 
@@ -371,9 +388,20 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                     ivAddText.advVisible(false)
                     groupTextController.advVisible(true)
                 }
+                binding.groupTextController.advVisible(true)
             }
             .setOnTextUnselectCallback {
                 unselectText()
+                mTxtCurrentTool?.let {
+                    (it.parent as? ViewGroup)?.findViewById<EditText>(
+                        com.katorabian.photoeditor.R.id.edPhotoEditorText
+                    )?.let {
+                        it.clearFocus()
+                        UiHelper.hideKeyboard(it)
+                    }
+
+                    if (it.text.isEmpty()) binding.photoEditorView.removeView(it)
+                }
                 mTxtCurrentTool = null
             }
             .build()
@@ -382,10 +410,25 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
             }
     }
 
-    private fun unselectText() {
-        binding.apply {
-            ivAddText.advVisible(true)
-            groupTextController.advVisible(false)
+    private fun unselectText(hideTextController: Boolean = true) {
+        mTxtCurrentTool?.let {
+            val tv = it
+            val ed = (it.parent as? ViewGroup)?.findViewById<EditText>(
+                com.katorabian.photoeditor.R.id.edPhotoEditorText
+            )
+            ed?.let { ed ->
+                tv.text = ed.text
+                ed.clearFocus()
+                tv.visibility = View.VISIBLE
+                ed.visibility = View.GONE
+                UiHelper.hideKeyboard(tv)
+            }
+        }
+        _binding?.apply {
+            if (hideTextController) {
+                ivAddText.advVisible(true)
+                groupTextController.advVisible(false)
+            }
             rvTextColorPicker.advVisible(null)
             rvTextFontPicker.advVisible(null)
         }
@@ -411,21 +454,42 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
 
     private val fontPickerClickListener = object : FontPickerAdapter.OnColorPickerClickListener {
         override fun onFontPickerClickListener(typeface: Typeface) {
-            mTxtCurrentTool?.typeface = typeface
+            mTxtCurrentTool?.let {
+                (it.parent as? ViewGroup)?.findViewById<EditText>(
+                    com.katorabian.photoeditor.R.id.edPhotoEditorText
+                )?.let {
+                    it.typeface = typeface
+                }
+                it.typeface = typeface
+            }
         }
     }
 
     private val bgPickerClickListener =
         object : TextColorPickerAdapter.OnColorPickerClickListener {
             override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
-                mTxtCurrentTool?.background = colorBg
+                mTxtCurrentTool?.let {
+                    (it.parent as? ViewGroup)?.findViewById<EditText>(
+                        com.katorabian.photoeditor.R.id.edPhotoEditorText
+                    )?.let {
+                        it.background = colorBg
+                    }
+                    it.background = colorBg
+                }
             }
         }
 
     private val colorPickerClickListener =
         object : TextColorPickerAdapter.OnColorPickerClickListener {
             override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
-                mTxtCurrentTool?.setTextColor(colorCode)
+                mTxtCurrentTool?.let {
+                    (it.parent as? ViewGroup)?.findViewById<EditText>(
+                        com.katorabian.photoeditor.R.id.edPhotoEditorText
+                    )?.let {
+                        it.setTextColor(colorCode)
+                    }
+                    it.setTextColor(colorCode)
+                }
             }
         }
 
