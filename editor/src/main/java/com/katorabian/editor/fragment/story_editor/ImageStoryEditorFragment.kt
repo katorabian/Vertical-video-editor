@@ -190,6 +190,7 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
         Canvas(bitmapBackground).drawColor(averageColor)
         binding.photoEditorView.source.setImageBitmap(bitmapBackground)
         bitmapBackground = Bitmap.createBitmap(bitmapBackground)
+        //TODO: Если дебажишь: ↑ убрать строку для отображения результата во фрагменте ↑
     }
 
     private fun Bitmap.drawOver(bitmap: Bitmap, x: Float, y: Float) = apply {
@@ -364,6 +365,7 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
                 val file = File(
                     context.filesDir,
 //                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
+                    //TODO: Если дебажишь: ↑ убрать строку для сохранения результата в галерею ↑
                     "testResult.png"
                 ).apply {
                     parentFile?.mkdirs()
@@ -378,6 +380,7 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
                 mSaveImageUri = file.toUri()
 
                 createPost(file.absolutePath)
+                //TODO: Если дебажишь: ↑ убрать строку для отключения отправки и выхода с фрагмента ↑
             }
         }
     }
