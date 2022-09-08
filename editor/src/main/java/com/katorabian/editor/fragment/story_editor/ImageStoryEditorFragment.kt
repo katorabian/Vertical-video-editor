@@ -361,7 +361,7 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
             }
 
             bitmapBackground.run {
-                //TODO REMOVE JUST FOR TESTING
+                //TODO JUST FOR TESTING после завершения редактора заменить этот блок на storeLocal()
                 val file = File(
                     context.filesDir,
 //                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
