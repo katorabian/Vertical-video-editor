@@ -3,6 +3,9 @@ package com.katorabian.photoeditor
 import android.annotation.SuppressLint
 import android.graphics.Typeface
 import android.os.Build
+import android.text.Editable
+import android.text.TextWatcher
+import android.text.style.UnderlineSpan
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -106,6 +109,21 @@ internal class Text(
     }
 
     init {
+        rootView.findViewById<EditText>(R.id.edPhotoEditorText)?.addTextChangedListener(object: TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                s?.let {
+                    for (span: UnderlineSpan in s.getSpans(
+                        0,
+                        s.length,
+                        UnderlineSpan::class.java
+                    )) {
+                        s.removeSpan(span)
+                    }
+                }
+            }
+        })
         setupGesture()
     }
 }
