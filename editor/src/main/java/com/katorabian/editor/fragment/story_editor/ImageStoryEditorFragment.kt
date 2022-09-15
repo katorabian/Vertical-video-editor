@@ -16,8 +16,10 @@ import android.widget.Toast
 import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.rotationMatrix
 import androidx.core.net.toUri
 import androidx.core.view.children
+import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
@@ -27,14 +29,13 @@ import com.katorabian.editor.model.EMPTY_STRING
 import com.katorabian.editor.model.entity.StoryImageEditorStickerData
 import com.katorabian.editor.model.entity.enums.PostDimension
 import com.katorabian.editor.model.entity.enums.PostType
-import com.katorabian.editor.core.helpers.PathUtil
+import com.katorabian.editor.core.helpers.BitmapHelper.rotate
 import com.katorabian.editor.core.helpers.PresentationHelpers.requestStoragePermission
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.convertToBitmap
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColorByUri
 import com.katorabian.editor.core.helpers.UiHelper.hideKeyboard
 import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
-import com.katorabian.editor.core.helpers.UiHelper.showKeyboard
 import com.katorabian.editor.core.helpers.UiHelper.showToast
 import com.katorabian.editor.core.presentation.component.photoEditor.FontPickerAdapter
 import com.katorabian.editor.core.presentation.component.photoEditor.TextColorPickerAdapter
@@ -52,6 +53,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.lang.Float.min
+import java.util.Collections.rotate
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -151,10 +153,23 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
         )
     }
 
-    private fun decodeBitmapFile(file: File) = BitmapFactory.decodeFile(
-        file.absolutePath,
-        BitmapFactory.Options()
-    )
+    private fun decodeBitmapFile(file: File): Bitmap {
+        val exif = ExifInterface(file.absolutePath)
+
+        val rotation = when (
+            exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+        ) {
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90
+            else -> 0
+        }
+
+        return BitmapFactory.decodeFile(
+            file.absolutePath,
+            BitmapFactory.Options()
+        ).rotate(rotation.toFloat())
+    }
 
     private fun sourceFileCopy(context: Context, uri: Uri, fileName: String): File? {
         val parcelFileDescriptor =
