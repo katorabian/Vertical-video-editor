@@ -9,14 +9,15 @@
         android:layout_width="25dp"
         android:layout_height="25dp"
         android:layout_gravity="top|start"
-        android:elevation="1dp"
-        android:src="@drawable/ic_remove"
-        android:visibility="gone" />
+        android:elevation="1dp" />
+<!--        android:src="@drawable/ic_remove"-->
+<!--        android:visibility="gone" />-->
 
     <FrameLayout
         android:id="@+id/frmBorder"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content" >
+        android:layout_height="wrap_content"
+        android:background="@drawable/rounded_border_tv" >
 
         <TextureView
             android:id="@+id/texturePhotoEditorVideo"
