@@ -4,65 +4,53 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Typeface
-import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.util.Log
-import android.view.*
-import android.widget.EditText
+import android.view.LayoutInflater
+import android.view.TextureView
+import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.children
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.R
-import com.katorabian.editor.TAG
 import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
-import com.katorabian.editor.model.EMPTY_STRING
 import com.katorabian.editor.model.entity.StoryVideoEditorStickerMetaData
+import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.PresentationHelpers.requestStoragePermission
 import com.katorabian.editor.core.helpers.StoryVideoEditorRxFFmpegServiceManager
-import com.katorabian.editor.core.helpers.UiHelper
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.convertToBitmap
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
-import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
 import com.katorabian.editor.core.helpers.UiHelper.showToast
-import com.katorabian.editor.core.presentation.component.photoEditor.FontPickerAdapter
-import com.katorabian.editor.core.presentation.component.photoEditor.TextColorPickerAdapter
-import com.katorabian.editor.core.presentation.component.photoEditor.TextEditorDialogFragment
 import com.katorabian.editor.presentation.extension.showMessage
-import com.katorabian.editor.fragment.story_editor.SystemViewModel
-import com.katorabian.photoeditor.*
-import ly.img.android.pesdk.backend.exif.IOUtils
-import org.koin.androidx.viewmodel.ext.android.sharedViewModel
+import com.katorabian.editor.presentation.helpers.ImageEditorHelper
+import com.katorabian.photoeditor.PhotoEditorView
+import com.katorabian.photoeditor.PlayerManager
+import kotlinx.coroutines.*
 import wseemann.media.FFmpegMediaMetadataRetriever
-import wseemann.media.FFmpegMediaMetadataRetriever.*
+import wseemann.media.FFmpegMediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT
+import wseemann.media.FFmpegMediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION
+import wseemann.media.FFmpegMediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH
+import wseemann.media.FFmpegMediaMetadataRetriever.OPTION_CLOSEST_SYNC
 import java.io.BufferedOutputStream
 import java.io.File
-import java.io.FileInputStream
 import java.io.FileOutputStream
 
 
-class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
+class VideoStoryEditorFragment : Fragment() {
     private val safeArgs by navArgs<VideoStoryEditorFragmentArgs>()
     private val video by lazy { safeArgs.video }
 
-    private val systemViewModel by sharedViewModel<SystemViewModel>()
-
     private var _binding: FragmentVideoStoryEditorBinding? = null
     private val binding get() = _binding!!
-
-    private val mPhotoEditor by lazy { buildPhotoEditor() }
-    private var mTxtCurrentTool: TextView? = null
-
-    private val textColorPickerAdapter by lazy { TextColorPickerAdapter(activity!!) }
-    private val fontPickerAdapter by lazy { FontPickerAdapter(activity!!) }
 
     private val playerManager by lazy { PlayerManager() }
 
@@ -81,6 +69,8 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
 
     var withAudio = true
 
+    private var imageEditorHelper: ImageEditorHelper? = ImageEditorHelper(this, ::done)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycle.addObserver(playerManager)
@@ -92,134 +82,38 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         savedInstanceState: Bundle?,
     ): View {
         _binding = FragmentVideoStoryEditorBinding.inflate(inflater, container, false)
-        return binding.root.reflectedWithCurrentTheme(systemViewModel)
+        return binding.root
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        playerManager.bindTextureViewWithVideo(
-            binding.textureVideo,
-            video.uri,
-            false,
-            PlayerManager.ScaleType.FIT_CENTER
-        )
+    private fun done(photoEditorView: PhotoEditorView) {
+        showStateLoading()
+        binding.frameEditorLoadScreen.advVisible(true)
+//        getVideoView()?.let {
+            (getVideoView()?.parent?.parent as ViewGroup).let {
+//                showMessage("rotation ${it.rotation}, scale ${it.scaleX}:${it.scaleY}")
+                videoAngle = it.rotation
+            videoScale = it.scaleX
+            videoViewWidth = it.measuredWidth
+            videoViewHeight = it.measuredHeight
+            videoXcoord = //TODO Пока не используется
+                it.findViewById<FrameLayout>(com.katorabian.photoeditor.R.id.video_frame_root)
+                    ?.getLeftCenterOffsetRecursively(binding.root)
+                    ?: 0F
+            videoYcoord =
+                it.findViewById<FrameLayout>(com.katorabian.photoeditor.R.id.video_frame_root)
+                    ?.getTopCenterOffsetRecursively(binding.root)
+                    ?: 0F
+                    Log.d("vidx", this::class.java.simpleName + "videoYcoord = $videoYcoord")
+        }
 
-        requestStoragePermission(
-            success = {
-                binding.root.post {
-                    activity?.runOnUiThread {
-                        defineSourcePath(view.context) {
-                            val bitmap = Bitmap.createBitmap(
-                                binding.root.measuredWidth,
-                                binding.root.measuredHeight,
-                                Bitmap.Config.ARGB_8888
-                            )
-                            Canvas(bitmap).drawColor(Color.TRANSPARENT)
-                            binding.photoEditorView.source.setImageBitmap(bitmap)
-                            binding.root.setBackgroundColor(averageColor)
-//                            mPhotoEditor.addVideo(playerManager, video.uri)
-                            binding.frameEditorLoadScreen.advVisible(null)
-
-/*
-        var videoView: TextureView? = null
-        CoroutineScope(Dispatchers.Default).launch {
-            do {
-                withContext(Dispatchers.Main) {
-                    videoView = mPhotoEditor.getVideoView()
-                    if (videoView != null && mediaHeight != 0) {
-                        videoView!!.updateLayoutParams<FrameLayout.LayoutParams> {
-                            height = videoView!!.measuredWidth / mediaWidth * mediaHeight
-                            Log.e("qweq: height", "$height")
-                            Log.e("qweq: videoView!!.measuredWidth", "${videoView!!.measuredWidth}")
-                            Log.e("qweq: mediaWidth", "$mediaWidth")
-                            Log.e("qweq: mediaHeight",  "$mediaHeight")
-                        }
-                        binding.frameEditorLoadScreen.advVisible(null)
-                    }
-                    videoView
-                }?: run {
-                    delay(100)
-                }
-            } while (videoView == null)
-        }
-*/
-                        }
-                    }
-                }
-                setOnClickListeners()
-                prepareColorLists()
-            },
-            failed = {
-                showToast(getString(R.string.error_permission))
-                findNavController().popBackStack()
-            }
-        )
-
-    }
-
-    private fun getVideoView(): TextureView? {
-//        return mPhotoEditor.getVideoView()
-        return _binding?.textureVideo
-    }
-
-    private fun setOnClickListeners() {
-        binding.ivChangeGravity.setOnClickListener {
-            unselectText(false)
-            selectGravity()
-        }
-        binding.ivChangeStyle.setOnClickListener {
-            unselectText(false)
-            changeTextStyleClickListener()
-        }
-        binding.ivChangeBackground.setOnClickListener {
-            unselectText(false)
-            changeBgClickListener()
-        }
-        binding.navigateUp.setOnClickListener {
-            unselectText()
-            goBack()
-        }
-        binding.ivAddText.setOnClickListener {
-            unselectText()
-            addTextView()
-        }
-        binding.ivUndo.setOnClickListener {
-            unselectText()
-            mPhotoEditor.undo()
-        }
-        binding.ivRedo.setOnClickListener {
-            unselectText()
-            mPhotoEditor.redo()
-        }
-        binding.ivAudioSwitcher.setOnClickListener {
-            withAudio = !withAudio
-            playerManager.switchAudio(withAudio)
-            binding.ivAudioSwitcher.setImageResource(
-                if (withAudio) R.drawable.ic_baseline_volume_up_24
-                else R.drawable.ic_baseline_volume_mute_24
-            )
-        }
-        binding.ivDone.setOnClickListener {
-            if (binding.groupTextController.visibility == View.VISIBLE) unselectText()
-            else {
-                binding.frameEditorLoadScreen.advVisible(true)
-                getVideoView()?.let {
-//                (getVideoView()?.parent?.parent as ViewGroup).let {
-//                    showMessage("rotation ${it.rotation}, scale ${it.scaleX}:${it.scaleY}")
-//                    videoAngle = it.rotation
-                    videoScale = it.scaleX
-                    videoViewWidth = it.measuredWidth
-                    videoViewHeight = it.measuredHeight
-                    videoXcoord = it.findViewById<FrameLayout>(com.katorabian.photoeditor.R.id.video_frame_root)?.x?: 0F
-                    videoYcoord = it.findViewById<FrameLayout>(com.katorabian.photoeditor.R.id.video_frame_root)?.y?: 0F
-                }
-
-                val textStickersMetadata = mutableListOf<StoryVideoEditorStickerMetaData>()
-                _binding?.photoEditorView?.apply {
-                    textStickersMetadata.clear()
-                    for (n in 0 .. childCount) { getChildAt(n)?.let { child ->
-                        if (child.id == com.katorabian.photoeditor.R.id.view_photo_editor_text) {
-                            child.findViewById<TextView>(com.katorabian.photoeditor.R.id.tvPhotoEditorText)?.let {
+        val textStickersMetadata = mutableListOf<StoryVideoEditorStickerMetaData>()
+        photoEditorView.apply {
+            textStickersMetadata.clear()
+            for (n in 0..childCount) {
+                getChildAt(n)?.let { child ->
+                    if (child.id == com.katorabian.photoeditor.R.id.view_photo_editor_text) {
+                        child.findViewById<TextView>(com.katorabian.photoeditor.R.id.tvPhotoEditorText)
+                            ?.let {
                                 val bitmap: Bitmap = it.convertToBitmap()
                                 textStickersMetadata.add(
                                     StoryVideoEditorStickerMetaData(
@@ -231,69 +125,136 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
                                     )
                                 )
                             }
-                        }
-                    }}
-                }
-
-                val context = context?: return@setOnClickListener
-                videoSrcFile?.let { file ->
-                    StoryVideoEditorRxFFmpegServiceManager.newIntent(
-                        context,
-                        file.absolutePath,
-                        binding.root.width,
-                        binding.root.height,
-                        videoViewWidth,
-                        videoViewHeight,
-                        mediaWidth,
-                        mediaHeight,
-                        videoScale,
-                        videoAngle,
-                        averageColor,
-                        withAudio,
-                        textStickersMetadata.toTypedArray()
-                    ).also {
-                        ContextCompat.startForegroundService(context, it)
                     }
-                    showToast("Подготовка видеоистории займет продолжительное время")
-                    showToast("Мы уведомим вас, когда история будет доступна")
-                    _binding?.root?.postDelayed({
-                        kotlin.runCatching {
-                            findNavController().popBackStack(R.id.story_selection_graph, true)
-                        }
-                    }, 500)
-
-                }?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
+                }
             }
         }
+
+        val context = context ?: return
+        videoSrcFile?.let { file ->
+            StoryVideoEditorRxFFmpegServiceManager.newIntent(
+                context,
+                file.absolutePath,
+                binding.root.width,
+                binding.root.height,
+                videoViewWidth,
+                videoViewHeight,
+                mediaWidth,
+                mediaHeight,
+                videoScale,
+                videoAngle,
+                averageColor,
+                withAudio,
+                textStickersMetadata.toTypedArray()
+            ).also {
+                ContextCompat.startForegroundService(context, it)
+            }
+            showToast(getString(R.string.waiting_information_story_part1))
+            showToast(getString(R.string.waiting_information_story_part2))
+            _binding?.root?.postDelayed({
+                kotlin.runCatching {
+                    findNavController().popBackStack(R.id.story_selection_graph, true)
+                }
+            }, 500)
+
+        } ?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
     }
 
-    private fun prepareColorLists() {
-        binding.rvTextColorPicker.adapter = textColorPickerAdapter
-        binding.rvTextFontPicker.adapter = fontPickerAdapter
-        fontPickerAdapter.setOnColorPickerClickListener(fontPickerClickListener)
-    }
-
-    private fun sourceFileCopy(context: Context, uri: Uri, fileName: String): File? {
-        val parcelFileDescriptor =
-            context.contentResolver.openFileDescriptor(uri, "r", null)
-
-        return parcelFileDescriptor?.let {
-            val inputStream = FileInputStream(parcelFileDescriptor.fileDescriptor)
-            val srcFile = File(context.filesDir, fileName)
-            srcFile.parentFile?.mkdirs()
-            val outputStream = FileOutputStream(srcFile)
-            IOUtils.copy(inputStream, outputStream)
-            srcFile.apply { deleteOnExit() }
+    private fun showStateLoading() {
+        binding.root.children.forEach {
+            if (it.id == R.id.pbLoading)
+                it.advVisible(true)
+            else
+                it.isEnabled = false
         }
     }
 
-    private fun defineSourcePath(context: Context, inAddition: ((File) -> Unit)? = null) {
-        sourceFileCopy(context, video.uri, "sourceFileCopy")?.let {
-            retrieveMediaData(it, binding.root.context)
-            videoSrcPath = it.absolutePath
-            videoSrcFile = it
-            inAddition?.invoke(it)
-        }?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        imageEditorHelper?.setImageBinding(binding.imageEditor)
+
+        requestStoragePermission(
+            success = {
+                    binding.root.post {
+                        activity?.runOnUiThread {
+                            try {
+                                sourceFileCopy(
+                                    context ?: return@runOnUiThread,
+                                    video.uri,
+                                    "sourceFileCopy"
+                                )?.let {
+                                    retrieveMediaData(it, binding.root.context)
+                                    videoSrcPath = it.absolutePath
+                                    videoSrcFile = it
+                                    val bitmap = Bitmap.createBitmap(
+                                        binding.root.measuredWidth,
+                                        binding.root.measuredHeight,
+                                        Bitmap.Config.ARGB_8888
+                                    )
+                                    Canvas(bitmap).drawColor(Color.TRANSPARENT)
+                                    imageEditorHelper?.addBitmapPhotoEditorView(bitmap)
+                                    binding.root.setBackgroundColor(averageColor)
+                                    imageEditorHelper?.mPhotoEditor?.addVideo(playerManager, video.uri)
+                                    binding.frameEditorLoadScreen.advVisible(null)
+                                }
+                                    ?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
+
+
+                                        var videoView: TextureView? = null
+                                        CoroutineScope(Dispatchers.Default).launch {
+                                            do {
+                                                withContext(Dispatchers.Main) {
+                                                    videoView = getVideoView()
+                                                    if (videoView != null && mediaHeight != 0) {
+                                                        videoView!!.updateLayoutParams<FrameLayout.LayoutParams> {
+                                                            height = (videoView!!.measuredWidth.toFloat() / mediaWidth * mediaHeight).toInt()
+                                                            Log.e("qweq: height", "$height")
+                                                            Log.e("qweq: videoView!!.measuredWidth", "${videoView!!.measuredWidth}")
+                                                            Log.e("qweq: mediaWidth", "$mediaWidth")
+                                                            Log.e("qweq: mediaHeight",  "$mediaHeight")
+                                                        }
+                                                        binding.frameEditorLoadScreen.advVisible(null)
+                                                    }
+                                                    videoView
+                                                }?: run {
+                                                    delay(100)
+                                                }
+                                            } while (videoView == null)
+                                        }
+
+                            } catch (e: java.lang.Exception) {
+                                findNavController().popBackStack()
+                            }
+                        }
+                    }
+                setOnClickListeners()
+            },
+            failed = {
+                showToast(getString(R.string.error_permission))
+                findNavController().popBackStack()
+            }
+        )
+
+    }
+
+    private fun getVideoView(): TextureView? {
+        return imageEditorHelper?.mPhotoEditor?.getVideoView()
+//        return _binding?.textureVideo
+    }
+
+    private fun setOnClickListeners() {
+        binding.navigateUp.setOnClickListener {
+            goBack()
+        }
+        binding.ivAudioSwitcher.setOnClickListener {
+            withAudio = !withAudio
+            playerManager.switchAudio(withAudio)
+            binding.ivAudioSwitcher.setImageResource(
+                if (withAudio) R.drawable.ic_baseline_volume_up_24
+                else R.drawable.ic_baseline_volume_mute_24
+            )
+        }
     }
 
     private fun retrieveMediaData(file: File, context: Context) {
@@ -317,202 +278,6 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         retriever.release()
     }
 
-    private fun changeBgClickListener() {
-        binding.rvTextColorPicker.scrollToPosition(0)
-        textColorPickerAdapter.setOnColorPickerClickListener(
-            bgPickerClickListener
-        )
-        binding.rvTextFontPicker.advVisible(null)
-        binding.rvTextColorPicker.advVisible(true)
-    }
-
-    private fun changeTextStyleClickListener() {
-        binding.rvTextFontPicker.scrollToPosition(0)
-        binding.rvTextColorPicker.scrollToPosition(0)
-        textColorPickerAdapter.setOnColorPickerClickListener(
-            colorPickerClickListener
-        )
-        binding.rvTextFontPicker.advVisible(true)
-        binding.rvTextColorPicker.advVisible(true)
-    }
-
-    private fun selectGravity() {
-        binding.rvTextFontPicker.advVisible(null)
-        binding.rvTextColorPicker.advVisible(null)
-        mTxtCurrentTool?.apply {
-            when (gravity) {
-                Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL ->
-                    gravity = Gravity.END or Gravity.CENTER_VERTICAL
-                Gravity.END or Gravity.CENTER_VERTICAL ->
-                    gravity = Gravity.START or Gravity.CENTER_VERTICAL
-                Gravity.START or Gravity.CENTER_VERTICAL ->
-                    gravity = Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL
-            }
-        }
-    }
-
-    private fun initPhotoEditor(height: Int, width: Int, inAddition: (() -> Unit)? = null) {
-        binding.root.post {
-//            binding.root.setBackgroundColor(averageColor) //temp solution
-/*
-            val bitmap = Bitmap.createBitmap(
-                width,
-                height,
-                Bitmap.Config.ARGB_8888
-            )
-            Canvas(bitmap).drawColor(averageColor)
-            binding.photoEditorView.source.setImageBitmap(bitmap)
-
-*/
-            inAddition?.invoke()
-        }
-    }
-
-    private fun addTextView() {
-        val styleBuilder = TextStyleBuilder()
-        styleBuilder.withTextColor(Color.BLACK)
-        mPhotoEditor.addText(EMPTY_STRING, styleBuilder)
-    }
-
-
-    private fun buildPhotoEditor() = (context?: binding.root.context).let {
-        PhotoEditor.Builder(it, binding.photoEditorView)
-            .setPinchTextScalable(true)
-            .setClipSourceImage(true)
-            .setDefaultTextTypeface(
-                ResourcesCompat.getFont(it, R.font.bangers_regular)
-            )
-            .setOnTextSelectCallback {
-                mTxtCurrentTool = this
-                binding.apply {
-                    ivAddText.advVisible(false)
-                    groupTextController.advVisible(true)
-                }
-                binding.groupTextController.advVisible(true)
-            }
-            .setOnTextUnselectCallback {
-                unselectText()
-                mTxtCurrentTool?.let {
-                    (it.parent as? ViewGroup)?.findViewById<EditText>(
-                        com.katorabian.photoeditor.R.id.edPhotoEditorText
-                    )?.let {
-                        it.clearFocus()
-                        UiHelper.hideKeyboard(it)
-                    }
-
-                    if (it.text.isEmpty()) binding.photoEditorView.removeView(it)
-                }
-                mTxtCurrentTool = null
-            }
-            .build()
-            .also {
-                it.setOnPhotoEditorListener(this@VideoStoryEditorFragment)
-            }
-    }
-
-    private fun unselectText(hideTextController: Boolean = true) {
-        mTxtCurrentTool?.let {
-            val tv = it
-            val ed = (it.parent as? ViewGroup)?.findViewById<EditText>(
-                com.katorabian.photoeditor.R.id.edPhotoEditorText
-            )
-            ed?.let { ed ->
-                tv.text = ed.text
-                ed.clearFocus()
-                tv.visibility = View.VISIBLE
-                ed.visibility = View.GONE
-                UiHelper.hideKeyboard(tv)
-            }
-        }
-        _binding?.apply {
-            if (hideTextController) {
-                ivAddText.advVisible(true)
-                groupTextController.advVisible(false)
-            }
-            rvTextColorPicker.advVisible(null)
-            rvTextFontPicker.advVisible(null)
-        }
-    }
-
-    override fun onEditTextChangeListener(rootView: View?, text: String?, colorCode: Int) {
-        val textEditorDialogFragment = TextEditorDialogFragment.show(
-            requireActivity() as AppCompatActivity,
-            text.toString(),
-            colorCode
-        )
-
-        textEditorDialogFragment.setOnTextEditorListener (object : TextEditorDialogFragment.TextEditorListener {
-            override fun onDone(inputText: String?, colorCode: Int) {
-                val styleBuilder = TextStyleBuilder()
-                styleBuilder.withTextColor(colorCode)
-                if (rootView != null) {
-                    mPhotoEditor.editText(rootView, inputText, styleBuilder)
-                }
-            }
-        })
-    }
-
-    private val fontPickerClickListener = object : FontPickerAdapter.OnColorPickerClickListener {
-        override fun onFontPickerClickListener(typeface: Typeface) {
-            mTxtCurrentTool?.let {
-                (it.parent as? ViewGroup)?.findViewById<EditText>(
-                    com.katorabian.photoeditor.R.id.edPhotoEditorText
-                )?.let {
-                    it.typeface = typeface
-                }
-                it.typeface = typeface
-            }
-        }
-    }
-
-    private val bgPickerClickListener =
-        object : TextColorPickerAdapter.OnColorPickerClickListener {
-            override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
-                mTxtCurrentTool?.let {
-                    (it.parent as? ViewGroup)?.findViewById<EditText>(
-                        com.katorabian.photoeditor.R.id.edPhotoEditorText
-                    )?.let {
-                        it.background = colorBg
-                    }
-                    it.background = colorBg
-                }
-            }
-        }
-
-    private val colorPickerClickListener =
-        object : TextColorPickerAdapter.OnColorPickerClickListener {
-            override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
-                mTxtCurrentTool?.let {
-                    (it.parent as? ViewGroup)?.findViewById<EditText>(
-                        com.katorabian.photoeditor.R.id.edPhotoEditorText
-                    )?.let {
-                        it.setTextColor(colorCode)
-                    }
-                    it.setTextColor(colorCode)
-                }
-            }
-        }
-
-    override fun onAddViewListener(viewType: ViewType?, numberOfAddedViews: Int) {
-        Log.e(TAG, "onAddViewListener() called with: viewType = [$viewType], numberOfAddedViews = [$numberOfAddedViews]")
-    }
-
-    override fun onRemoveViewListener(viewType: ViewType?, numberOfAddedViews: Int) {
-        Log.e(TAG, "onRemoveViewListener() called with: viewType = [$viewType], numberOfAddedViews = [$numberOfAddedViews]")
-    }
-
-    override fun onStartViewChangeListener(viewType: ViewType?) {
-        Log.e(TAG, "onStartViewChangeListener() called with: viewType = [$viewType]")
-    }
-
-    override fun onStopViewChangeListener(viewType: ViewType?) {
-        Log.e(TAG, "onStopViewChangeListener() called with: viewType = [$viewType]")
-    }
-
-    override fun onTouchSourceImage(event: MotionEvent?) {
-        Log.e(TAG, "onTouchView() called with: event = [$event]")
-    }
-
     private fun View.getLeftCenterOffsetRecursively(from: View): Float {
         var view = this
         var left = 0F
@@ -528,8 +293,10 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
         var top = 0F
         while (view != from) {
             top += view.y
+            Log.d("vidx", this::class.java.simpleName + "y+= ${view.y}")
             view = view.parent as View
         }
+        Log.d("vidx", this::class.java.simpleName + "top+= ${top} + ${height / 2}")
         return top + (height / 2)
     }
 
@@ -635,7 +402,13 @@ class VideoStoryEditorFragment: Fragment(), OnPhotoEditorListener {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        imageEditorHelper?.cleanBinding()
         _binding = null
+    }
+
+    override fun onDetach() {
+        super.onDetach()
+        imageEditorHelper = null
     }
 
 }

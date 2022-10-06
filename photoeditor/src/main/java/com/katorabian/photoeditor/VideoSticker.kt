@@ -27,7 +27,7 @@ internal class VideoSticker(
                 it,
                 videoUri,
                 false,
-                PlayerManager.ScaleType.FIT_CENTER
+                PlayerManager.ScaleType.CENTER_CROP
             )
         }
     }
