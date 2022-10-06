@@ -1,90 +1,72 @@
 package com.katorabian.editor.fragment.story_editor
 
 import android.Manifest
-import android.content.Context
-import android.graphics.*
-import android.graphics.drawable.Drawable
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.util.Log
-import android.view.*
-import android.widget.EditText
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.annotation.RequiresPermission
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.res.ResourcesCompat
-import androidx.core.graphics.rotationMatrix
 import androidx.core.net.toUri
 import androidx.core.view.children
+import androidx.core.view.marginLeft
+import androidx.core.view.marginTop
 import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.R
 import com.katorabian.editor.databinding.FragmentImageStoryEditorBinding
-import com.katorabian.editor.model.EMPTY_STRING
 import com.katorabian.editor.model.entity.StoryImageEditorStickerData
-import com.katorabian.editor.model.entity.enums.PostDimension
-import com.katorabian.editor.model.entity.enums.PostType
 import com.katorabian.editor.core.helpers.BitmapHelper.rotate
+import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.PresentationHelpers.requestStoragePermission
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.convertToBitmap
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColorByUri
-import com.katorabian.editor.core.helpers.UiHelper.hideKeyboard
-import com.katorabian.editor.core.helpers.UiHelper.reflectedWithCurrentTheme
 import com.katorabian.editor.core.helpers.UiHelper.showToast
-import com.katorabian.editor.core.presentation.component.photoEditor.FontPickerAdapter
-import com.katorabian.editor.core.presentation.component.photoEditor.TextColorPickerAdapter
-import com.katorabian.editor.core.presentation.component.photoEditor.TextEditorDialogFragment
-import com.katorabian.editor.fragment.story_editor.SystemViewModel
+import com.katorabian.editor.presentation.activity.CreaterPost
+import com.katorabian.editor.presentation.helpers.ImageEditorHelper
 import com.katorabian.editor.fragment.story_editor.UserPostsViewModel
-import com.katorabian.photoeditor.OnPhotoEditorListener
-import com.katorabian.photoeditor.PhotoEditor
-import com.katorabian.photoeditor.TextStyleBuilder
-import com.katorabian.photoeditor.ViewType
-import ly.img.android.pesdk.backend.exif.IOUtils
+import com.yalantis.ucrop.util.BitmapLoadUtils
+import com.katorabian.photoeditor.PhotoEditorView
 import org.koin.androidx.viewmodel.ext.android.sharedViewModel
 import java.io.BufferedOutputStream
 import java.io.File
-import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.lang.Float.min
-import java.util.Collections.rotate
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
 
-class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
+class ImageStoryEditorFragment : Fragment() {
     private val safeArgs by navArgs<ImageStoryEditorFragmentArgs>()
     private val image by lazy { safeArgs.image }
 
-    private val systemViewModel by sharedViewModel<SystemViewModel>()
     private val postsViewModel by sharedViewModel<UserPostsViewModel>()
 
     private var _binding: FragmentImageStoryEditorBinding? = null
     private val binding get() = _binding!!
 
-    private val mPhotoEditor by lazy { buildPhotoEditor() }
-    private var mTxtCurrentTool: TextView? = null
-
-    private val textColorPickerAdapter by lazy { TextColorPickerAdapter(activity!!) }
-    private val fontPickerAdapter by lazy { FontPickerAdapter(activity!!) }
-
     private lateinit var bitmapBackground: Bitmap
     private var averageColor: Int = 0x000000
 
     private val textStickersMetadata = mutableListOf<StoryImageEditorStickerData>()
-    private val statusBarHeight by lazy {
-        val intArr = IntArray(2)
-        _binding?.root?.getLocationOnScreen(intArr)?.let {
-            intArr[1]
-        }?: 0
-    }
     var mSaveImageUri: Uri? = null
+
+    private var imageEditorHelper: ImageEditorHelper? = ImageEditorHelper(this, ::done)
+
+    private fun done(photoEditorView: PhotoEditorView) {
+        saveImage(photoEditorView)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -92,144 +74,55 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
         savedInstanceState: Bundle?,
     ): View {
         _binding = FragmentImageStoryEditorBinding.inflate(inflater, container, false)
-        return binding.root.reflectedWithCurrentTheme(systemViewModel)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        imageEditorHelper?.setImageBinding(binding.imageEditor)
         requestStoragePermission(
             success = {
                 binding.navigateUp.setOnClickListener {
-                    unselectText()
                     goBack()
                 }
-                binding.ivAddText.setOnClickListener {
-                    unselectText()
-                    addTextView()
-                }
-                binding.ivUndo.setOnClickListener {
-                    unselectText()
-                    mPhotoEditor.undo()
-                }
-                binding.ivRedo.setOnClickListener {
-                    unselectText()
-                    mPhotoEditor.redo()
-                }
-                binding.ivDone.setOnClickListener {
-                    if (binding.groupTextController.visibility == View.VISIBLE)
-                        unselectText()
-                    else
-                        saveImage()
-                }
 
-                binding.rvTextColorPicker.adapter = textColorPickerAdapter
-                binding.rvTextFontPicker.adapter = fontPickerAdapter
+                binding.root.post {
+                    _binding?.root?.apply {
+                        averageColor = getDominantColorByUri(binding.root.context, image.uri)
+                        bitmapBackground = Bitmap.createBitmap(
+                            measuredWidth, measuredHeight, Bitmap.Config.ARGB_8888
+                        )
+                        Canvas(bitmapBackground).drawColor(averageColor)
+                        imageEditorHelper?.addBitmapPhotoEditorView(bitmapBackground)
+                        bitmapBackground = Bitmap.createBitmap(bitmapBackground)
 
-                fontPickerAdapter.setOnColorPickerClickListener(fontPickerClickListener)
-                binding.ivChangeGravity.setOnClickListener {
-                    unselectText(false)
-                    selectGravity()
+                        //TODO: Если дебажишь: ↑ убрать строку для отображения результата во фрагменте ↑
+                        sourceFileCopy(context, image.uri, "sourceFileCopy")?.let { file ->
+                            val bitmap = decodeBitmapFile(file)
+                            imageEditorHelper?.addBitmapmPhotoEditor(bitmap)
+                        } ?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
+                    }
                 }
-                binding.ivChangeStyle.setOnClickListener {
-                    unselectText(false)
-                    changeTextStyleClickListener()
-                }
-                binding.ivChangeBackground.setOnClickListener {
-                    unselectText(false)
-                    changeBgClickListener()
-                }
-
-                binding.root.post { _binding?.root?.apply {
-                    initPhotoEditor(measuredHeight, measuredWidth)
-                    sourceFileCopy(context, image.uri, "sourceFileCopy")?.let { file ->
-                        val bitmap = decodeBitmapFile(file)
-                        mPhotoEditor.addImage(bitmap)
-                    }?: showMessageAndGoBack("Не удалось получить доступ к изображению")
-                } }
             },
             failed = {
-                binding.navigateUp.setOnClickListener { goBack() }
+                showToast(getString(R.string.error_permission))
+                findNavController().popBackStack()
             }
         )
     }
 
     private fun decodeBitmapFile(file: File): Bitmap {
         val exif = ExifInterface(file.absolutePath)
-
-        val rotation = when (
-            exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
-        ) {
-            ExifInterface.ORIENTATION_ROTATE_270 -> 270
-            ExifInterface.ORIENTATION_ROTATE_180 -> 180
-            ExifInterface.ORIENTATION_ROTATE_90 -> 90
-            else -> 0
-        }
-
+        val rotation = BitmapLoadUtils.exifToDegrees(
+            exif.getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL
+            )
+        )
         return BitmapFactory.decodeFile(
             file.absolutePath,
             BitmapFactory.Options()
         ).rotate(rotation.toFloat())
-    }
-
-    private fun sourceFileCopy(context: Context, uri: Uri, fileName: String): File? {
-        val parcelFileDescriptor =
-            context.contentResolver.openFileDescriptor(uri, "r", null)
-
-        return parcelFileDescriptor?.let {
-            val inputStream = FileInputStream(parcelFileDescriptor.fileDescriptor)
-            val srcFile = File(context.filesDir, fileName)
-            srcFile.parentFile?.mkdirs()
-            val outputStream = FileOutputStream(srcFile)
-            IOUtils.copy(inputStream, outputStream)
-            srcFile.apply { deleteOnExit() }
-        }
-    }
-
-    private fun changeBgClickListener() {
-        binding.rvTextColorPicker.scrollToPosition(0)
-        textColorPickerAdapter.setOnColorPickerClickListener(
-            bgPickerClickListener
-        )
-        binding.rvTextFontPicker.advVisible(null)
-        binding.rvTextColorPicker.advVisible(true)
-    }
-
-    private fun changeTextStyleClickListener() {
-        binding.rvTextFontPicker.scrollToPosition(0)
-        binding.rvTextColorPicker.scrollToPosition(0)
-        textColorPickerAdapter.setOnColorPickerClickListener(
-            colorPickerClickListener
-        )
-        binding.rvTextFontPicker.advVisible(true)
-        binding.rvTextColorPicker.advVisible(true)
-    }
-
-    private fun selectGravity() {
-        binding.rvTextFontPicker.advVisible(null)
-        binding.rvTextColorPicker.advVisible(null)
-        mTxtCurrentTool?.apply {
-            when (gravity) {
-                Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL ->
-                    gravity = Gravity.END or Gravity.CENTER_VERTICAL
-                Gravity.END or Gravity.CENTER_VERTICAL ->
-                    gravity = Gravity.START or Gravity.CENTER_VERTICAL
-                Gravity.START or Gravity.CENTER_VERTICAL ->
-                    gravity = Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL
-            }
-        }
-    }
-
-    private fun initPhotoEditor(height: Int, width: Int) {
-        averageColor = getDominantColorByUri(binding.root.context, image.uri)
-        bitmapBackground = Bitmap.createBitmap(
-            width,
-            height,
-            Bitmap.Config.ARGB_8888
-        )
-        Canvas(bitmapBackground).drawColor(averageColor)
-        binding.photoEditorView.source.setImageBitmap(bitmapBackground)
-        bitmapBackground = Bitmap.createBitmap(bitmapBackground)
-        //TODO: Если дебажишь: ↑ убрать строку для отображения результата во фрагменте ↑
     }
 
     private fun Bitmap.drawOver(bitmap: Bitmap, x: Float, y: Float) = apply {
@@ -237,154 +130,21 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
         canvas.drawBitmap(bitmap, x, y, null)
     }
 
-
-    private fun addTextView() {
-        val styleBuilder = TextStyleBuilder()
-        styleBuilder.withTextColor(Color.BLACK)
-        mPhotoEditor.addText(EMPTY_STRING, styleBuilder)
-    }
-
-
-    private fun buildPhotoEditor() = (context ?: binding.root.context).let {
-        PhotoEditor.Builder(it, binding.photoEditorView)
-            .setPinchTextScalable(true)
-            .setClipSourceImage(true)
-            .setDefaultTextTypeface(
-                ResourcesCompat.getFont(it, R.font.bangers_regular)
-            )
-            .setOnTextSelectCallback {
-                mTxtCurrentTool = this
-                binding.apply {
-                    ivAddText.advVisible(false)
-                    groupTextController.advVisible(true)
-                }
-                binding.groupTextController.advVisible(true)
-            }
-            .setOnTextUnselectCallback {
-                unselectText()
-                mTxtCurrentTool?.let {
-                    (it.parent as? ViewGroup)?.findViewById<EditText>(
-                        com.katorabian.photoeditor.R.id.edPhotoEditorText
-                    )?.let {
-                        it.clearFocus()
-                        hideKeyboard(it)
-                    }
-
-                    if (it.text.isEmpty()) binding.photoEditorView.removeView(it)
-                }
-                mTxtCurrentTool = null
-            }
-            .build()
-            .also {
-                it.setOnPhotoEditorListener(this@ImageStoryEditorFragment)
-            }
-    }
-
-    private fun unselectText(hideTextController: Boolean = true) {
-        mTxtCurrentTool?.let {
-            val tv = it
-            val ed = (it.parent as? ViewGroup)?.findViewById<EditText>(
-                com.katorabian.photoeditor.R.id.edPhotoEditorText
-            )
-            ed?.let { ed ->
-                tv.text = ed.text
-                ed.clearFocus()
-                tv.visibility = View.VISIBLE
-                ed.visibility = View.GONE
-                hideKeyboard(tv)
-            }
-        }
-        _binding?.apply {
-            if (hideTextController) {
-                ivAddText.advVisible(true)
-                groupTextController.advVisible(false)
-            }
-            rvTextColorPicker.advVisible(null)
-            rvTextFontPicker.advVisible(null)
-        }
-    }
-
-    override fun onEditTextChangeListener(rootView: View?, text: String?, colorCode: Int) {
-        val textEditorDialogFragment = TextEditorDialogFragment.show(
-            requireActivity() as AppCompatActivity,
-            text.toString(),
-            colorCode
-        )
-
-        textEditorDialogFragment.setOnTextEditorListener(object :
-            TextEditorDialogFragment.TextEditorListener {
-            override fun onDone(inputText: String?, colorCode: Int) {
-                val styleBuilder = TextStyleBuilder()
-                styleBuilder.withTextColor(colorCode)
-                if (rootView != null) {
-                    mPhotoEditor.editText(rootView, inputText, styleBuilder)
-                }
-            }
-        })
-    }
-
-    private val fontPickerClickListener = object : FontPickerAdapter.OnColorPickerClickListener {
-        override fun onFontPickerClickListener(typeface: Typeface) {
-            mTxtCurrentTool?.let {
-                (it.parent as? ViewGroup)?.findViewById<EditText>(
-                    com.katorabian.photoeditor.R.id.edPhotoEditorText
-                )?.let {
-                    it.typeface = typeface
-                }
-                it.typeface = typeface
-            }
-        }
-    }
-
-    private val bgPickerClickListener =
-        object : TextColorPickerAdapter.OnColorPickerClickListener {
-            override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
-                mTxtCurrentTool?.let {
-                    (it.parent as? ViewGroup)?.findViewById<EditText>(
-                        com.katorabian.photoeditor.R.id.edPhotoEditorText
-                    )?.let {
-                        it.background = colorBg
-                    }
-                    it.background = colorBg
-                }
-            }
-        }
-
-    private val colorPickerClickListener =
-        object : TextColorPickerAdapter.OnColorPickerClickListener {
-            override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
-                mTxtCurrentTool?.let {
-                    (it.parent as? ViewGroup)?.findViewById<EditText>(
-                        com.katorabian.photoeditor.R.id.edPhotoEditorText
-                    )?.let {
-                        it.setTextColor(colorCode)
-                    }
-                    it.setTextColor(colorCode)
-                }
-            }
-        }
-
-    override fun onAddViewListener(viewType: ViewType?, numberOfAddedViews: Int) {}
-    override fun onRemoveViewListener(viewType: ViewType?, numberOfAddedViews: Int) {}
-    override fun onStartViewChangeListener(viewType: ViewType?) {}
-    override fun onStopViewChangeListener(viewType: ViewType?) {}
-    override fun onTouchSourceImage(event: MotionEvent?) {}
-
     @RequiresPermission(allOf = [Manifest.permission.WRITE_EXTERNAL_STORAGE])
-    private fun saveImage() {
+    private fun saveImage(photoEditorView: PhotoEditorView) {
         showStateLoading()
 
         _binding?.root?.apply {
             var sourceBitmap: StoryImageEditorStickerData? = null
             textStickersMetadata.clear()
 
-            _binding?.photoEditorView?.apply {
+            photoEditorView.apply {
 
                 sourceBitmap = findViewById<ImageView>(
                     com.katorabian.photoeditor.R.id.imgPhotoEditorImage
                 )?.let {
                     val bitmap: Bitmap = it.convertToBitmap()
-                    val offset = it.getLeftAndTopOffset()
+                    //                    val offset = it.getLeftAndTopOffset()
                     val leftOffset = it.getLeftCenterOffsetRecursively(binding.root)
                     val topOffset = it.getTopCenterOffsetRecursively(binding.root)
 
@@ -401,7 +161,7 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
                         child.findViewById<TextView>(com.katorabian.photoeditor.R.id.tvPhotoEditorText)
                             ?.let {
                                 val bitmap: Bitmap = it.convertToBitmap()
-//                                val offset = it.getLeftAndTopOffset()
+                                //                                val offset = it.getLeftAndTopOffset()
                                 val leftOffset = it.getLeftCenterOffsetRecursively(binding.root)
                                 val topOffset = it.getTopCenterOffsetRecursively(binding.root)
                                 textStickersMetadata.add(
@@ -415,7 +175,7 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
                             }
                     }
                 }}
-            }?: showMessageAndGoBack("Создание изображения прервано")
+            }
 
             //TODO Сервис или поток
             sourceBitmap?.let {
@@ -456,8 +216,17 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
                 bos.close()
                 mSaveImageUri = file.toUri()
 
-                createPost(file.absolutePath)
-                //TODO: Если дебажишь: ↑ убрать строку для отключения отправки и выхода с фрагмента ↑
+                (activity as? CreaterPost)?.createStory(file.absolutePath)
+
+                kotlin.runCatching {
+                    showToast(getString(R.string.waiting_information_story_part1))
+                    showToast(getString(R.string.waiting_information_story_part2))
+                    _binding?.root?.postDelayed({
+                        kotlin.runCatching {
+                            findNavController().popBackStack(R.id.story_selection_graph, true)
+                        }
+                    }, 500)
+                }
             }
         }
     }
@@ -476,10 +245,10 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
         var left = 0F
 
         while (view != from) {
-            left += (view.x)
+            left += (view.x) + view.marginLeft
             view = view.parent as View
         }
-        return left + width / 2
+        return left + marginLeft + width / 2 + view.marginLeft
     }
 
     private fun View.getTopCenterOffsetRecursively(from: View): Float {
@@ -487,10 +256,10 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
         var top = 0F
 
         while (view != from) {
-            top += view.y
+            top += view.y + view.marginTop
             view = view.parent as View
         }
-        return top + height / 2
+        return top + marginTop + height / 2 + view.marginTop
     }
 
     private fun Bitmap.storeLocal(bitmapNumber: Int): File {
@@ -520,63 +289,6 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
         }
     }
 
-    private fun hideStateLoading() {
-        binding.root.children.forEach {
-            if (it.id == R.id.pbLoading)
-                it.advVisible(null)
-            else
-                it.isEnabled = true
-        }
-    }
-
-    private fun createPost(path: String) {
-        postsViewModel.createPost(
-            PostDimension.VERTICAL,
-            PostType.STORY,
-            EMPTY_STRING
-        ) { qrResponse, postType ->
-            if (qrResponse?.success == true && qrResponse.message != null) {
-                uploadMediaContent(qrResponse.message, listOf(path), postType)
-            } else {
-                hideStateLoading()
-            }
-        }
-    }
-
-    //todo:change
-    private fun uploadMediaContent(postId: String, paths: List<String>, postType: PostType) {
-        postsViewModel.loadListOfPostMedia(resources, postId, paths) {
-            if (it?.success == true) {
-                postPublish(postId)
-            } else {
-                hideStateLoading()
-                context?.applicationContext?.let { context ->
-                    Toast.makeText(context, it?.message.toString(), Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-    }
-
-    private fun postPublish(postId: String) {
-        postsViewModel.publishPost(postId, PostType.STORY) {
-            if (it?.success == true) {
-                kotlin.runCatching {
-                    findNavController().popBackStack(R.id.story_selection_graph, true)
-                }
-            } else {
-                hideStateLoading()
-                context?.applicationContext?.let { context ->
-                    Toast.makeText(
-                        context,
-                        it?.message?: context.getString(R.string.smth_get_wrong),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            }
-        }
-    }
-
-
     private fun goBack() {
         findNavController().popBackStack()
     }
@@ -589,7 +301,13 @@ class ImageStoryEditorFragment : Fragment(), OnPhotoEditorListener {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        imageEditorHelper?.cleanBinding()
         _binding = null
+    }
+
+    override fun onDetach() {
+        super.onDetach()
+        imageEditorHelper = null
     }
 
 }
@@ -599,7 +317,9 @@ data class StoryTextStickerViewRect(
     val centerY: Float,
     val viewWidth: Float,
     val viewHeight: Float,
-    val angle: Float
+    val degAngle: Float,
+    var diffX: Float = 0F,
+    var diffY: Float = 0F
 ) {
     val left: Float = -viewWidth / 2
     val top: Float = -viewHeight / 2
@@ -611,6 +331,7 @@ data class StoryTextStickerViewRect(
         val rawBxy = Pair(right, top)
         val rawCxy = Pair(right, bottom)
         val rawDxy = Pair(left, bottom)
+        val angle = (degAngle / 180 * Math.PI).toFloat()
 
         //TODO mb need to use delay offset
 
@@ -637,6 +358,7 @@ data class StoryTextStickerViewRect(
         Log.e("vidx", "rxd: ${rotDxy.first}, ryd: ${rotDxy.second}")
 
         return Pair(
+//        val s = Pair(
             min(
                 min(rotAxy.first, rotBxy.first),
                 min(rotCxy.first, rotDxy.first)
@@ -646,16 +368,39 @@ data class StoryTextStickerViewRect(
                 min(rotCxy.second, rotDxy.second)
             ) + centerY
         )
+
+        /** передача результатов формул */
+//        return Pair(
+//            diffX,
+//            diffY
+//        )
     }
 
     companion object {
         fun collectData(view: View, centerX: Float, centerY: Float): StoryTextStickerViewRect {
             val scaleMultiplier = (view.parent.parent as View).scaleX
+            val angle = (view.parent.parent as View).rotation
+            val scaledWidth = view.width * scaleMultiplier
+            val scaledHeight = view.height * scaleMultiplier
+
+            /** наработки снизу */
+//            val progAngle = (angle / 180 * Math.PI).toFloat()
+//
+//            val initialX = centerX - scaledWidth / 2
+//            val initialY = centerY - scaledHeight / 2
+//
+//            val calcX = (-scaledWidth)/2 * cos(progAngle) - (scaledHeight)/2 * sin(progAngle)
+//            val calcY = -(-scaledWidth)/2 * sin(progAngle) + (-scaledHeight)/2 * cos(progAngle)
+
             return StoryTextStickerViewRect(
                 centerX, centerY,
-                view.width * scaleMultiplier, view.height * scaleMultiplier,
-                -(view.parent.parent as View).rotation
+                scaledWidth, scaledHeight,
+                -angle,
+//                centerX - abs(calcX),
+//                centerY - abs(calcY)
             )
         }
+
+        const val correctFactor = 10
     }
 }
