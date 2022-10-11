@@ -6,25 +6,17 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
-import com.katorabian.editor.core.adapters.AbstractBindingViewHolder
-import com.katorabian.editor.core.presentation.UiHelper.advVisible
+import com.katorabian.editor.databinding.IcLaunchCameraBinding
 import com.katorabian.editor.databinding.ItemCameraPageHolderBinding
 import com.katorabian.editor.databinding.ItemTextEditorHolderBinding
-import com.katorabian.editor.fragment.camera.CameraFragment.Companion.VIDEO_MAX_DURATION
-import com.katorabian.editor.helper.TimeIndicatorCallback
+import com.katorabian.editor.presentation.viewHolder.AbstractBindingViewHolder
 
 class CameraStoriesAdapter(
-    private val videoTimeCallback: TimeIndicatorCallback,
     private val makePhoto: () -> Unit,
     private val startVideoRecording: (ImageView) -> Unit,
-    private val _endVideoRecording: () -> Unit,
-    private val goTextStoryEditor: () -> Unit,
-) : RecyclerView.Adapter<AbstractBindingViewHolder>() {
-
-    internal fun finishPart(binding: ItemCameraPageHolderBinding) {
-        _endVideoRecording()
-        binding.prIndicator.let { it.progress = it.max }
-    }
+    private val endVideoRecording: () -> Unit,
+    private val goTextStoryEditor: () -> Unit
+): RecyclerView.Adapter<AbstractBindingViewHolder>() {
 
     override fun getItemViewType(position: Int): Int {
         return position
@@ -38,7 +30,6 @@ class CameraStoriesAdapter(
                     inflater, parent, false
                 )
             )
-
             else -> CameraStoriesViewHolder(
                 ItemCameraPageHolderBinding.inflate(
                     inflater, parent, false
@@ -54,45 +45,32 @@ class CameraStoriesAdapter(
 
     inner class CameraStoriesViewHolder(
         private val binding: ItemCameraPageHolderBinding
-    ) : AbstractBindingViewHolder(binding.root) {
+    ): AbstractBindingViewHolder(binding.root) {
         var videoRecordingActive = false
 
         override fun onBind(itemPosition: Int) {
-            binding.prIndicator.advVisible(
-                if (itemPosition == PHOTO_CAMERA) null
-                else true
-            )
-
             binding.icLaunchCameraOuter.setOnClickListener {
                 when (itemPosition) {
                     PHOTO_CAMERA -> makePhoto()
                     VIDEO_CAMERA -> videoRecording()
                 }
             }
-            binding.prIndicator.max = videoTimeCallback.maxDuration.toInt()
-            videoTimeCallback
-                .setOnStartCallback { binding.prIndicator.progress = 0 }
-                .setOnEndCallback {
-                    finishPart(binding)
-                }
-                .setOnTickCallback {
-                    binding.prIndicator.progress = (it % VIDEO_MAX_DURATION).toInt()
-                }
         }
 
         private fun videoRecording() {
             videoRecordingActive = !videoRecordingActive
             binding.setStateActive(videoRecordingActive)
             if (videoRecordingActive) startVideoRecording(binding.icLaunchCameraInner)
-            else _endVideoRecording()
+            else endVideoRecording()
         }
     }
 
     inner class TextEditorViewHolder(
         private val binding: ItemTextEditorHolderBinding
-    ) : AbstractBindingViewHolder(binding.root) {
+    ): AbstractBindingViewHolder(binding.root) {
         override fun onBind(itemPosition: Int) {
-            binding.root.setOnClickListener { goTextStoryEditor() }
+            binding.ivChangeStyle.setOnClickListener { goTextStoryEditor() }
+            binding.tvAddTextHint.setOnClickListener { goTextStoryEditor() }
         }
     }
 

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@drawable/rainbow_background">
+
+    <ImageView
+        android:id="@+id/iv_change_style"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:src="@drawable/round_dark_colorless_ripple"
+        android:contentDescription="@null"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="@drawable/nav_items_ripple"
+        android:padding="16dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tv_change_style"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_alignParentTop="true"
+        android:gravity="center"
+        android:padding="1dp"
+        android:text="@string/font_example"
+        android:textColor="@color/white"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@id/iv_change_style"
+        app:layout_constraintEnd_toEndOf="@id/iv_change_style"
+        app:layout_constraintStart_toStartOf="@id/iv_change_style"
+        app:layout_constraintTop_toTopOf="@id/iv_change_style" />
+
+    <TextView
+        android:id="@+id/tv_add_text_hint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Коснитесь для ввода"
+        android:textStyle="bold"
+        android:textSize="32dp"
+        android:textColor="#88FFFFFF"
+        android:gravity="center"
+        android:paddingVertical="12dp"
+        android:paddingHorizontal="24dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

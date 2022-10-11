@@ -7,27 +7,22 @@
 
     <string name="hyphen" translatable="false">-</string>
 
-    <!-- Error Messages -->
-    <string name="smth_get_wrong">An error has occurred\n Please try again later</string>
-    <string name="socket_timeout_message">The connection to the server has timed out</string>
-    <string name="password_rules">The password must be at least 8 characters long, contain Latin letters (A–Z, a–z), numbers (0–9) and special characters (#,$,^,&amp;,*,_,–,+,%,@)</string>
-    <string name="no_connection">No network connection</string>
-    <string name="password_do_not_match">Passwords do not match</string>
-    <string name="authorisation_error">Authorisation Error</string>
-    <string name="chat_bad_link_error"><font size="15"><b>This message is not available\n</b></font>The owner of this content may have removed or hidden it in the course of privacy.</string>
 
     <!-- Login Activity -->
     <string name="phone_or_email">Phone number or email</string>
     <string name="phone">Phone</string>
     <string name="phone_number">Phone number</string>
     <string name="email">E-mail</string>
+    <string name="email_orig">E-mail</string>
     <string name="nickname">Nickname</string>
     <string name="password">Password</string>
     <string name="repeat_password">Repeat password</string>
     <string name="to_login">Login</string>
     <string name="to_logout">Logout</string>
     <string name="to_sign_up">Sign up</string>
-    <string name="forgot_login_details_ask">Forgot login details?</string>
+    <string name="sign_in_error">Sign in error</string>
+    <string name="forgot_login_details_ask">Forgot password?</string>
+    <string name="forgot_login_details_ask_new">Forgot your login details?</string>
     <string name="no_account_ask">No account?</string>
     <string name="have_an_account">Have an account?</string>
     <string name="theme_color">Theme color</string>
@@ -42,7 +37,10 @@
     <string name="code_hidden_4_sym" translatable="false">****</string>
     <string name="phone_example" translatable="false">+7 913 456 78 90</string>
     <string name="timer_0" translatable="false">00:00</string>
+    <string name="not_found_google">Google play services not found</string>
     <string name="timer_arg" translatable="false">"00:%02d"</string>
+    <string name="or_signup_with">Or sign up with:</string>
+
 
     <!-- Theme Chooser -->
     <string name="custom_theme">Rainbow</string>
@@ -70,11 +68,12 @@
     <string name="edit_profile">Edit profile</string>
     <string name="my_qr">My QR</string>
     <string name="posts">Posts</string>
+    <string name="location_sample">Novosibirskaya obl, Novosibirsk,</string>
     <string name="followers">Followers</string>
     <string name="following">Following</string>
     <string name="follow_message">You are followed</string>
     <string name="unfollow_message">Follow canceled</string>
-    <string name="follow_request_message">Follow request is send</string>
+    <string name="follow_request_message">Cancel request</string>
     <string name="settings">Settings</string>
     <string name="calendar">Calendar</string>
     <string name="qr_announce">Announce</string>
@@ -87,9 +86,11 @@
     <string name="help">Help</string>
     <string name="report_a_bug">Report a bug</string>
     <string name="policy">Policy</string>
+    <string name="options_info">Information</string>
     <string name="back">Back</string>
     <string name="ellipsize_more"> more ▼</string>
     <string name="ellipsize_less"> less ▲</string>
+    <string name="accept_follow">Accept follow request</string>
 
     <!-- Nav Home -->
     <string name="search">Search</string>
@@ -162,11 +163,6 @@
     <string name="share">Share</string>
     <string name="you_dont_have_any_posts">You don\'t have any posts yet.\nMake your first post</string>
 
-    <!-- Error message-->
-    <string name="error_reaction_id">Error, Id not defined</string>
-    <string name="error_reaction_reaction">Error, I can\'t understand what kind of reaction</string>
-    <string name="error_reaction_server">Server error %1$s, repeat later</string>
-
     <!-- Popup Post -->
     <string name="create">Create</string>
     <string name="post">Post</string>
@@ -205,6 +201,8 @@
     <string name="failed_create_dialog">Failed to create new dialog</string>
     <string name="no_messages_chat">No messages yet, write first</string>
     <string name="no_messages">It\'s empty here,\nyou need to fix it :)</string>
+    <string name="your_story_shared">You shared a story</string>
+    <string name="user_your_story_answer">User replied to your story</string>
 
     <!-- Search -->
     <string name="already_following">Following</string>
@@ -212,7 +210,7 @@
     <string name="publishments">Publishments: %s</string>
 
     <!--Comments-->
-    <string name="comments">Comments: %d</string><!-- 29.07 %d -->
+    <string name="comments">Comments: %d</string>
     <string name="comments_tag">Comments</string>
 
     <!--Post Create-->
@@ -228,7 +226,7 @@
     <string name="picture_cancel">Cancel</string>
     <string name="picture_take_picture">Take</string>
     <string name="picture_rule">Cannot select a picture or a video at the same time</string>
-    <string name="picture_message_max_num">You can only select up to %1$s photos</string>
+    <string name="picture_message_max_num">You can only select up to %1$s mediafiles</string>
     <string name="picture_min_video_num">The minimum selection of videos cannot be less than %1$s</string>
     <string name="picture_message_video_max_num">You can only select up to %1$s videos</string>
     <string name="picture_message_audio_max_num">You can only select up to %1$s audio</string>
@@ -329,7 +327,13 @@
     <string name="btn_unjoin">Exit</string>
     <string name="btn_join">Join</string>
     <string name="btn_chat">Chat</string>
-    <string name="people">people</string>
+    <plurals name="people">
+        <item quantity="one">%s people</item>
+        <item quantity="two">%s peoples</item>
+        <item quantity="few">%s peoples</item>
+        <item quantity="many">%s peoples</item>
+        <item quantity="other">peoples</item>
+    </plurals>
 
     <!--Journal (actions) -->
     <string name="action_like">liked your post</string>
@@ -339,6 +343,7 @@
     <string name="action_follow_announce">joined the announce</string>
     <string name="action_like_announce">liked your announce</string>
     <string name="subscribe_in_response">Subscribe in response</string>
+    <string name="block_event">The post was blocked</string>
 
     <!--search History-->
     <string name="clear_history">Clear</string>
@@ -352,7 +357,7 @@
     <string name="filters_cancel">Cancel</string>
 
     <!--SharePostPopup-->
-    <string name="share_post_contacts">Contacts</string>
+    <string name="share_post_contacts">Send</string>
 
     <string name="filters_online">Online</string>
     <string name="filters_offline">Offline</string>
@@ -376,6 +381,11 @@
     <string name="add_photo">Add photo</string>
     <string name="to_publish">Publish</string>
     <string name="input_title">Input title</string>
+    <string name="input_description">Input description</string>
+    <string name="input_stream_link">Input stream link</string>
+    <string name="select_image">Select image</string>
+    <string name="not_online_or_offline">Input type of announce</string>
+    <string name="input_privacy">Select announce privacy</string>
     <string name="creation">Creation</string>
     <string name="offline">Offline</string>
     <string name="online_cap_word">Online</string>
@@ -390,6 +400,7 @@
     <string name="other">Other</string>
     <string name="time">Time</string>
     <string name="privacy">Privacy</string>
+    <string name="word_private">Private</string>
     <string name="type_privately">Privately</string>
     <string name="type_for_everyone">For everyone</string>
     <string name="type_for_followers">Followers</string>
@@ -403,15 +414,17 @@
     <string name="profile">Profile</string>
     <string name="support_chat">Support Chat</string>
     <string name="advertising_cabinet">Advertising cabinet</string>
+    <string name="select_time">Please select the time</string>
 
-    <string name="error_create_announce_time">The information about the time of the event is not filled in</string>
-    <string name="error_create_announce_offline_location">An offline event is selected, you must specify the location</string>
-    <string name="error_create_announce_time_start_end">The end time cannot be earlier than the start time</string>
     <string name="cancelCalendar">Cancel</string>
     <string name="okCalendar">Ok</string>
+    <string name="send_invite">Send invite</string>
+    <string name="edit_photo">Edit</string>
 
     <!-- Popup Help -->
     <string name="editor_about">About qr\'me</string>
+    <string name="options_privacy_info">Legal information</string>
+    <string name="options_send_email">Write to the mail</string>
 
     <!-- Popup FAQ -->
     <string name="faq">FAQ</string>
@@ -513,18 +526,94 @@
     <string name="error_license">Please accept the license agreement</string>
     <string name="error_rules">Please accept the community rules</string>
 
-    <string name="game_profile_desc">To share your location with other users, you need to take a selfie so that your
-QR accessory and how you are dressed today,
-to make it easier to get to know you.
+    <string name="game_profile_desc">To share your location with other users, you need to take a selfie so that your QR accessory and how you are dressed today, to make it easier to get to know you.
     </string>
     <string name="game_profile_attachment_hint">You can post multiple photos.</string>
-    <string name="profile_show_more">Show more…</string>
+    <string name="profile_show_more">Show more</string>
     <string name="profile_show_least">Hide</string>
     <string name="fragment_closed_before_editor_finished">The image editor was closed before the image was finished rendering. Photo sharing was canceled</string>
-    <string name="error_filters_online_or_offline">Choose Online or Offline</string>
-    <string name="error_filters_categories">Please select at least one category</string>
-    <string name="error_announces_find">Not found</string>
+    <string name="user_agreement">User agreement</string>
+    <string name="personal_data_usage_policy">Privacy policy</string>
+    <string name="rules_posting_announcements">Rules for posting announcements</string>
+    <string name="rules_reviewing_user_applications">Rules for reviewing user applications</string>
+    <string name="card_clients">Customer card</string>
+    <string name="feature_future">To appear soon</string>
+    <string name="share_intent_text_post">Hey, I found a great post, check it out :)\n%s</string>
+    <string name="share_intent_text_event">Hey, I found a great event, check it out :)\n%s</string>
+    <string name="share_intent_text_story">Hey, I found a great story, check it out :)\n%s</string>
+    <string name="share_intent_text_user">Hey, I found a great profile, check it out :)\n%s</string>
+    <string name="select_app">Select an app</string>
+    <string name="share_help">Share with help…</string>
+
+    <string name="game_stat">Statistics</string>
+    <string name="game_competitve">Contests</string>
+
+
+    <string name="qrstat_you_scanned">You have been scanned</string>
+    <string name="qrstat_yours_scanns">You scanned</string>
 
     <!--Video Editor-->
     <string name="failed_to_access_media_file">Failed to access media file</string>
+    <string name="my_announces">My announces</string>
+    <string name="retry_request">Retry request</string>
+    <string name="edit">Edit</string>
+    <string name="empty_announces">No announcements matching the search criteria were found</string>
+    <string name="show_more_avatar_profile">Profile</string>
+    <string name="show_more_avatar_photos">Show Photo</string>
+    <string name="show_more_avatar_stories">Stories</string>
+    <string name="error_no_stories">Нет историй</string>
+    <string name="smile">😂</string>
+    <string name="noSmile">😔</string>
+    <string name="love">😍</string>
+    <string name="hearth">❤️</string>
+    <string name="fire">🔥</string>
+    <string name="go_stream">Go to Stream</string>
+    <string name="message_send">The message has been sent</string>
+    <string name="share_success">You have successfully shared the story</string>
+    <string name="your_reaction_story">Your reaction to the story</string>
+    <string name="your_story_answer">Your response to the story</string>
+    <string name="their_story_shared">Shared a story</string>
+    <string name="their_reaction_story">Reacted on your story</string>
+    <string name="their_story_answer">Answered your story</string>
+    <string name="video_story_publish_success">The story was successfully published</string>
+    <string name="clear">clear</string>
+    <string name="preferences" translatable="false">editor_preferences</string>
+    <string name="publish_edit_success">Publication successfully edited</string>
+    <string name="waiting_information_story_part1">Preparing a video story will take a long time</string>
+    <string name="waiting_information_story_part2">We will notify you when the story is available</string>
+    <string name="post_publish_success">The publication has been published successfully</string>
+    <string name="waiting_information_post_part1">The preparation of the post will take a long time</string>
+    <string name="waiting_information_post_part2">We will notify you when the post is available</string>
+    <string name="video_max_duration">The video for the story should not exceed 15 seconds</string>
+    <string name="video_hint">Please specify the required fragment</string>
+    <string name="close">Close</string>
+    <string name="success_save">The data has been saved successfully!</string>
+    <string name="please_wait">Another video story is being processed, please wait until the end and start again</string>
+    <string name="block_user">Block a user</string>
+    <string name="report_user">Report a user</string>
+    <string name="share_user">Share User Profile</string>
+    <string name="select_photo">Select photo</string>
+
+
+    <string name="qr_edit_cod_title">Edit title</string>
+    <string name="qr_edit_image">Edit image</string>
+    <string name="message_success">The message has been sent</string>
+    <string name="dialog_accept">Apply</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="qr_dialog_rename_code">Rename QR-code</string>
+    <string name="qr_dialog_enter_code">Enter your QR-code name</string>
+    <string name="create_announce_information_part1">Unfortunately you won\'t be able to create covers using the camera</string>
+    <string name="create_announce_information_part2">To change your decision, go to settings</string>
+    <string name="create_edit_information_part1">Unfortunately you won\'t be able to create covers using the camera</string>
+    <string name="create_edit_information_part2">To change your decision, go to settings</string>
+    <string name="name_default">FirstName</string>
+    <string name="lastname_default">LastName</string>
+    <string name="add_an_attachments">add an attachments</string>
+    <string name="forgot_password_no_email">The user with the specified email address is not registered</string>
+
+    <string name="qr_game_post_story_title">Post/History</string>
+    <string name="qr_game_announce_title">Announce</string>
+    <string name="qr_game_profile_title">Profile</string>
+    <string name="error_another_username">The nickname is already occupied, please choose another one</string>
+    <string name="text_adjective">Text</string>
 </resources>
