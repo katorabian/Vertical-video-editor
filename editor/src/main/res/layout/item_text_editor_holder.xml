@@ -13,7 +13,7 @@
         android:contentDescription="@null"
         android:clickable="true"
         android:focusable="true"
-        android:background="@drawable/nav_items_ripple"
+        android:foreground="@drawable/oval_ripple"
         android:padding="16dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

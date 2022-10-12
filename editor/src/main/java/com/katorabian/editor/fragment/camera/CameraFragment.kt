@@ -103,9 +103,20 @@ class CameraFragment : Fragment() {
                 CameraSelector.DEFAULT_BACK_CAMERA
             startCamera(modeCamera)
         }
+        binding.ivGoGallery.setOnClickListener { findNavController().popBackStack() }
+        bindViewPager()
+    }
+
+    private fun bindViewPager() {
         binding.apply {
             vpStoriesCamera.adapter = adapter
-            TabLayoutMediator(tlStoriesCamera, vpStoriesCamera) { _, _ -> }.attach()
+            TabLayoutMediator(tlStoriesCamera, vpStoriesCamera) { tab, position ->
+                when (position) {
+                    CameraStoriesAdapter.PHOTO_CAMERA -> tab.text = getString(R.string.photo)
+                    CameraStoriesAdapter.TEXT_EDITOR -> tab.text = getString(R.string.text_adjective)
+                    CameraStoriesAdapter.VIDEO_CAMERA -> tab.text = getString(R.string.video)
+                }
+            }.attach()
             tlStoriesCamera.getTabAt(CameraStoriesAdapter.TEXT_EDITOR)?.view?.setOnClickListener {
                 goTextStoryEditor()
             }

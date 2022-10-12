@@ -35,7 +35,8 @@
         android:layout_height="?android:attr/actionBarSize"
         app:layout_constraintBottom_toBottomOf="parent"
         android:background="?android:attr/colorBackground"
-        android:orientation="horizontal" >
+        android:orientation="horizontal"
+        android:clipChildren="false" >
 
         <ImageView
             android:id="@+id/iv_go_gallery"
@@ -45,7 +46,7 @@
             android:contentDescription="@null"
             android:padding="8dp"
             android:layout_gravity="center"
-            android:layout_marginHorizontal="16dp"
+            android:layout_marginStart="12dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:srcCompat="@drawable/ic_story_gallery"
@@ -56,13 +57,15 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@color/transparent"
-            app:tabIndicatorColor="?android:attr/textColor"
-            app:tabIndicatorHeight="0dp"
-            app:tabMode="auto"
-            app:tabSelectedTextColor="?attr/bivariantTextColorPrimary"
+            android:backgroundTint="?android:attr/colorBackground"
+            android:backgroundTintMode="multiply"
+            app:tabMode="fixed"
+            app:tabSelectedTextColor="?android:attr/textColor"
             app:tabTextAppearance="@style/TextAppearance.AppCompat.Small"
-            app:tabTextColor="?attr/bivariantTextColorSecondary" >
+            app:tabTextColor="?android:attr/textColorHint"
+            app:tabIndicatorFullWidth="false"
+            android:clipChildren="false"
+            android:clipToPadding="false" >
 
             <com.google.android.material.tabs.TabItem
                 android:layout_width="wrap_content"
@@ -88,7 +91,7 @@
             android:contentDescription="@null"
             android:padding="8dp"
             android:layout_gravity="center"
-            android:layout_marginHorizontal="16dp"
+            android:layout_marginEnd="12dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:srcCompat="@drawable/ic_story_camera_mod"
