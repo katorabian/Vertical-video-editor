@@ -7,17 +7,15 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
 import android.content.res.TypedArray
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Color
-import android.graphics.Rect
-import android.graphics.drawable.ColorDrawable
 import android.graphics.*
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.text.Spannable
 import android.text.SpannableString
+import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.util.Log
 import android.util.TypedValue
@@ -33,18 +31,20 @@ import androidx.annotation.AttrRes
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.RecyclerView
-import com.ablanco.zoomy.Zoomy
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestListener
@@ -52,11 +52,21 @@ import com.bumptech.glide.request.target.CustomViewTarget
 import com.bumptech.glide.request.target.Target
 import com.bumptech.glide.request.transition.Transition
 import com.katorabian.editor.BuildConfig
+import com.katorabian.editor.NavGraphDirections
 import com.katorabian.editor.R
 import com.katorabian.editor.data.model.AttachmentModel
+import com.katorabian.editor.model.entity.enums.ShareType
+import com.katorabian.editor.core.helpers.PresentationHelpers.safeNavigate
+import com.katorabian.editor.core.presentation.component.spanHelper.LinkClickHandler
+import com.katorabian.editor.core.presentation.component.spanHelper.LinkTouchMovementMethod
+import com.katorabian.editor.core.presentation.component.spanHelper.TouchableSpan
 import com.katorabian.editor.fragment.story_editor.PopupShowFeature
 import com.katorabian.editor.fragment.story_editor.SystemViewModel
+import com.yandex.metrica.YandexMetrica
 import jp.wasabeef.blurry.Blurry
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+
 
 object UiHelper {
 
@@ -97,14 +107,6 @@ object UiHelper {
         R.anim.pop_enter,
         R.anim.pop_exit
     )
-
-    fun View.reflectedWithCurrentTheme(systemViewModel: SystemViewModel) = apply {
-        when (systemViewModel.getSelectedTheme()) {
-            R.style.Theme_editor_Custom -> setBackgroundResource(R.drawable.rainbow_background)
-            R.style.Theme_editor_Light -> setBackgroundResource(R.color.background_primary_light)
-            R.style.Theme_editor_Dark -> setBackgroundResource(R.color.background_primary_dark)
-        }
-    }
 
     fun View.dialogRoundedReflectedWithCurrentTheme(systemViewModel: SystemViewModel) = apply {
         when (systemViewModel.getSelectedTheme()) {
@@ -183,11 +185,13 @@ object UiHelper {
         url: String?,
         @DrawableRes placeHolderId: Int? = null,
         onError: (ImageView.() -> Unit)? = null,
-        cornersRadius: Int = 0
+        cornersRadius: Int = 0,
+        cacheStrategy: DiskCacheStrategy = DiskCacheStrategy.ALL
     ) {
         val glideBuilder = Glide
             .with(fragment ?: context)
             .load(url.toString())
+            .diskCacheStrategy(cacheStrategy)
             .listener(object : RequestListener<Drawable> {
                 override fun onLoadFailed(
                     e: GlideException?, model: Any?,
@@ -209,6 +213,7 @@ object UiHelper {
                 ): Boolean {
                     return false
                 }
+
             })
 
 
@@ -219,7 +224,6 @@ object UiHelper {
         placeHolderId?.let {
             glideBuilder.placeholder(placeHolderId)
         }
-
         glideBuilder.into(this)
     }
 
@@ -356,6 +360,119 @@ object UiHelper {
         }
     }
 
+    fun loadPics(
+        mainIv: ImageView,
+        bgIv: ImageView,
+        imageUrl: String?
+    ) {
+        Glide
+            .with(mainIv.context)
+            .load(imageUrl?.removeSuffix("_cover"))
+            .placeholder(mainIv.drawable)
+            .into(mainIv)
+        Glide
+            .with(bgIv.context)
+            .asBitmap()
+            .load(imageUrl)
+            .placeholder(bgIv.drawable)
+            .addListener(
+                object : RequestListener<Bitmap?> {
+                    override fun onLoadFailed(
+                        e: GlideException?, model: Any?,
+                        target: Target<Bitmap?>?, isFirstResource: Boolean
+                    ): Boolean {
+                        bgIv.post {
+                            val fullLink = imageUrl?.removeSuffix("_cover")
+                            if (!fullLink.equals(imageUrl))
+                                loadPics(mainIv, bgIv, fullLink)
+                        }
+                        return false
+                    }
+
+                    override fun onResourceReady(
+                        resource: Bitmap?, model: Any?,
+                        target: Target<Bitmap?>?, dataSource: DataSource?,
+                        isFirstResource: Boolean
+                    ): Boolean {
+                        resource?.let {
+                            Blurry
+                                .with(bgIv.context)
+                                .from(it)
+                                .into(bgIv)
+                        }
+                        return false
+                    }
+                }
+            ).preload()
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    fun View.setOnControllerListener(
+        actionDown: () -> Unit,
+        actionSwipeDown: () -> Unit,
+        actionLeft: () -> Unit,
+        actionRight: () -> Unit,
+        actionUp: () -> Unit
+    ) {
+        var downX = 0f
+        var upX = 0f
+        var downY = 0f
+        var upY = 0f
+        val swipe_min_distance = 40f
+        var time = System.currentTimeMillis()
+        setOnTouchListener { v, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.x
+                    downY = event.y
+                    time = System.currentTimeMillis()
+                    actionDown()
+                    return@setOnTouchListener false
+                }
+                MotionEvent.ACTION_UP -> {
+                    upX = event.x
+                    upY = event.y
+
+                    val deltaX: Float = downX - upX
+                    val deltaY: Float = downY - upY
+                    if (deltaY < 0 && abs(deltaY) > swipe_min_distance) {
+                        actionSwipeDown()
+                        return@setOnTouchListener true
+                    }
+                    if (System.currentTimeMillis() - time < 200) {
+                        if (upX / v.width < 0.5) {
+                            actionLeft()
+                            return@setOnTouchListener true
+                        } else {
+                            actionRight()
+                            return@setOnTouchListener true
+                        }
+                    } else {
+                        actionUp()
+                        return@setOnTouchListener true
+                    }
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    upX = event.x
+                    upY = event.y
+
+                    val deltaX: Float = downX - upX
+                    val deltaY: Float = downY - upY
+                    if (deltaY < 0 && abs(deltaY) > swipe_min_distance) {
+                        actionSwipeDown()
+                        return@setOnTouchListener true
+                    }
+                }
+            }
+            false
+        }
+    }
+
+    fun View.disableFocus() {
+        isEnabled = false
+        isEnabled = true
+    }
+
     private fun ImageView.backgroundColor(): Int {
         val typedValue = TypedValue()
         val a: TypedArray =
@@ -367,13 +484,6 @@ object UiHelper {
         a.recycle()
         return color
     }
-
-    fun View.addZooming() = Zoomy.Builder(context as AppCompatActivity).target(this).register()
-    fun View.addDoubleTapListener(onDt: () -> Unit) =
-        Zoomy.Builder(this.context as AppCompatActivity)
-            .target(this)
-            .doubleTapListener { onDt() }
-            .register()
 
     fun View.isIntesect(view: View): Boolean {
         val thisRect = Rect(left, top, right, bottom)
@@ -465,6 +575,32 @@ object UiHelper {
         }
     }
 
+    private fun CharSequence.indexesOf(pattern: Regex): List<Pair<Int, Int>> = pattern
+        .findAll(this)
+        .map { Pair(it.range.first, it.range.last) }
+        .toList()
+
+
+    @SuppressLint("ClickableViewAccessibility")
+    fun TextView.addHashTagsVariousHandling(hashTagHandler: LinkClickHandler) {
+
+        val span = Spannable.Factory.getInstance().newSpannable(text)
+
+        text.indexesOf(
+                "(#+[\\S0-9(_)]{1,})".toRegex()
+            ).forEach {
+                span.setSpan(
+                    object : TouchableSpan(context) {
+                        override fun onClick(v: View) {/* дефолтная реализация */}
+                    }, it.first, it.second+1, Spanned.SPAN_INCLUSIVE_INCLUSIVE
+                )
+            }
+
+        text = span
+//        movementMethod = LinkTouchMovementMethod.getInstance(hashTagHandler)
+        movementMethod = LinkTouchMovementMethod(hashTagHandler)
+    }
+
     @ColorInt
     @SuppressLint("Recycle")
     fun Context.themeColor(
@@ -486,6 +622,32 @@ object UiHelper {
         } else {
             this.resources.getColor(colorRes)
         }
+    }
+
+    fun Drawable.toBitmap(): Bitmap? {
+        val drawable = this
+        if (drawable is BitmapDrawable) {
+            if (drawable.bitmap != null) {
+                return drawable.bitmap
+            }
+        }
+        val bitmap: Bitmap = if (drawable.intrinsicWidth <= 0 || drawable.intrinsicHeight <= 0) {
+            Bitmap.createBitmap(
+                1,
+                1,
+                Bitmap.Config.ARGB_8888
+            ) // Single color bitmap will be created of 1x1 pixel
+        } else {
+            Bitmap.createBitmap(
+                drawable.intrinsicWidth,
+                drawable.intrinsicHeight,
+                Bitmap.Config.ARGB_8888
+            )
+        }
+        val canvas = Canvas(bitmap)
+        drawable.setBounds(0, 0, canvas.width, canvas.height)
+        drawable.draw(canvas)
+        return bitmap
     }
 
     @ColorInt
@@ -531,8 +693,30 @@ object UiHelper {
         marketPackage?.let { setPackage(it) }
     }
 
+    fun Context.showShortToast(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
+    fun Fragment.showShortToast(message: String) {
+        context?.showShortToast(message)
+    }
+
+    fun Fragment.showShortToast(resId: Int, vararg values: String) {
+        context?.let { context ->
+            context.showShortToast(context.resources.getString(resId, *values))
+        } ?: run {
+            activity?.let { activity ->
+                activity.showShortToast(activity.resources.getString(resId, *values))
+            }
+        }
+    }
+
     fun Context.showToast(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
+    fun Context.showToast(resId: Int) {
+        Toast.makeText(this, getString(resId), Toast.LENGTH_LONG).show()
     }
 
     fun Fragment.showToast(message: String) {
@@ -597,15 +781,39 @@ object UiHelper {
         animator.start()
     }
 
-    fun Context.sendSharePostIntent(usedId: String, postId: String) {
+    fun Context.sendSharePostIntent(usedId: String, itemId: String, shareType: ShareType) {
         val intent = Intent().apply {
             action = Intent.ACTION_SEND
             putExtra(
                 Intent.EXTRA_TEXT,
-                getString(
-                    R.string.share_intent_text,
-                    "http://localhost/$usedId/feed?postId=$postId"
-                )
+                    when (shareType) {
+                        ShareType.POST -> {
+                            YandexMetrica.reportEvent(YandexMetricaConsts.SHARE_POST)
+                            getString(
+                                R.string.share_intent_text_post,
+                                "https://localhost/post/$itemId"
+                            )
+                        }
+                        ShareType.EVENT -> {
+                            getString(
+                                R.string.share_intent_text_event,
+                                "https://localhost/event/$itemId"
+                            )
+                        }
+                        ShareType.STORY -> {
+                            getString(
+                                R.string.share_intent_text_story,
+                                "https://localhost/post/$itemId"
+                            )
+                        }
+                        ShareType.USER -> {
+                            YandexMetrica.reportEvent(YandexMetricaConsts.SHARE_PROFILE)
+                            getString(
+                                R.string.share_intent_text_user,
+                                "https://localhost/$itemId"
+                            )
+                        }
+                    }
             )
             type = "text/plain"
         }
@@ -648,5 +856,27 @@ object UiHelper {
             matrix,
             true
         )
+    }
+
+    fun RecyclerView.disableAnimationFlicker() {
+        val currentItemAnimator = itemAnimator
+        if (currentItemAnimator is DefaultItemAnimator) {
+            currentItemAnimator.supportsChangeAnimations = false
+        }
+        itemAnimator = currentItemAnimator
+    }
+
+    fun Fragment.goProfile(getSelfUserid: suspend () -> String?, targetUserId: String) {
+        // runCatching нужен если фрагмент уже находится в недопустимом жизненом цикле
+        kotlin.runCatching {
+            viewLifecycleOwner.lifecycleScope.launch {
+                if (getSelfUserid() == targetUserId)
+                    findNavController().navigate(R.id.nav_profile)
+                else {
+                    val action = NavGraphDirections.actionGlobalUserFragment(targetUserId)
+                    findNavController().safeNavigate(action)
+                }
+            }
+        }
     }
 }

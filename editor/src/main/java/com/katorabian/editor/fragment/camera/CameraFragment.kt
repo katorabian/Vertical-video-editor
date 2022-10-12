@@ -124,7 +124,10 @@ class CameraFragment : Fragment() {
     }
 
     private fun goTextStoryEditor() {
-        /*TODO*/ showToast("Переход на новый экран сторисов")
+        findNavController().safeNavigate(
+            CameraFragmentDirections
+                .actionCameraFragmentToTextStoryEditorFragment()
+        )
     }
 
     private fun takePhotoDelegate() {

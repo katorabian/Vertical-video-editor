@@ -10,47 +10,37 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresPermission
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.children
-import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import com.katorabian.editor.common.extensions.collectResultNavigation
-import com.katorabian.editor.common.extensions.showToast
-import com.katorabian.editor.common.utils.ImageStorageHelper
-import com.katorabian.editor.common.utils.hideSoftKeyboard
-import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
-import com.katorabian.editor.core.presentation.UiHelper.advVisible
-import com.katorabian.editor.core.presentation.UiHelper.getDominantColor
-import com.katorabian.editor.core.presentation.UiHelper.toBitmap
-import com.katorabian.editor.core.presentation.activity_viewmodels.UserPostsViewModel
-import com.katorabian.editor.core.presentation.appbar.appBarController
-import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStoragePermission
 import com.katorabian.editor.R
 import com.katorabian.editor.databinding.FragmentTextStoryEditorBinding
+import com.katorabian.editor.core.helpers.PresentationHelpers.requestStoragePermission
+import com.katorabian.editor.core.helpers.UiHelper.advVisible
+import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
+import com.katorabian.editor.core.helpers.UiHelper.showToast
+import com.katorabian.editor.core.helpers.UiHelper.toBitmap
+import com.katorabian.editor.presentation.activity.CreaterPost
+import com.katorabian.editor.presentation.extension.hideSoftKeyboard
+import com.katorabian.editor.presentation.helpers.ImageEditorHelper
 import com.katorabian.photoeditor.PhotoEditorView
-import com.katorabian.editor.fragment.sticker_selection.PopupMetaStickerSelectorFragment
-import com.katorabian.editor.helper.drawWithWidget
-import com.katorabian.editor.helper.drawWithoutWidget
-import com.katorabian.editor.helper.toFile
-import org.koin.androidx.viewmodel.ext.android.activityViewModel
-import org.koin.androidx.viewmodel.ext.android.viewModel
+import java.io.BufferedOutputStream
 import java.io.File
-import com.katorabian.editor.R as CoreR
+import java.io.FileOutputStream
+
 
 class TextStoryEditorFragment : Fragment() {
 
     private var _binding: FragmentTextStoryEditorBinding? = null
-    private val binding get() = checkNotNull(_binding)
-
-    private val viewModel by viewModel<StoryEditorViewModel>()
-    private val postViewModel by activityViewModel<UserPostsViewModel>()
+    private val binding get() = _binding!!
 
     private var selectedBackground: Int = 0
-        set(value) {
+        set(value) { //TODO проверить на exception
             field = value
             val currentBgEnum = TextEditorBackground.values()[value]
 
@@ -64,37 +54,19 @@ class TextStoryEditorFragment : Fragment() {
                 Rect(0, 0, bitmapBackground.width, bitmapBackground.height),
                 Paint()
             )
-            imageEditorHelper?.setPhotoEditorBackground(bitmapBackground)
+            imageEditorHelper?.addBitmapPhotoEditorView(bitmapBackground)
             binding.ivBackground.setImageResource(currentBgEnum.iconId)
         }
 
-    private val bitmapBackground: Bitmap by lazy {
-        Bitmap.createBitmap(
-            binding.imageEditor.photoEditorView.measuredWidth,
-            binding.imageEditor.photoEditorView.measuredHeight,
-            Bitmap.Config.ARGB_8888
-        )
-    }
+    private lateinit var bitmapBackground: Bitmap
     private var averageColor: Int = 0x000000
 
     private var imageEditorHelper: ImageEditorHelper? = ImageEditorHelper(this, ::done)
 
     @SuppressLint("MissingPermission")
     // Permission ViewCreated
-    private fun done(
-        photoEditorView: PhotoEditorView,
-        saveToStorage: Boolean,
-        metafile: File?,
-        setUserTags: List<String>?,
-        friends: Boolean = false
-    ): Boolean {
-        saveImage(photoEditorView, saveToStorage, metafile, setUserTags, friends)
-        return true
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        changeSoftInputModeForLifecycle(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
+    private fun done(photoEditorView: PhotoEditorView) {
+        saveImage(photoEditorView)
     }
 
     override fun onCreateView(
@@ -108,9 +80,6 @@ class TextStoryEditorFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        appBarController()?.hideAppBar()
-        updatePaddingsForHost()
-
         imageEditorHelper?.setImageBinding(binding.imageEditor)
         binding.ivBackground.setOnClickListener { selectNextBackground() }
 
@@ -121,56 +90,20 @@ class TextStoryEditorFragment : Fragment() {
                     goBack()
                 }
 
-                binding.imageEditor.photoEditorView.post {
-                    _binding?.imageEditor?.photoEditorView?.apply {
+                binding.root.post {
+                    _binding?.root?.apply {
+                        bitmapBackground = Bitmap.createBitmap(
+                            measuredWidth, measuredHeight, Bitmap.Config.ARGB_8888
+                        )
                         selectedBackground = 0
-                        imageEditorHelper?.addTextSticker()
                     }
                 }
             },
             failed = {
-                showToast(CoreR.string.error_permission)
+                showToast(getString(R.string.error_permission))
                 findNavController().popBackStack()
             }
         )
-        collectResultNavigation(
-            PopupMetaStickerSelectorFragment::class.java,
-            imageEditorHelper!!::handleResultPopupMetaStickerSelectorFragment
-        )
-
-        binding.imageEditor.ivSaveStory.setOnClickListener {
-            val bitmap = getBitmapFromView(binding.imageEditor.photoEditorView)
-            saveBitmapToStorage(bitmap)
-        }
-    }
-
-    private fun getBitmapFromView(view: View): Bitmap {
-        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        view.draw(canvas)
-
-        return bitmap
-    }
-
-    private fun saveBitmapToStorage(bitmap: Bitmap) {
-        val activitySafe = activity ?: return
-        val imageStorageHelper = ImageStorageHelper(activitySafe)
-
-        imageStorageHelper.saveBitmap(bitmap,
-            onSuccess = {
-                showToast(CoreR.string.story_will_be_storaged)
-            },
-            onError = {
-                showToast(CoreR.string.error_save_photo)
-            }
-        )
-    }
-
-    private fun updatePaddingsForHost() {
-        val paddingVertical = resources.getDimensionPixelOffset(CoreR.dimen.dp_16)
-        binding.root.updatePadding(top = paddingVertical, bottom = paddingVertical)
-        binding.root.clipChildren = false
-        binding.root.clipToPadding = false
     }
 
     private fun selectNextBackground() {
@@ -178,41 +111,86 @@ class TextStoryEditorFragment : Fragment() {
     }
 
     @RequiresPermission(allOf = [Manifest.permission.WRITE_EXTERNAL_STORAGE])
-    private fun saveImage(
-        photoEditorView: PhotoEditorView,
-        saveToStorage: Boolean,
-        metafile: File?,
-        setUserTags: List<String>?,
-        friends: Boolean = false
-    ) {
+    private fun saveImage(photoEditorView: PhotoEditorView) {
         showStateLoading()
 
+        mainPaint(photoEditorView)
+
+        val file = File(context?.filesDir, "testResult.png").apply {
+            parentFile?.mkdirs()
+            deleteOnExit()
+        }
+
+        val fos = FileOutputStream(file)
+        val bos = BufferedOutputStream(fos)
+        bitmapBackground.compress(Bitmap.CompressFormat.PNG, 75, bos)
+        bos.flush()
+        bos.close()
+
+        (activity as? CreaterPost)?.createStory(file.absolutePath)
+
+        showToast(getString(R.string.waiting_information_story_part1))
+        showToast(getString(R.string.waiting_information_story_part2))
+        findNavController().popBackStack(R.id.story_selection_graph, true)
+    }
+
+    private fun mainPaint(photoEditorView: PhotoEditorView) {
+//        bitmapBackground = Bitmap.createBitmap(
+//            binding.root.measuredWidth, binding.root.measuredHeight, Bitmap.Config.ARGB_8888
+//        )
+//        Canvas(bitmapBackground).drawColor(averageColor)
+
+        val canvas = Canvas(bitmapBackground)
         val paint = Paint()
 
-        photoEditorView.drawWithoutWidget(bitmapBackground, paint)
-        val file = bitmapBackground.toFile(context ?: return, "testResult.png")
+        photoEditorView.findViewById<ImageView>(
+            com.katorabian.photoeditor.R.id.imgPhotoEditorImage
+        )?.let {
+            handleView(it, canvas, paint)
+        }
 
-        val bitmapCover = Bitmap.createBitmap(
-            binding.imageEditor.photoEditorView.measuredWidth,
-            binding.imageEditor.photoEditorView.measuredHeight,
+        for (n in 0..photoEditorView.childCount) {
+            photoEditorView.getChildAt(n)?.let { child ->
+                if (child.id == com.katorabian.photoeditor.R.id.view_photo_editor_text) {
+                    child.findViewById<TextView>(com.katorabian.photoeditor.R.id.tvPhotoEditorText)
+                        ?.let {
+                            handleView(it, canvas, paint)
+                        }
+                }
+            }
+        }
+    }
+
+    private fun handleView(it: View, canvas: Canvas, paint: Paint) {
+        val tvContainer = it.parent.parent as ViewGroup
+
+        val bitmapView = Bitmap.createBitmap(
+            tvContainer.width,
+            tvContainer.height,
             Bitmap.Config.ARGB_8888
         )
-        Canvas(bitmapCover).drawBitmap(bitmapBackground, 0f, 0f, paint)
-        photoEditorView.drawWithWidget(bitmapCover, paint)
-        val fileCover = bitmapCover.toFile(context ?: return, "coverResult.png")
+        val canvasView = Canvas(bitmapView)
+        tvContainer.draw(canvasView)
 
-        postViewModel.addStoryToQueue(
-            path = file.absolutePath,
-            metaPath = metafile?.absolutePath,
-            userIds = setUserTags?.toList(),
-            friends = friends,
-            fullBitmapPath = fileCover.absolutePath.takeIf {
-                saveToStorage
-            }
+        canvas.save()
+
+        val x = tvContainer.x
+        val y = tvContainer.y
+
+        val offsetX = tvContainer.pivotX
+        val offsetY = tvContainer.pivotY
+
+        canvas.translate(x, y)
+
+        canvas.scale(tvContainer.scaleX, tvContainer.scaleY, offsetX, offsetY)
+        canvas.rotate(tvContainer.rotation, offsetX, offsetY)
+
+        canvas.drawBitmap(
+            bitmapView,
+            Rect(0, 0, tvContainer.width, tvContainer.height),
+            Rect(0, 0, tvContainer.width, tvContainer.height), paint
         )
-        showToast(CoreR.string.waiting_information_story_part1)
-        showToast(CoreR.string.waiting_information_story_part2)
-        viewModel.goOutFromStoryGraph(this)
+        canvas.restore()
     }
 
     private fun showStateLoading() {
@@ -228,68 +206,38 @@ class TextStoryEditorFragment : Fragment() {
         findNavController().popBackStack()
     }
 
-    override fun onDestroyView() {
-        imageEditorHelper?.cleanBinding()
-        _binding = null
-        super.onDestroyView()
+    private fun showMessageAndGoBack(message: String, inAddition: (() -> Unit)? = null) {
+        showToast(message)
+        goBack()
+        inAddition?.invoke()
     }
 
-    override fun onDestroy() {
+    override fun onDestroyView() {
+        super.onDestroyView()
+        imageEditorHelper?.cleanBinding()
+        _binding = null
+    }
+
+    override fun onDetach() {
+        super.onDetach()
         imageEditorHelper = null
-        super.onDestroy()
     }
 
     enum class TextEditorBackground(
         @DrawableRes val iconId: Int,
         @DrawableRes val backgroundId: Int
     ) {
-        ZERO(
-            CoreR.drawable.ic_stories_background_0,
-            CoreR.drawable.stories_background_0
-        ),
-        ONE(
-            CoreR.drawable.ic_stories_background_1,
-            CoreR.drawable.stories_background_1
-        ),
-        TWO(
-            CoreR.drawable.ic_stories_background_2,
-            CoreR.drawable.stories_background_2
-        ),
-        THREE(
-            CoreR.drawable.ic_stories_background_3,
-            CoreR.drawable.stories_background_3
-        ),
-        FOUR(
-            CoreR.drawable.ic_stories_background_4,
-            CoreR.drawable.stories_background_4
-        ),
-        FIVE(
-            CoreR.drawable.ic_stories_background_5,
-            CoreR.drawable.stories_background_5
-        ),
-        SIX(
-            CoreR.drawable.ic_stories_background_6,
-            CoreR.drawable.stories_background_6
-        ),
-        SEVEN(
-            CoreR.drawable.ic_stories_background_7,
-            CoreR.drawable.stories_background_7
-        ),
-        EIGHT(
-            CoreR.drawable.ic_stories_background_8,
-            CoreR.drawable.stories_background_8
-        ),
-        NINE(
-            CoreR.drawable.ic_stories_background_9,
-            CoreR.drawable.stories_background_9
-        ),
-        TEN(
-            CoreR.drawable.ic_stories_background_10,
-            CoreR.drawable.stories_background_10
-        ),
-        ELEVEN(
-            CoreR.drawable.ic_stories_background_11,
-            CoreR.drawable.stories_background_11
-        )
+        ZERO(R.drawable.ic_stories_background_0, R.drawable.stories_background_0),
+        ONE(R.drawable.ic_stories_background_1, R.drawable.stories_background_1),
+        TWO(R.drawable.ic_stories_background_2, R.drawable.stories_background_2),
+        THREE(R.drawable.ic_stories_background_3, R.drawable.stories_background_3),
+        FOUR(R.drawable.ic_stories_background_4, R.drawable.stories_background_4),
+        FIVE(R.drawable.ic_stories_background_5, R.drawable.stories_background_5),
+        SIX(R.drawable.ic_stories_background_6, R.drawable.stories_background_6),
+        SEVEN(R.drawable.ic_stories_background_7, R.drawable.stories_background_7),
+        EIGHT(R.drawable.ic_stories_background_8, R.drawable.stories_background_8),
+        NINE(R.drawable.ic_stories_background_9, R.drawable.stories_background_9),
+        TEN( R.drawable.ic_stories_background_10, R.drawable.stories_background_10),
+        ELEVEN( R.drawable.ic_stories_background_11, R.drawable.stories_background_11)
     }
 }
