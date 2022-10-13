@@ -56,7 +56,6 @@ class TextStoryEditorFragment : Fragment() {
             )
             imageEditorHelper?.addBitmapPhotoEditorView(bitmapBackground)
             binding.ivBackground.setImageResource(currentBgEnum.iconId)
-            imageEditorHelper?.addTextView()
         }
 
     private lateinit var bitmapBackground: Bitmap
@@ -97,6 +96,7 @@ class TextStoryEditorFragment : Fragment() {
                             measuredWidth, measuredHeight, Bitmap.Config.ARGB_8888
                         )
                         selectedBackground = 0
+                        imageEditorHelper?.addTextView()
                     }
                 }
             },
