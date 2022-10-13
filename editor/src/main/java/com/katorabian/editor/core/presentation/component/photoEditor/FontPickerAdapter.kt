@@ -63,15 +63,15 @@ class FontPickerAdapter internal constructor(
     companion object {
         fun getFontIcon(context: Context): List<Typeface> {
             val fontPickerColors = ArrayList<Typeface>()
-            ResourcesCompat.getFont(context, R.font.alegreya_italic)?.let { fontPickerColors.add(it) }
-            ResourcesCompat.getFont(context, R.font.badscript_regular)?.let { fontPickerColors.add(it) }
-            ResourcesCompat.getFont(context, R.font.bitter_italic)?.let { fontPickerColors.add(it) }
-            ResourcesCompat.getFont(context, R.font.caveat)?.let { fontPickerColors.add(it) }
-            ResourcesCompat.getFont(context, R.font.cormorant_italic)?.let { fontPickerColors.add(it) }
-            ResourcesCompat.getFont(context, R.font.montserrat_italic)?.let { fontPickerColors.add(it) }
-            ResourcesCompat.getFont(context, R.font.oswald)?.let { fontPickerColors.add(it) }
             ResourcesCompat.getFont(context, R.font.roboto_medium)?.let { fontPickerColors.add(it) }
-            ResourcesCompat.getFont(context, R.font.times_new_roman_italic)?.let { fontPickerColors.add(it) }
+            ResourcesCompat.getFont(context, R.font.cormorant_medium)?.let { fontPickerColors.add(it) }
+            ResourcesCompat.getFont(context, R.font.times_new_roman_bold)?.let { fontPickerColors.add(it) }
+            ResourcesCompat.getFont(context, R.font.montserrat_bold)?.let { fontPickerColors.add(it) }
+            ResourcesCompat.getFont(context, R.font.oswald_regular)?.let { fontPickerColors.add(it) }
+            ResourcesCompat.getFont(context, R.font.bitter_regular)?.let { fontPickerColors.add(it) }
+            ResourcesCompat.getFont(context, R.font.caveat_regular)?.let { fontPickerColors.add(it) }
+            ResourcesCompat.getFont(context, R.font.alegreya_medium_italic)?.let { fontPickerColors.add(it) }
+            ResourcesCompat.getFont(context, R.font.badscript_regular)?.let { fontPickerColors.add(it) }
             return fontPickerColors
         }
     }
