@@ -1,17 +1,20 @@
 package com.katorabian.editor.core.presentation.component.photoEditor
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.recyclerview.widget.RecyclerView
 import androidx.core.content.ContextCompat
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.katorabian.editor.R
+import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import java.util.ArrayList
 
 class TextColorPickerAdapter internal constructor(
@@ -20,9 +23,19 @@ class TextColorPickerAdapter internal constructor(
     colorPickerBackgrounds: List<Drawable>
 ) : RecyclerView.Adapter<TextColorPickerAdapter.ViewHolder>() {
     private var inflater: LayoutInflater
-    private val colorPickerColors: List<Int>
-    private val colorPickerBackgrounds: List<Drawable>
+    private var colorPickerColors: List<Int>
+    private var colorPickerBackgrounds: List<Drawable>
+    private val colorPickerColorsGeneral: List<Int>
+    private val colorPickerBackgroundsGeneral: List<Drawable>
     private var onColorPickerClickListener: OnColorPickerClickListener? = null
+
+    init {
+        inflater = LayoutInflater.from(context)
+        this.colorPickerColors = colorPickerColors
+        this.colorPickerBackgrounds = colorPickerBackgrounds
+        this.colorPickerColorsGeneral = colorPickerColors
+        this.colorPickerBackgroundsGeneral = colorPickerBackgrounds
+    }
 
     internal constructor(context: Context) : this(
         context,
@@ -39,9 +52,15 @@ class TextColorPickerAdapter internal constructor(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val color = colorPickerColors[position]
+        val drawable = if (color == Color.TRANSPARENT)
+            AppCompatResources.getDrawable(holder.itemView.context, R.drawable.ic_color_picker_0_v2)
+        else
+            ColorDrawable(colorPickerColors[position])
+
         Glide
             .with(holder.itemView.context)
-            .load(ColorDrawable(colorPickerColors[position]))
+            .load(drawable)
             .transform(
                 RoundedCorners(
                     context.resources.getDimension(R.dimen.image_picker_item).toInt()
@@ -54,8 +73,22 @@ class TextColorPickerAdapter internal constructor(
         return colorPickerColors.size
     }
 
-    fun setOnColorPickerClickListener(onColorPickerClickListener: OnColorPickerClickListener?) {
+    fun setOnColorPickerClickListener(
+        purpose: Purpose,
+        onColorPickerClickListener: OnColorPickerClickListener?
+    ) {
         this.onColorPickerClickListener = onColorPickerClickListener
+        when (purpose) {
+            Purpose.BACKGROUND -> {
+                colorPickerColors = colorPickerColorsGeneral
+                colorPickerBackgrounds = colorPickerBackgroundsGeneral
+            }
+            Purpose.FONT -> {
+                colorPickerColors = colorPickerColorsGeneral.let { it.minus(it.first()) }
+                colorPickerBackgrounds = colorPickerBackgroundsGeneral.let { it.minus(it.first()) }
+            }
+        }
+        notifyDataSetChanged()
     }
 
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -77,42 +110,60 @@ class TextColorPickerAdapter internal constructor(
     companion object {
         fun getDefaultColors(context: Context): List<Int> {
             val colorPickerColors = ArrayList<Int>()
-            colorPickerColors.add(ContextCompat.getColor((context), R.color.blue_color_picker))
-            colorPickerColors.add(ContextCompat.getColor((context), R.color.brown_color_picker))
-            colorPickerColors.add(ContextCompat.getColor((context), R.color.green_color_picker))
-            colorPickerColors.add(ContextCompat.getColor((context), R.color.orange_color_picker))
-            colorPickerColors.add(ContextCompat.getColor((context), R.color.red_color_picker))
-            colorPickerColors.add(ContextCompat.getColor((context), R.color.black))
-            colorPickerColors.add(ContextCompat.getColor((context), R.color.red_orange_color_picker))
-            colorPickerColors.add(ContextCompat.getColor((context), R.color.sky_blue_color_picker))
-            colorPickerColors.add(ContextCompat.getColor((context), R.color.violet_color_picker))
-            colorPickerColors.add(ContextCompat.getColor((context), R.color.white))
-            colorPickerColors.add(ContextCompat.getColor((context), R.color.yellow_color_picker))
-            colorPickerColors.add(ContextCompat.getColor((context), R.color.yellow_green_color_picker))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_0))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_1))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_2))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_3))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_4))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_5))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_6))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_7))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_8))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_9))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_10))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_11))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_12))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_13))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_14))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_15))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_16))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_17))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_18))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_19))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_20))
+            colorPickerColors.add(ContextCompat.getColor((context), R.color.se_color_picker_21))
             return colorPickerColors
         }
 
         fun getDefaultColorBackground(context: Context): List<Drawable> {
             val colorPickerColors = ArrayList<Drawable>()
-            ContextCompat.getDrawable(context, R.drawable.color_picker_blue)?.let { colorPickerColors.add(it) }
-            ContextCompat.getDrawable(context, R.drawable.color_picker_brown)?.let { colorPickerColors.add(it) }
-            ContextCompat.getDrawable(context, R.drawable.color_picker_green)?.let { colorPickerColors.add(it) }
-            ContextCompat.getDrawable(context, R.drawable.color_picker_orange)?.let { colorPickerColors.add(it) }
-            ContextCompat.getDrawable(context, R.drawable.color_picker_red)?.let { colorPickerColors.add(it) }
-            ContextCompat.getDrawable(context, R.drawable.color_picker_black)?.let { colorPickerColors.add(it) }
-            ContextCompat.getDrawable(context, R.drawable.color_picker_red_orange)?.let { colorPickerColors.add(it) }
-            ContextCompat.getDrawable(context, R.drawable.color_picker_sky_blue)?.let { colorPickerColors.add(it) }
-            ContextCompat.getDrawable(context, R.drawable.color_picker_violet)?.let { colorPickerColors.add(it) }
-            ContextCompat.getDrawable(context, R.drawable.color_picker_white)?.let { colorPickerColors.add(it) }
-            ContextCompat.getDrawable(context, R.drawable.color_picker_yellow)?.let { colorPickerColors.add(it) }
-            ContextCompat.getDrawable(context, R.drawable.color_picker_yellow_green)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_0)?.let { colorPickerColors.add(it) } //create mosaic ic
+            ContextCompat.getDrawable(context, R.drawable.color_picker_1)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_2)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_3)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_4)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_5)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_6)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_7)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_8)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_9)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_10)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_11)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_12)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_13)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_14)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_15)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_16)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_17)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_18)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_19)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_20)?.let { colorPickerColors.add(it) }
+            ContextCompat.getDrawable(context, R.drawable.color_picker_21)?.let { colorPickerColors.add(it) }
             return colorPickerColors
         }
     }
 
-    init {
-        inflater = LayoutInflater.from(context)
-        this.colorPickerColors = colorPickerColors
-        this.colorPickerBackgrounds = colorPickerBackgrounds
+    enum class Purpose {
+        FONT, BACKGROUND
     }
 }

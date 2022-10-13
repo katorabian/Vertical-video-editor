@@ -63,11 +63,12 @@ class TextEditorDialogFragment : DialogFragment() {
             view.findViewById(R.id.add_text_color_picker_recycler_view)
         val layoutManager = LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
         addTextColorPickerRecyclerView.layoutManager = layoutManager
-        addTextColorPickerRecyclerView.setHasFixedSize(true)
+//        addTextColorPickerRecyclerView.setHasFixedSize(true)
         val colorPickerAdapter = TextColorPickerAdapter(activity!!)
 
         //This listener will change the text color when clicked on any color from picker
         colorPickerAdapter.setOnColorPickerClickListener(
+            TextColorPickerAdapter.Purpose.FONT,
             object : TextColorPickerAdapter.OnColorPickerClickListener {
                 override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
                     mColorCode = colorCode

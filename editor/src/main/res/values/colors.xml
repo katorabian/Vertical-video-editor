@@ -2,6 +2,7 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="transparentWhite">#7DFFFFFF</color>
     <color name="green">#46EE7A</color>
     <color name="dark_theme_text_color">#FFFFFF</color>
     <color name="dark_theme_text_hint_color">#4E7382</color>
@@ -12,19 +13,35 @@
     <color name="divider">#E9E9E9</color>
     <color name="transparent_accent">#1AADADAD</color>
 
-    <!-- Photo Editor -->
-    <color name="blue_color_picker">#0066FF</color>
-    <color name="brown_color_picker">#AF593E</color>
-    <color name="green_color_picker">#01A368</color>
-    <color name="orange_color_picker">#FF861F</color>
-    <color name="red_color_picker">#ED0A3F</color>
-    <color name="red_orange_color_picker">#FF3F34</color>
-    <color name="sky_blue_color_picker">#76D7EA</color>
-    <color name="violet_color_picker">#8359A3</color>
-    <color name="yellow_color_picker">#FBE870</color>
-    <color name="yellow_green_color_picker">#C5E17A</color>
+    <!-- Story Editor -->
+    <color name="se_color_picker_0">@color/transparent</color> <!--create drawable like transparent mosaic-->
+    <color name="se_color_picker_1">@color/white</color>
+    <color name="se_color_picker_2">@color/black</color>
+    <color name="se_color_picker_3">#5395E9</color>
+    <color name="se_color_picker_4">#83BF5F</color>
+    <color name="se_color_picker_5">#F5CD6E</color>
+    <color name="se_color_picker_6">#EF9348</color>
+    <color name="se_color_picker_7">#DB565B</color>
+    <color name="se_color_picker_8">#C02A69</color>
+    <color name="se_color_picker_9">#9421B4</color>
+    <color name="se_color_picker_10">#95299D</color>
+    <color name="se_color_picker_11">#DA2F27</color>
+    <color name="se_color_picker_12">#DF8A91</color>
+    <color name="se_color_picker_13">#F8D4D4</color>
+    <color name="se_color_picker_14">#F8DCBB</color>
+    <color name="se_color_picker_15">#CA9152</color>
+    <color name="se_color_picker_16">#926641</color>
+    <color name="se_color_picker_17">#3F2526</color>
+    <color name="se_color_picker_18">#28492C</color>
+    <color name="se_color_picker_19">#D9D9D9</color>
+    <color name="se_color_picker_20">#929292</color>
+    <color name="se_color_picker_21">#646464</color>
     <color name="tool_bg">#151414</color>
     <color name="semi_black_transparent">#99000000</color>
+
+    <!-- Story Editor -->
+    <color name="seekbar_dark_app_color">#2715ce</color>
+    <color name="seekbar_light_app_color">#b81abb</color>
 
     <!--AppColors-->
     <color name="app_color">#5D2ED5</color>
@@ -42,6 +59,10 @@
     <color name="ripple">#10252525</color>
     <color name="custom_bg_status_bar">#386ce8</color>
     <color name="custom_bg_navigation_bar">#7D03F7</color>
+
+    <!-- Post Tabs -->
+    <color name="tab_dot_selected">#7D03F7</color>
+    <color name="tab_dot_default">#88888888</color>
 
     <!-- EditText Style -->
     <color name="ed_dark_border">#F2F2F2</color>
@@ -94,5 +115,27 @@
     <color name="announce_category">#DD3FBB</color>
 
     <!--Hashtags-->
-    <color name="hashtag_color">#66DAFF</color>
+    <color name="hashtag_color">#3488D5</color>
+    <color name="qr_me_link">#0198D1</color>
+    <color name="grey">#CACACA</color>
+
+    <!--Show more -->
+    <color name="colorDefaultBottomDialogBackground">#f0f0f0</color>
+    <color name="colorBottomDialogDefaultButton">#3983f1</color>
+
+    <color name="announceBottomPanel">#093E52</color>
+    <color name="announceTimeLineBgDark">#094054</color>
+
+    <color name="bg_coming_soon">#BB12485E</color>
+
+    <color name="location_black">#062A38</color>
+    <color name="location_white">#FF2222</color>
+
+    <!--For Theme Auth -->
+    <color name="dark_purple">#0C0C0C</color>
+    <color name="edit_underground">#80FFFFFF</color>
+    <color name="edit_underground_error">#FF0000</color>
+
+    <color name="main_purple">#FF976FFE</color>
+
 </resources>
