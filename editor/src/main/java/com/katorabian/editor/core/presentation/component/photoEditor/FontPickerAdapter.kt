@@ -2,15 +2,12 @@ package com.katorabian.editor.core.presentation.component.photoEditor
 
 import android.content.Context
 import android.graphics.Typeface
-import android.graphics.drawable.ColorDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.core.content.res.ResourcesCompat
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.katorabian.editor.R
 import java.util.ArrayList
 
@@ -74,7 +71,7 @@ class FontPickerAdapter internal constructor(
             ResourcesCompat.getFont(context, R.font.montserrat_italic)?.let { fontPickerColors.add(it) }
             ResourcesCompat.getFont(context, R.font.oswald)?.let { fontPickerColors.add(it) }
             ResourcesCompat.getFont(context, R.font.roboto_medium)?.let { fontPickerColors.add(it) }
-            ResourcesCompat.getFont(context, R.font.times_new_roman_italicmt)?.let { fontPickerColors.add(it) }
+            ResourcesCompat.getFont(context, R.font.times_new_roman_italic)?.let { fontPickerColors.add(it) }
             return fontPickerColors
         }
     }
