@@ -8,8 +8,8 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
+import android.util.Log
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -32,6 +32,8 @@ import androidx.core.content.PermissionChecker
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import androidx.viewpager2.widget.ViewPager2
+import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import com.google.android.material.tabs.TabLayoutMediator
 import com.katorabian.editor.R
 import com.katorabian.editor.databinding.FragmentCameraBinding
@@ -64,6 +66,7 @@ class CameraFragment : Fragment() {
             ::goTextStoryEditor
         )
     }
+    private var onPageChangeCallback: OnPageChangeCallback? = null
 
     private val args by navArgs<CameraFragmentArgs>()
 
@@ -105,6 +108,17 @@ class CameraFragment : Fragment() {
         }
         binding.ivGoGallery.setOnClickListener { findNavController().popBackStack() }
         bindViewPager()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (onPageChangeCallback == null) onPageChangeCallback = object : OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                super.onPageSelected(position)
+                if (position != CameraStoriesAdapter.VIDEO_CAMERA) endRecording()
+            }
+        }
+        onPageChangeCallback?.let { binding.vpStoriesCamera.registerOnPageChangeCallback(it) }
     }
 
     private fun bindViewPager() {
@@ -275,23 +289,42 @@ class CameraFragment : Fragment() {
                 }
             }
             .start(ContextCompat.getMainExecutor(requireActivity())) { recordEvent ->
+                fun confusedStopRecording(message: String) {
+                    recording?.close()
+                    recording = null
+                    showToast(message)
+                }
                 when (recordEvent) {
                     is VideoRecordEvent.Start -> {
                         icLaunchCamera.imageTintList = ColorStateList.valueOf(Color.RED)
                     }
                     is VideoRecordEvent.Finalize -> {
                         if (!recordEvent.hasError()) {
-                            val mediaContent =
-                                VideoMedia(0L, recordEvent.outputResults.outputUri, "", 0, "", 0)
+                            if (
+                                _binding?.vpStoriesCamera?.currentItem ==
+                                CameraStoriesAdapter.VIDEO_CAMERA
+                            ) {
+                                val mediaContent = VideoMedia(
+                                    0L, recordEvent.outputResults.outputUri,
+                                    "", 0, "", 0
+                                )
 
-                            findNavController().safeNavigate(
-                                CameraFragmentDirections
-                                    .actionCameraFragmentToVideoStoryEditorFragment(mediaContent)
-                            )
+                                findNavController().safeNavigate(
+                                    CameraFragmentDirections
+                                        .actionCameraFragmentToVideoStoryEditorFragment(mediaContent)
+                                )
+                            } else
+                                confusedStopRecording(getString(R.string.video_capture_stopped))
                         } else {
-                            recording?.close()
-                            recording = null
-                            showToast("Video capture ends with error: ${recordEvent.error}")
+                            Log.e(this::class.java.simpleName, "confusedStopRecording: ${Log.getStackTraceString(recordEvent.cause)}")
+                            confusedStopRecording(
+                                getString(
+                                    R.string.video_capture_end_with_error_arg,
+                                    recordEvent.let {
+                                        it.cause?.message?: it.error.toString()
+                                    }
+                                )
+                            )
                         }
                         icLaunchCamera.imageTintList = ColorStateList.valueOf(Color.WHITE)
                     }
@@ -300,6 +333,11 @@ class CameraFragment : Fragment() {
             }
 
 
+    }
+
+    override fun onPause() {
+        super.onPause()
+        onPageChangeCallback?.let { binding.vpStoriesCamera.unregisterOnPageChangeCallback(it) }
     }
 
     override fun onDestroyView() {

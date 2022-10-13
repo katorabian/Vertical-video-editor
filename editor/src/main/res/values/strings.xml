@@ -167,6 +167,7 @@
     <string name="create">Create</string>
     <string name="post">Post</string>
     <string name="story">Story</string>
+    <string name="stories">Stories</string>
     <string name="announce">Announce</string>
     <string name="bind_to_qr_post">Bind to QR-post</string>
 
@@ -293,6 +294,7 @@
     <string name="picture_know">I know</string>
     <string name="picture_data_null">This is empty…</string>
     <string name="next">Continue</string>
+    <string name="next2">Next</string>
     <string name="discard_edits">Discard edits?</string>
     <string name="discard_edits_alert">If you return now, the image edits will be cancelled. </string>
     <string name="discard">Discard</string>
@@ -350,6 +352,7 @@
     <string name="history">Search History</string>
 
     <string name="cancel">Cancel</string>
+    <string name="cancel2">Cancel</string>
 
     <!--Filters-->
     <string name="filters_title">Filters</string>
@@ -615,5 +618,15 @@
     <string name="qr_game_announce_title">Announce</string>
     <string name="qr_game_profile_title">Profile</string>
     <string name="error_another_username">The nickname is already occupied, please choose another one</string>
+    <string name="error_actual_stories_least_one">Choose at least one story</string>
+    <string name="actual_title">Title</string>
+    <string name="actual_add">Add</string>
+    <string name="actual_edit_cover">Edit cover</string>
+    <string name="actual">Actual</string>
     <string name="text_adjective">Text</string>
+    <string name="touch_to_enter">Touch to enter</string>
+    <string name="post_for_everyone">Post for everyone</string>
+
+    <string name="video_capture_end_with_error_arg">Video capture ends with error: %s</string>
+    <string name="video_capture_stopped">Video capture was stopped</string>
 </resources>
