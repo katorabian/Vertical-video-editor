@@ -63,7 +63,7 @@ class FontPickerAdapter internal constructor(
     companion object {
         fun getFontIcon(context: Context): List<Typeface> {
             val fontPickerColors = ArrayList<Typeface>()
-            ResourcesCompat.getFont(context, R.font.roboto_medium)?.let { fontPickerColors.add(it) }
+            ResourcesCompat.getFont(context, R.font.roboto_regular)?.let { fontPickerColors.add(it) }
             ResourcesCompat.getFont(context, R.font.cormorant_medium)?.let { fontPickerColors.add(it) }
             ResourcesCompat.getFont(context, R.font.times_new_roman_bold)?.let { fontPickerColors.add(it) }
             ResourcesCompat.getFont(context, R.font.montserrat_bold)?.let { fontPickerColors.add(it) }
