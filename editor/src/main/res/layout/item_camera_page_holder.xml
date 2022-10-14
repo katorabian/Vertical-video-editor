@@ -4,6 +4,13 @@
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/pr_indicator"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:trackColor="@color/light_theme_text_hint_color"
+        app:indicatorColor="@color/app_color" />
+
     <ImageView
         android:id="@+id/ic_launch_camera_inner"
         android:layout_width="60dp"

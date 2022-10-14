@@ -6,16 +6,18 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
-import com.katorabian.editor.databinding.IcLaunchCameraBinding
 import com.katorabian.editor.databinding.ItemCameraPageHolderBinding
 import com.katorabian.editor.databinding.ItemTextEditorHolderBinding
+import com.katorabian.editor.core.helpers.UiHelper.advVisible
+import com.katorabian.editor.presentation.callback.TimeIndicatorCallback
 import com.katorabian.editor.presentation.viewHolder.AbstractBindingViewHolder
 
 class CameraStoriesAdapter(
+    private val videoTimeCallback: TimeIndicatorCallback,
     private val makePhoto: () -> Unit,
     private val startVideoRecording: (ImageView) -> Unit,
     private val endVideoRecording: () -> Unit,
-    private val goTextStoryEditor: () -> Unit
+    private val goTextStoryEditor: () -> Unit,
 ): RecyclerView.Adapter<AbstractBindingViewHolder>() {
 
     override fun getItemViewType(position: Int): Int {
@@ -49,12 +51,27 @@ class CameraStoriesAdapter(
         var videoRecordingActive = false
 
         override fun onBind(itemPosition: Int) {
+            binding.prIndicator.advVisible(
+                if (itemPosition == PHOTO_CAMERA) null
+                else true
+            )
+
             binding.icLaunchCameraOuter.setOnClickListener {
                 when (itemPosition) {
                     PHOTO_CAMERA -> makePhoto()
                     VIDEO_CAMERA -> videoRecording()
                 }
             }
+            binding.prIndicator.max = videoTimeCallback.maxDuration.toInt()
+            videoTimeCallback
+                .setOnStartCallback { binding.prIndicator.progress = 0 }
+                .setOnEndCallback {
+                    binding.prIndicator.let { it.progress = it.max }
+                    endVideoRecording()
+                }
+                .setOnTickCallback {
+                    binding.prIndicator.progress = it.toInt()
+                }
         }
 
         private fun videoRecording() {
@@ -69,8 +86,7 @@ class CameraStoriesAdapter(
         private val binding: ItemTextEditorHolderBinding
     ): AbstractBindingViewHolder(binding.root) {
         override fun onBind(itemPosition: Int) {
-            binding.ivChangeStyle.setOnClickListener { goTextStoryEditor() }
-            binding.tvAddTextHint.setOnClickListener { goTextStoryEditor() }
+            binding.root.setOnClickListener { goTextStoryEditor() }
         }
     }
 

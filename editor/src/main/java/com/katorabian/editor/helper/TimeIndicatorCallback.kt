@@ -1,4 +1,4 @@
-package com.katorabian.editor.helper
+package com.katorabian.editor.presentation.callback
 
 import android.os.CountDownTimer
 import android.util.Log

@@ -44,6 +44,7 @@ import com.katorabian.editor.core.helpers.PresentationHelpers.requestMediaPermis
 import com.katorabian.editor.core.helpers.PresentationHelpers.safeNavigate
 import com.katorabian.editor.core.helpers.UiHelper.showToast
 import com.katorabian.editor.adapter.CameraStoriesAdapter
+import com.katorabian.editor.presentation.callback.TimeIndicatorCallback
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -60,8 +61,10 @@ class CameraFragment : Fragment() {
     private var _binding: FragmentCameraBinding? = null
     private val binding get() = _binding!!
 
+    private val videoTimerCallback by lazy { TimeIndicatorCallback(VIDEO_MAX_DURATION) }
     private val adapter by lazy {
         CameraStoriesAdapter(
+            videoTimerCallback,
             ::takePhotoDelegate, ::startRecording, ::endRecording,
             ::goTextStoryEditor
         )
@@ -294,8 +297,11 @@ class CameraFragment : Fragment() {
                     recording = null
                     showToast(message)
                 }
+
+                videoTimerCallback.createTimer()
                 when (recordEvent) {
                     is VideoRecordEvent.Start -> {
+                        videoTimerCallback.start()
                         icLaunchCamera.imageTintList = ColorStateList.valueOf(Color.RED)
                     }
                     is VideoRecordEvent.Finalize -> {
@@ -313,10 +319,13 @@ class CameraFragment : Fragment() {
                                     CameraFragmentDirections
                                         .actionCameraFragmentToVideoStoryEditorFragment(mediaContent)
                                 )
-                            } else
+                            } else {
+                                videoTimerCallback.cancel()
                                 confusedStopRecording(getString(R.string.video_capture_stopped))
+                            }
                         } else {
                             Log.e(this::class.java.simpleName, "confusedStopRecording: ${Log.getStackTraceString(recordEvent.cause)}")
+                            videoTimerCallback.cancel()
                             confusedStopRecording(
                                 getString(
                                     R.string.video_capture_end_with_error_arg,
@@ -347,5 +356,6 @@ class CameraFragment : Fragment() {
 
     companion object {
         private const val FILENAME_FORMAT = "yyyy-MM-dd-HH-mm-ss-SSS"
+        private const val VIDEO_MAX_DURATION = 15000L
     }
 }
