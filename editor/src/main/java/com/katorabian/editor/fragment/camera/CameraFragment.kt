@@ -61,6 +61,8 @@ class CameraFragment : Fragment() {
     private var _binding: FragmentCameraBinding? = null
     private val binding get() = _binding!!
 
+
+    //qwerty
     private val videoTimerCallback by lazy { TimeIndicatorCallback(VIDEO_MAX_DURATION) }
     private val adapter by lazy {
         CameraStoriesAdapter(
@@ -69,6 +71,8 @@ class CameraFragment : Fragment() {
             ::goTextStoryEditor
         )
     }
+
+
     private var onPageChangeCallback: OnPageChangeCallback? = null
 
     private val args by navArgs<CameraFragmentArgs>()
@@ -320,10 +324,12 @@ class CameraFragment : Fragment() {
                                         .actionCameraFragmentToVideoStoryEditorFragment(mediaContent)
                                 )
                             } else {
+                                //qwerty
                                 videoTimerCallback.cancel()
                                 confusedStopRecording(getString(R.string.video_capture_stopped))
                             }
                         } else {
+                            //qwerty
                             Log.e(this::class.java.simpleName, "confusedStopRecording: ${Log.getStackTraceString(recordEvent.cause)}")
                             videoTimerCallback.cancel()
                             confusedStopRecording(
