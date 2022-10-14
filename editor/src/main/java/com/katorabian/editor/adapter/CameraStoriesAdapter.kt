@@ -62,7 +62,6 @@ class CameraStoriesAdapter(
                     VIDEO_CAMERA -> videoRecording()
                 }
             }
-            //qwerty
             binding.prIndicator.max = videoTimeCallback.maxDuration.toInt()
             videoTimeCallback
                 .setOnStartCallback { binding.prIndicator.progress = 0 }

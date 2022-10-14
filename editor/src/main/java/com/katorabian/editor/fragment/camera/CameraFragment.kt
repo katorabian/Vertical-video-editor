@@ -62,7 +62,6 @@ class CameraFragment : Fragment() {
     private val binding get() = _binding!!
 
 
-    //qwerty
     private val videoTimerCallback by lazy { TimeIndicatorCallback(VIDEO_MAX_DURATION) }
     private val adapter by lazy {
         CameraStoriesAdapter(
@@ -157,6 +156,7 @@ class CameraFragment : Fragment() {
     }
 
     private fun startRecording(icLaunchCamera: ImageView) {
+        videoTimerCallback.createTimer()
         if (recording == null)
             takeVideo(icLaunchCamera)
     }
@@ -302,7 +302,6 @@ class CameraFragment : Fragment() {
                     showToast(message)
                 }
 
-                videoTimerCallback.createTimer()
                 when (recordEvent) {
                     is VideoRecordEvent.Start -> {
                         videoTimerCallback.start()
@@ -324,12 +323,10 @@ class CameraFragment : Fragment() {
                                         .actionCameraFragmentToVideoStoryEditorFragment(mediaContent)
                                 )
                             } else {
-                                //qwerty
                                 videoTimerCallback.cancel()
                                 confusedStopRecording(getString(R.string.video_capture_stopped))
                             }
                         } else {
-                            //qwerty
                             Log.e(this::class.java.simpleName, "confusedStopRecording: ${Log.getStackTraceString(recordEvent.cause)}")
                             videoTimerCallback.cancel()
                             confusedStopRecording(

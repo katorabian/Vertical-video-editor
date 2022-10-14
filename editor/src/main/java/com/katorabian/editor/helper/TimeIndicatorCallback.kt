@@ -6,7 +6,6 @@ import android.util.Log
 class TimeIndicatorCallback(
     val maxDuration: Long
 ) {
-    //qwerty
     @Volatile private var timer: CountDownTimer? = null
     var onStartCallback: (() -> Unit)? = null
     var onEndCallback: (() -> Unit)? = null
