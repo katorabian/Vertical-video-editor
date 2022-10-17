@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    tools:context="com.katorabian.editor.fragment.story_editor.ImageStoryEditorFragment">
+
+    <com.katorabian.photoeditor.PhotoEditorView
+        android:id="@+id/photoEditorView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <ImageView
+        android:id="@+id/navigate_up"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/round_dark_colorless_ripple"
+        android:contentDescription="@null"
+        android:padding="10dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="12dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_arrow_back"
+        app:tint="@color/white" />
+
+    <ImageView
+        android:id="@+id/iv_add_text"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/round_dark_colorless_ripple"
+        android:clickable="true"
+        android:contentDescription="@null"
+        android:focusable="true"
+        android:foreground="@drawable/rect_ripple"
+        android:padding="10dp"
+        app:layout_constraintStart_toEndOf="@id/navigate_up"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_baseline_text_fields_24"
+        app:tint="@color/white" />
+
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/group_text_controller"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="invisible"
+        app:constraint_referenced_ids="iv_change_gravity,iv_change_style,tv_change_style,iv_change_background,textSizeSeekbar,iv_done" />
+
+    <ImageView
+        android:id="@+id/iv_change_gravity"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/round_dark_colorless_ripple"
+        android:clickable="true"
+        android:contentDescription="@null"
+        android:focusable="true"
+        android:foreground="@drawable/rect_ripple"
+        android:padding="10dp"
+        app:layout_constraintEnd_toStartOf="@id/iv_change_style"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_baseline_menu_center"
+        app:tint="@color/white" />
+
+    <ImageView
+        android:id="@+id/iv_change_style"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/round_dark_colorless_ripple"
+        android:clickable="true"
+        android:contentDescription="@null"
+        android:focusable="true"
+        android:foreground="@drawable/rect_ripple"
+        android:padding="10dp"
+        app:layout_constraintEnd_toStartOf="@id/iv_change_background"
+        app:layout_constraintStart_toEndOf="@id/iv_change_gravity"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tv_change_style"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_alignParentTop="true"
+        android:gravity="center"
+        android:padding="1dp"
+        android:text="@string/font_example"
+        android:textColor="@color/white"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@id/iv_change_style"
+        app:layout_constraintEnd_toEndOf="@id/iv_change_style"
+        app:layout_constraintStart_toStartOf="@id/iv_change_style"
+        app:layout_constraintTop_toTopOf="@id/iv_change_style" />
+
+    <ImageView
+        android:id="@+id/iv_change_background"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/round_dark_colorless_ripple"
+        android:clickable="true"
+        android:contentDescription="@null"
+        android:focusable="true"
+        android:foreground="@drawable/rect_ripple"
+        android:padding="10dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/iv_change_style"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_baseline_text_background_24"
+        app:tint="@color/white" />
+
+    <ImageView
+        android:id="@+id/iv_done"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:clickable="true"
+        android:contentDescription="@null"
+        android:elevation="6dp"
+        android:focusable="true"
+        android:foreground="@drawable/rect_ripple"
+        android:padding="10dp"
+        app:layout_constraintBottom_toBottomOf="@id/navigate_up"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/navigate_up"
+        app:srcCompat="@drawable/ic_round_accept" />
+
+    <FrameLayout
+        android:id="@+id/fl_post_container"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:background="@color/background_primary_dark"
+        app:layout_constraintBottom_toBottomOf="parent" >
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/bt_post"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="16dp"
+            android:textSize="14sp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/post_for_everyone" />
+    </FrameLayout>
+
+    <ImageView
+        android:id="@+id/iv_audio_switcher"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/round_dark_colorless_ripple"
+        android:clickable="true"
+        android:contentDescription="@null"
+        android:focusable="true"
+        android:foreground="@drawable/rect_ripple"
+        android:padding="10dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="12dp"
+        app:layout_constraintBottom_toTopOf="@id/fl_post_container"
+        app:layout_constraintEnd_toStartOf="@id/iv_undo"
+        app:srcCompat="@drawable/ic_baseline_volume_up_24"
+        app:tint="@color/white" />
+
+    <ImageView
+        android:id="@+id/iv_undo"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/round_dark_colorless_ripple"
+        android:clickable="true"
+        android:contentDescription="@null"
+        android:focusable="true"
+        android:foreground="@drawable/rect_ripple"
+        android:padding="10dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="12dp"
+        app:layout_constraintBottom_toTopOf="@id/fl_post_container"
+        app:layout_constraintEnd_toStartOf="@id/iv_redo"
+        app:srcCompat="@drawable/ic_baseline_undo_24"
+        app:tint="@color/white" />
+
+    <ImageView
+        android:id="@+id/iv_redo"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/round_dark_colorless_ripple"
+        android:clickable="true"
+        android:contentDescription="@null"
+        android:focusable="true"
+        android:foreground="@drawable/rect_ripple"
+        android:padding="10dp"
+        app:layout_constraintBottom_toTopOf="@id/fl_post_container"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:srcCompat="@drawable/ic_baseline_redo_24"
+        app:tint="@color/white" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_text_font_picker"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
+        android:visibility="gone"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        app:layout_constraintBottom_toTopOf="@id/rv_text_color_picker"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_goneMarginBottom="80dp"
+        tools:listitem="@layout/item_font_picker"
+        tools:visibility="visible" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_text_color_picker"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
+        android:visibility="gone"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        app:layout_constraintBottom_toTopOf="@id/iv_redo"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:layout_height="wrap_content"
+        tools:listitem="@layout/item_color_picker"
+        tools:visibility="visible" />
+
+    <ProgressBar
+        android:id="@+id/pbLoading"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <com.katorabian.editor.core.presentation.component.vertical_seek_bar.VerticalSeekBar
+        android:id="@+id/textSizeSeekbar"
+        android:layout_width="wrap_content"
+        android:layout_height="200dp"
+        android:value="10"
+        android:valueFrom="5"
+        android:valueTo="100"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:thumbColor="@color/app_color"
+        app:trackColor="@color/white" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

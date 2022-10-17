@@ -15,6 +15,7 @@ import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
@@ -65,7 +66,7 @@ class VideoStoryEditorFragment : Fragment() {
 
     var withAudio = true
 
-    private var imageEditorHelper: ImageEditorHelper? = ImageEditorHelper(this, ::done)
+    private var imageEditorHelper: ImageEditorHelper? = ImageEditorHelper(this, ::done, ::switchAudio)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -282,14 +283,15 @@ class VideoStoryEditorFragment : Fragment() {
             hideSoftKeyboard()
             goBack()
         }
-        binding.ivAudioSwitcher.setOnClickListener {
-            withAudio = !withAudio
-            playerManager.switchAudio(withAudio)
-            binding.ivAudioSwitcher.setImageResource(
-                if (withAudio) R.drawable.ic_baseline_volume_up_24
-                else R.drawable.ic_baseline_volume_mute_24
-            )
-        }
+    }
+
+    private fun switchAudio(audioSwitcher: ImageView) {
+        withAudio = !withAudio
+        playerManager.switchAudio(withAudio)
+        audioSwitcher.setImageResource(
+            if (withAudio) R.drawable.ic_baseline_volume_up_24
+            else R.drawable.ic_baseline_volume_mute_24
+        )
     }
 
     private fun retrieveMediaData(file: File, context: Context) {
