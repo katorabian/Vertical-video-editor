@@ -87,7 +87,7 @@ class ImageStoryEditorFragment : Fragment() {
                             val bitmap = decodeBitmapFile(file) ?: return@post
                             imageEditorHelper?.addBitmapmPhotoEditor(bitmap)
                         } ?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
-                        imageEditorHelper?.addTextView()
+//                        imageEditorHelper?.addTextView()
                     }
                 }
             },

@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
@@ -34,11 +35,6 @@ import com.katorabian.editor.presentation.extension.showMessage
 import com.katorabian.editor.presentation.helpers.ImageEditorHelper
 import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.photoeditor.PlayerManager
-import wseemann.media.FFmpegMediaMetadataRetriever
-import wseemann.media.FFmpegMediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT
-import wseemann.media.FFmpegMediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION
-import wseemann.media.FFmpegMediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH
-import wseemann.media.FFmpegMediaMetadataRetriever.OPTION_CLOSEST_SYNC
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -232,7 +228,7 @@ class VideoStoryEditorFragment : Fragment() {
                                 binding.root.setBackgroundColor(averageColor)
 //                            mPhotoEditor.addVideo(playerManager, video.uri)
                                 binding.frameEditorLoadScreen.advVisible(null)
-                                imageEditorHelper?.addTextView()
+//                                imageEditorHelper?.addTextView()
                             }
                                 ?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
 
@@ -298,17 +294,21 @@ class VideoStoryEditorFragment : Fragment() {
 
     private fun retrieveMediaData(file: File, context: Context) {
         if (!file.exists()) return
-        val retriever = FFmpegMediaMetadataRetriever()
+        val retriever = MediaMetadataRetriever()
         retriever.setDataSource(context, Uri.parse(file.absolutePath))
 
         averageColor = retriever
-            .getFrameAtTime(0, OPTION_CLOSEST_SYNC)
+            .getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
             ?.getDominantColor()
             ?: Color.WHITE
-        mediaWidth = retriever.extractMetadata(METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
-        mediaHeight = retriever.extractMetadata(METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
+        mediaWidth = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
+            ?.toIntOrNull() ?: 0
+        mediaHeight = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
+            ?.toIntOrNull() ?: 0
 
-        val metaAngle = retriever.extractMetadata(METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
+        val metaAngle =
+            retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)
+                ?.toIntOrNull() ?: 0
         if (metaAngle == 90 || metaAngle == 270) {
             mediaWidth = mediaHeight.also {
                 mediaHeight = mediaWidth
