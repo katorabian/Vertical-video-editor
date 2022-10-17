@@ -9,13 +9,13 @@
     android:clipToPadding="false"
     tools:context="com.katorabian.editor.fragment.story_editor.VideoStoryEditorFragment">
 
-    <TextureView
-        android:id="@+id/texture_video"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_gravity="center"
-        android:clickable="false"
-        android:focusable="false" />
+<!--    <TextureView-->
+<!--        android:id="@+id/texture_video"-->
+<!--        android:layout_width="match_parent"-->
+<!--        android:layout_height="match_parent"-->
+<!--        android:layout_gravity="center"-->
+<!--        android:clickable="false"-->
+<!--        android:focusable="false" />-->
 
     <FrameLayout
         android:id="@+id/frame_editor_load_screen"

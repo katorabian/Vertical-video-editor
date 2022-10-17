@@ -1,6 +1,7 @@
 package com.katorabian.photoeditor
 
 import android.net.Uri
+import android.util.Log
 import android.view.TextureView
 import android.view.View
 
@@ -22,6 +23,7 @@ internal class VideoSticker(
 ) {
     private var textureView: TextureView? = null
     fun buildView(playerManager: PlayerManager, videoUri: Uri) {
+        Log.d("Video", "buildView")
         textureView?.let {
             playerManager.bindTextureViewWithVideo(
                 it,

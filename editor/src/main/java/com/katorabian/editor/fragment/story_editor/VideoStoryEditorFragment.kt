@@ -1,15 +1,13 @@
 package com.katorabian.editor.fragment.story_editor
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Rect
+import android.graphics.*
 import android.media.MediaMetadataRetriever
+import android.media.MediaMetadataRetriever.*
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.TextureView
 import android.view.View
@@ -19,6 +17,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
@@ -36,6 +35,7 @@ import com.katorabian.editor.presentation.extension.showMessage
 import com.katorabian.editor.presentation.helpers.ImageEditorHelper
 import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.photoeditor.PlayerManager
+import kotlinx.coroutines.*
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -85,19 +85,15 @@ class VideoStoryEditorFragment : Fragment() {
     private fun done(photoEditorView: PhotoEditorView) {
         showStateLoading()
         binding.frameEditorLoadScreen.advVisible(true)
-        getVideoView()?.let {
-//                (getVideoView()?.parent?.parent as ViewGroup).let {
-//                    showMessage("rotation ${it.rotation}, scale ${it.scaleX}:${it.scaleY}")
-//                    videoAngle = it.rotation
+//        getVideoView()?.let {
+        (getVideoView()?.parent?.parent as ViewGroup).let {
+//                showMessage("rotation ${it.rotation}, scale ${it.scaleX}:${it.scaleY}")
+            videoAngle = it.rotation
             videoScale = it.scaleX
             videoViewWidth = it.measuredWidth
             videoViewHeight = it.measuredHeight
-            videoXcoord =
-                it.findViewById<FrameLayout>(com.katorabian.photoeditor.R.id.video_frame_root)?.x
-                    ?: 0F
-            videoYcoord =
-                it.findViewById<FrameLayout>(com.katorabian.photoeditor.R.id.video_frame_root)?.y
-                    ?: 0F
+            videoXcoord = it.x
+            videoYcoord = it.y
         }
 
         val canvas = Canvas(bitmapBackground)
@@ -130,6 +126,8 @@ class VideoStoryEditorFragment : Fragment() {
                 file.absolutePath,
                 binding.root.width,
                 binding.root.height,
+//                videoXcoord.toInt(),
+//                videoYcoord.toInt(),
                 videoViewWidth,
                 videoViewHeight,
                 mediaWidth,
@@ -199,66 +197,59 @@ class VideoStoryEditorFragment : Fragment() {
 
         imageEditorHelper?.setImageBinding(binding.imageEditor)
 
-        playerManager.bindTextureViewWithVideo(
-            binding.textureVideo,
-            video.uri,
-            false,
-            PlayerManager.ScaleType.FIT_CENTER
-        )
-
+        binding.frameEditorLoadScreen.advVisible(true)
         requestStoragePermission(
             success = {
-                binding.root.post {
-                    activity?.runOnUiThread {
-                        try {
-                            sourceFileCopy(
-                                context ?: return@runOnUiThread,
-                                video.uri,
-                                "sourceFileCopy"
+                    binding.root.post {
+                        activity?.runOnUiThread {
+                            try {
+                                sourceFileCopy(
+                                    context ?: return@runOnUiThread,
+                                    video.uri,
+                                    "sourceFileCopy"
                                 )?.let {
-                                retrieveMediaData(it, binding.root.context)
-                                videoSrcPath = it.absolutePath
-                                videoSrcFile = it
-                                bitmapBackground = Bitmap.createBitmap(
-                                    binding.root.measuredWidth,
-                                    binding.root.measuredHeight,
-                                    Bitmap.Config.ARGB_8888
-                                )
-                                Canvas(bitmapBackground).drawColor(Color.TRANSPARENT)
-                                imageEditorHelper?.addBitmapPhotoEditorView(bitmapBackground)
-                                binding.root.setBackgroundColor(averageColor)
-//                            mPhotoEditor.addVideo(playerManager, video.uri)
-                                binding.frameEditorLoadScreen.advVisible(null)
-//                                imageEditorHelper?.addTextView()
-                            }
-                                ?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
+                                    retrieveMediaData(it, binding.root.context)
+                                    videoSrcPath = it.absolutePath
+                                    videoSrcFile = it
+                                    bitmapBackground = Bitmap.createBitmap(
+                                        binding.root.measuredWidth,
+                                        binding.root.measuredHeight,
+                                        Bitmap.Config.ARGB_8888
+                                    )
+                                    Canvas(bitmapBackground).drawColor(Color.TRANSPARENT)
+                                    imageEditorHelper?.addBitmapPhotoEditorView(bitmapBackground)
+                                    binding.root.setBackgroundColor(averageColor)
+                                    Log.d("Video", "onViewCreated")
+                                    imageEditorHelper?.mPhotoEditor?.addVideo(
+                                        playerManager,
+                                        video.uri
+                                    )
+//                                    imageEditorHelper?.addTextView()
+                                    binding.frameEditorLoadScreen.advVisible(null)
+                                }
+                                    ?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
 
 
-                            /*
-                                    var videoView: TextureView? = null
-                                    CoroutineScope(Dispatchers.Default).launch {
-                                        do {
-                                            withContext(Dispatchers.Main) {
-                                                videoView = mPhotoEditor.getVideoView()
-                                                if (videoView != null && mediaHeight != 0) {
-                                                    videoView!!.updateLayoutParams<FrameLayout.LayoutParams> {
-                                                        height = videoView!!.measuredWidth / mediaWidth * mediaHeight
-                                                        Log.e("qweq: height", "$height")
-                                                        Log.e("qweq: videoView!!.measuredWidth", "${videoView!!.measuredWidth}")
-                                                        Log.e("qweq: mediaWidth", "$mediaWidth")
-                                                        Log.e("qweq: mediaHeight",  "$mediaHeight")
-                                                    }
-                                                    binding.frameEditorLoadScreen.advVisible(null)
+                                var videoView: TextureView?
+                                CoroutineScope(Dispatchers.Default).launch {
+                                    do {
+                                        withContext(Dispatchers.Main) {
+                                            videoView = getVideoView()
+                                            if (videoView != null && mediaHeight != 0) {
+                                                videoView!!.updateLayoutParams<FrameLayout.LayoutParams> {
+                                                    height =
+                                                        (videoView!!.measuredWidth.toFloat() / mediaWidth * mediaHeight).toInt()
                                                 }
-                                                videoView
-                                            }?: run {
-                                                delay(100)
+                                                binding.frameEditorLoadScreen.advVisible(null)
                                             }
-                                        } while (videoView == null)
-                                    }
-                            */
+                                            videoView
+                                        } ?: run {
+                                            delay(100)
+                                        }
+                                    } while (videoView == null)
+                                }
 
-                        } catch (e: java.lang.Exception) {
+                            } catch (e: java.lang.Exception) {
                                 findNavController().popBackStack()
                             }
                         }
@@ -274,8 +265,8 @@ class VideoStoryEditorFragment : Fragment() {
     }
 
     private fun getVideoView(): TextureView? {
-//        return mPhotoEditor.getVideoView()
-        return _binding?.textureVideo
+        return imageEditorHelper?.mPhotoEditor?.getVideoView()
+//        return _binding?.textureVideo
     }
 
     private fun setOnClickListeners() {
@@ -300,17 +291,13 @@ class VideoStoryEditorFragment : Fragment() {
         retriever.setDataSource(context, Uri.parse(file.absolutePath))
 
         averageColor = retriever
-            .getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+            .getFrameAtTime(0, OPTION_CLOSEST_SYNC)
             ?.getDominantColor()
             ?: Color.WHITE
-        mediaWidth = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
-            ?.toIntOrNull() ?: 0
-        mediaHeight = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
-            ?.toIntOrNull() ?: 0
+        mediaWidth = retriever.extractMetadata(METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
+        mediaHeight = retriever.extractMetadata(METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
 
-        val metaAngle =
-            retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)
-                ?.toIntOrNull() ?: 0
+        val metaAngle = retriever.extractMetadata(METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
         if (metaAngle == 90 || metaAngle == 270) {
             mediaWidth = mediaHeight.also {
                 mediaHeight = mediaWidth
@@ -334,8 +321,10 @@ class VideoStoryEditorFragment : Fragment() {
         var top = 0F
         while (view != from) {
             top += view.y
+            Log.d("vidx", this::class.java.simpleName + "y+= ${view.y}")
             view = view.parent as View
         }
+        Log.d("vidx", this::class.java.simpleName + "top+= ${top} + ${height / 2}")
         return top + (height / 2)
     }
 
