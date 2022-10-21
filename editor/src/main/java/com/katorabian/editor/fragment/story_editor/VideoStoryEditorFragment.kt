@@ -92,8 +92,8 @@ class VideoStoryEditorFragment : Fragment() {
             videoScale = it.scaleX
             videoViewWidth = it.measuredWidth
             videoViewHeight = it.measuredHeight
-            videoXcoord = it.x
-            videoYcoord = it.y
+            videoXcoord = it.getLeftCenterOffsetRecursively(binding.root)
+            videoYcoord = it.getTopCenterOffsetRecursively(binding.root)
         }
 
         val canvas = Canvas(bitmapBackground)
@@ -114,7 +114,7 @@ class VideoStoryEditorFragment : Fragment() {
 
         textStickersMetadata.add(
             StoryVideoEditorStickerMetaData(
-                bitmapBackground.storeLocal(0).absolutePath,
+                bitmapBackground.storeSticker(0).absolutePath,
                 0, 0, 0f, 0f
             )
         )
@@ -123,11 +123,18 @@ class VideoStoryEditorFragment : Fragment() {
         videoSrcFile?.let { file ->
             StoryVideoEditorRxFFmpegServiceManager.newIntent(
                 context,
+                Bitmap.createBitmap(
+                    binding.root.width,
+                    binding.root.height,
+                    Bitmap.Config.ARGB_8888
+                ).also {
+                    Canvas(it).drawColor(averageColor)
+                }.storePngImage("storyBackground.png").absolutePath,
                 file.absolutePath,
                 binding.root.width,
                 binding.root.height,
-//                videoXcoord.toInt(),
-//                videoYcoord.toInt(),
+                videoXcoord.toInt(),
+                videoYcoord.toInt(),
                 videoViewWidth,
                 videoViewHeight,
                 mediaWidth,
@@ -206,7 +213,7 @@ class VideoStoryEditorFragment : Fragment() {
                                 sourceFileCopy(
                                     context ?: return@runOnUiThread,
                                     video.uri,
-                                    "sourceFileCopy"
+                                    "sourceFileCopy.mp4"
                                 )?.let {
                                     retrieveMediaData(it, binding.root.context)
                                     videoSrcPath = it.absolutePath
@@ -395,11 +402,15 @@ class VideoStoryEditorFragment : Fragment() {
     }
      */
 
-    private fun Bitmap.storeLocal(bitmapNumber: Int): File {
+    private fun Bitmap.storeSticker(bitmapNumber: Int): File {
+        return storePngImage("sticker$bitmapNumber.png")
+    }
+
+    private fun Bitmap.storePngImage(fileName: String): File {
         val file = File(
-            context?.filesDir?:
-            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
-            "sticker$bitmapNumber.png"
+            context?.filesDir
+                ?: Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
+            fileName
         ).apply {
             parentFile?.mkdirs()
             deleteOnExit()
