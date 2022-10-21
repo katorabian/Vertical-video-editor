@@ -57,8 +57,8 @@ class VideoStoryEditorFragment : Fragment() {
 
     private var videoAngle = 0F
     private var videoScale = 0F
-    private var videoViewWidth = 0
-    private var videoViewHeight = 0
+    private var videoViewWidth = 0F
+    private var videoViewHeight = 0F
     private var mediaWidth = 0
     private var mediaHeight = 0
     private var videoXcoord = 0F
@@ -90,8 +90,8 @@ class VideoStoryEditorFragment : Fragment() {
 //                showMessage("rotation ${it.rotation}, scale ${it.scaleX}:${it.scaleY}")
             videoAngle = it.rotation
             videoScale = it.scaleX
-            videoViewWidth = it.measuredWidth
-            videoViewHeight = it.measuredHeight
+            videoViewWidth = it.measuredWidth.toFloat()
+            videoViewHeight = it.measuredHeight.toFloat()
             val videoRect = Rect()
             (it as View).getHitRect(videoRect)
             videoXcoord = videoRect.exactCenterX()
@@ -135,8 +135,8 @@ class VideoStoryEditorFragment : Fragment() {
                 file.absolutePath,
                 binding.root.width,
                 binding.root.height,
-                videoXcoord.toInt(),
-                videoYcoord.toInt(),
+                videoXcoord,
+                videoYcoord,
                 videoViewWidth,
                 videoViewHeight,
                 mediaWidth,
