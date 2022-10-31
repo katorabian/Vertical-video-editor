@@ -67,6 +67,7 @@ class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
             height: Int
         ) {
             try {
+                Log.d("Video", "onSurfaceTextureAvailable")
                 getFreePlayer(tv).apply {
                     if (cover) {
                         setDataSource("${uri}_cover")
@@ -80,6 +81,7 @@ class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
                         setVideoScalingMode(MediaCodec.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING)
                     }
                     setOnPreparedListener {
+                        Log.d("Video", "setOnPreparedListener")
                         val matrix = getMatrix(
                             width,
                             height,
@@ -91,12 +93,14 @@ class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
                         start()
                     }
                     setOnErrorListener { _, _, _ ->
+                        Log.d("Video", "setOnErrorListener")
                         tv.visibility = View.INVISIBLE
                         true
                     }
                     prepareAsync()
                 }
             } catch (e: java.lang.Exception) {
+                Log.d("Video", "onSurfaceTextureAvailable ERROR")
                 free(tv)
             }
         }
@@ -173,6 +177,7 @@ class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
                     scaleX = 1F
                 }
             }
+            ScaleType.WITHOUT_TRANSFORM -> return Matrix()
         }
 
         val matrix = Matrix()
@@ -182,7 +187,8 @@ class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
 
     enum class ScaleType {
         CENTER_CROP,
-        FIT_CENTER
+        FIT_CENTER,
+        WITHOUT_TRANSFORM
     }
 
 }

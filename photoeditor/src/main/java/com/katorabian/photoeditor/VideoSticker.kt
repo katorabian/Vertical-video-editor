@@ -29,7 +29,7 @@ internal class VideoSticker(
                 it,
                 videoUri,
                 false,
-                PlayerManager.ScaleType.CENTER_CROP
+                PlayerManager.ScaleType.WITHOUT_TRANSFORM
             )
         }
     }

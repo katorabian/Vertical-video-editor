@@ -42,11 +42,7 @@ import com.katorabian.editor.presentation.extension.showMessage
 import com.katorabian.editor.presentation.helpers.ImageEditorHelper
 import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.photoeditor.PlayerManager
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -219,62 +215,10 @@ class VideoStoryEditorFragment : Fragment() {
                 binding.root.post {
                     activity?.runOnUiThread {
                         kotlin.runCatching {
-                            sourceFileCopy(
-                                context ?: return@runOnUiThread,
-                                video.uri,
-                                "sourceFileCopy.mp4"
-                            )?.let {
-                                retrieveMediaData(it, binding.root.context)
-                                videoSrcPath = it.absolutePath
-                                videoSrcFile = it
-                                bitmapBackground = Bitmap.createBitmap(
-                                    binding.root.measuredWidth,
-                                    binding.root.measuredHeight,
-                                    Bitmap.Config.ARGB_8888
-                                )
-                                Canvas(bitmapBackground).drawColor(Color.TRANSPARENT)
-                                imageEditorHelper?.addBitmapPhotoEditorView(bitmapBackground)
-                                binding.root.setBackgroundColor(averageColor)
-                                Log.d("Video", "onViewCreated")
-                                imageEditorHelper?.mPhotoEditor?.addVideo(
-                                    playerManager,
-                                    video.uri
-                                )
-                                binding.frameEditorLoadScreen.advVisible(null)
-                            }?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
-                            var videoView: TextureView?
-                            CoroutineScope(Dispatchers.Default).launch {
-                                do {
-                                    withContext(Dispatchers.Main) {
-                                        videoView = getVideoView()
-                                        if (videoView != null && mediaHeight != 0) {
-                                            videoView!!.updateLayoutParams<FrameLayout.LayoutParams> {
-//                                                height =
-//                                                    (videoView!!.measuredWidth.toFloat() / mediaWidth * mediaHeight).toInt()
-                                                val viewRatio =
-                                                    videoView!!.measuredWidth.toFloat() / videoView!!.measuredHeight.toFloat()
-                                                val videoRatio =
-                                                    mediaWidth.toFloat() / mediaHeight.toFloat()
-
-                                                val scaleY =
-                                                    if (viewRatio > videoRatio) viewRatio / videoRatio
-                                                    else 1.0f //экран шире
-                                                val scaleX =
-                                                    if (viewRatio <= videoRatio) videoRatio / viewRatio
-                                                    else 1.0f //видос шире
-
-                                                height = (videoView!!.measuredHeight.toFloat() / scaleX).toInt()
-                                                width = (videoView!!.measuredWidth.toFloat() / scaleY).toInt()
-                                            }
-                                            binding.frameEditorLoadScreen.advVisible(null)
-                                        }
-                                        videoView
-                                    } ?: run {
-                                        delay(100)
-                                    }
-                                } while (videoView == null)
-                            }
-
+                            context?.let {
+                                prepareScreenAndEditor(it) //main initializing
+                                resizeVideoView() //texture resizing
+                            }?: throw RuntimeException()
                         }.getOrElse {
                             showToast(getString(R.string.failed_to_access_media_file))
                             findNavController().popBackStack()
@@ -288,6 +232,65 @@ class VideoStoryEditorFragment : Fragment() {
                 findNavController().popBackStack()
             }
         )
+    }
+
+    private fun prepareScreenAndEditor(context: Context) {
+        sourceFileCopy(
+            context,
+            video.uri,
+            "sourceFileCopy.mp4"
+        )?.let {
+            retrieveMediaData(it, binding.root.context)
+            videoSrcPath = it.absolutePath
+            videoSrcFile = it
+            bitmapBackground = Bitmap.createBitmap(
+                binding.root.measuredWidth,
+                binding.root.measuredHeight,
+                Bitmap.Config.ARGB_8888
+            )
+            Canvas(bitmapBackground).drawColor(Color.TRANSPARENT)
+            imageEditorHelper?.addBitmapPhotoEditorView(bitmapBackground)
+            binding.root.setBackgroundColor(averageColor)
+            Log.d("Video", "onViewCreated")
+            imageEditorHelper?.mPhotoEditor?.addVideo(
+                playerManager,
+                video.uri
+            )
+            binding.frameEditorLoadScreen.advVisible(null)
+        } ?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
+    }
+
+    private fun resizeVideoView() {
+        var videoView: TextureView?
+        CoroutineScope(Dispatchers.Default).launch {
+            do {
+                withContext(Dispatchers.Main) {
+                    videoView = getVideoView()
+                    if (videoView != null && mediaHeight != 0) {
+                        videoView!!.updateLayoutParams<FrameLayout.LayoutParams> {
+                            val viewRatio =
+                                videoView!!.measuredWidth.toFloat() / videoView!!.measuredHeight.toFloat()
+                            val videoRatio =
+                                mediaWidth.toFloat() / mediaHeight.toFloat()
+
+                            val scaleX =
+                                if (viewRatio > videoRatio) viewRatio / videoRatio
+                                else 1.0f //экран шире
+                            val scaleY =
+                                if (viewRatio <= videoRatio) videoRatio / viewRatio
+                                else 1.0f //видос шире
+
+                            width = (videoView!!.measuredWidth.toFloat() / scaleX).toInt()
+                            height = (videoView!!.measuredHeight.toFloat() / scaleY).toInt()
+                        }
+                        binding.frameEditorLoadScreen.advVisible(null)
+                    }
+                    videoView
+                } ?: run {
+                    delay(100)
+                }
+            } while (videoView == null)
+        }
     }
 
     private fun getVideoView(): TextureView? = imageEditorHelper?.mPhotoEditor?.getVideoView()
