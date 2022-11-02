@@ -14,22 +14,22 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.RequiresPermission
+import androidx.core.net.toUri
 import androidx.core.view.children
 import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.R
+import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStoragePermission
 import com.katorabian.editor.databinding.FragmentImageStoryEditorBinding
 import com.katorabian.editor.core.helpers.BitmapHelper.rotate
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
-import com.katorabian.editor.core.helpers.PresentationHelpers.requestStoragePermission
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColorByUri
 import com.katorabian.editor.core.helpers.UiHelper.showToast
 import com.katorabian.editor.presentation.activity.CreaterPost
 import com.katorabian.editor.presentation.extension.hideSoftKeyboard
-import com.katorabian.editor.presentation.helpers.ImageEditorHelper
 import com.yalantis.ucrop.util.BitmapLoadUtils
 import com.katorabian.photoeditor.PhotoEditorView
 import java.io.BufferedOutputStream
@@ -76,16 +76,15 @@ class ImageStoryEditorFragment : Fragment() {
 
                 binding.root.post {
                     _binding?.root?.apply {
-                        averageColor = getDominantColorByUri(binding.root.context, image.uri)
-                        bitmapBackground = Bitmap.createBitmap(
-                            measuredWidth, measuredHeight, Bitmap.Config.ARGB_8888
-                        )
-                        Canvas(bitmapBackground).drawColor(averageColor)
-                        imageEditorHelper?.addBitmapPhotoEditorView(bitmapBackground)
-
                         sourceFileCopy(context, image.uri, "sourceFileCopy")?.let { file ->
+                            averageColor = getDominantColorByUri(binding.root.context, file.toUri())
+                            bitmapBackground = Bitmap.createBitmap(
+                                measuredWidth, measuredHeight, Bitmap.Config.ARGB_8888
+                            )
+                            Canvas(bitmapBackground).drawColor(averageColor)
+                            imageEditorHelper?.setPhotoEditorBackground(bitmapBackground)
                             val bitmap = decodeBitmapFile(file) ?: return@post
-                            imageEditorHelper?.addBitmapmPhotoEditor(bitmap)
+                            imageEditorHelper?.addImageSticker(bitmap)
                         } ?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
 //                        imageEditorHelper?.addTextView()
                     }
@@ -125,7 +124,7 @@ class ImageStoryEditorFragment : Fragment() {
 
         val fos = FileOutputStream(file)
         val bos = BufferedOutputStream(fos)
-        bitmapBackground.compress(Bitmap.CompressFormat.PNG, 75, bos)
+        bitmapBackground.compress(Bitmap.CompressFormat.PNG, 25, bos)
         bos.flush()
         bos.close()
 
@@ -165,6 +164,9 @@ class ImageStoryEditorFragment : Fragment() {
 
     private fun handleView(it: View, canvas: Canvas, paint: Paint) {
         val tvContainer = it.parent.parent as ViewGroup
+
+        if (tvContainer.width <= 0 || tvContainer.height <= 0)
+            return
 
         val bitmapView = Bitmap.createBitmap(
             tvContainer.width,

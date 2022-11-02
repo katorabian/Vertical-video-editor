@@ -1,16 +1,9 @@
 package com.katorabian.editor.fragment.story_editor
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Rect
+import android.graphics.*
 import android.media.MediaMetadataRetriever
-import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT
-import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION
-import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH
-import android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC
+import android.media.MediaMetadataRetriever.*
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
@@ -29,7 +22,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.R
-import com.katorabian.editor.common.utils.file.PermissionsExtensions.requestStoragePermission
+import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStoragePermission
 import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
 import com.katorabian.editor.model.entity.StoryVideoEditorStickerMetaData
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
@@ -39,7 +32,6 @@ import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
 import com.katorabian.editor.core.helpers.UiHelper.showToast
 import com.katorabian.editor.presentation.extension.hideSoftKeyboard
 import com.katorabian.editor.presentation.extension.showMessage
-import com.katorabian.editor.presentation.helpers.ImageEditorHelper
 import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.photoeditor.PlayerManager
 import kotlinx.coroutines.*
@@ -149,7 +141,7 @@ class VideoStoryEditorFragment : Fragment() {
                 videoAngle,
                 averageColor,
                 withAudio,
-                textStickersMetadata.toTypedArray()
+                convert(textStickersMetadata)
             ).also {
                 ContextCompat.startForegroundService(context, it)
             }
@@ -162,6 +154,15 @@ class VideoStoryEditorFragment : Fragment() {
             }, 500)
         } ?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
     }
+
+    fun <T> convert(arr: List<T>): ArrayList<T> {
+        val list: ArrayList<T> = ArrayList()
+        for (i in arr) {
+            list.add(i)
+        }
+        return list
+    }
+
 
     private fun handleView(it: View, canvas: Canvas, paint: Paint) {
         val tvContainer = it.parent.parent as ViewGroup
@@ -249,7 +250,7 @@ class VideoStoryEditorFragment : Fragment() {
                 Bitmap.Config.ARGB_8888
             )
             Canvas(bitmapBackground).drawColor(Color.TRANSPARENT)
-            imageEditorHelper?.addBitmapPhotoEditorView(bitmapBackground)
+            imageEditorHelper?.setPhotoEditorBackground(bitmapBackground)
             binding.root.setBackgroundColor(averageColor)
             Log.d("Video", "onViewCreated")
             imageEditorHelper?.mPhotoEditor?.addVideo(
