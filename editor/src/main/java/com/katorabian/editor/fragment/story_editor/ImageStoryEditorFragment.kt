@@ -51,8 +51,9 @@ class ImageStoryEditorFragment : Fragment() {
 
     @SuppressLint("MissingPermission")
     // Permission ViewCreated
-    private fun done(photoEditorView: PhotoEditorView) {
+    private fun done(photoEditorView: PhotoEditorView): Boolean {
         saveImage(photoEditorView)
+        return true
     }
 
     override fun onCreateView(

@@ -4,7 +4,6 @@
     <string name="online" translatable="false">online</string>
     <string name="default_notification_channel_id" translatable="false">Default channel</string>
     <string name="today">Today</string>
-
     <string name="hyphen" translatable="false">-</string>
 
 
@@ -20,6 +19,10 @@
     <string name="to_login">Login</string>
     <string name="to_logout">Logout</string>
     <string name="to_sign_up">Sign up</string>
+    <string name="sign_up">Sign up</string>
+    <string name="password_recovery">Password\nrecovery</string>
+    <string name="password_recovery_part1">Password</string>
+    <string name="password_recovery_part2">recovery</string>
     <string name="sign_in_error">Sign in error</string>
     <string name="forgot_login_details_ask">Forgot password?</string>
     <string name="forgot_login_details_ask_new">Forgot your login details?</string>
@@ -36,9 +39,10 @@
     <string name="continue_">Continue</string>
     <string name="code_hidden_4_sym" translatable="false">****</string>
     <string name="phone_example" translatable="false">+7 913 456 78 90</string>
+    <string name="edit_user_phone_example" translatable="false">(913) 456-78-90</string>
     <string name="timer_0" translatable="false">00:00</string>
     <string name="not_found_google">Google play services not found</string>
-    <string name="timer_arg" translatable="false">"00:%02d"</string>
+    <string name="timer_arg" translatable="false">"%1$s:%2$s"</string>
     <string name="or_signup_with">Or sign up with:</string>
 
 
@@ -53,8 +57,11 @@
     <string name="second_name">Second name</string>
     <string name="first_name">First name</string>
     <string name="full_name">First name and Second name</string>
+    <string name="enter_full_name">Enter first name and last name</string>
     <string name="save_changes">Save changes</string>
+    <string name="further">Further</string>
     <string name="skip">Skip</string>
+    <string name="edit_personal_info">Editing personal information</string>
     <string name="coming_soon">Coming soon</string>
     <string name="change_profile_picture">Change profile picture</string>
     <string name="background_image">Background image</string>
@@ -66,6 +73,7 @@
     <string name="nav_profile_label">Profile</string>
     <string name="career">career</string>
     <string name="edit_profile">Edit profile</string>
+    <string name="age">Age</string>
     <string name="my_qr">My QR</string>
     <string name="posts">Posts</string>
     <string name="location_sample">Novosibirskaya obl, Novosibirsk,</string>
@@ -84,10 +92,17 @@
     <string name="safety">Safety</string>
     <string name="cache_and_mobile_data">Cache and mobile data</string>
     <string name="help">Help</string>
+    <string name="indicate_personal_info">Enter your personal information.\nThis information will not be shown on your public profile</string>
     <string name="report_a_bug">Report a bug</string>
     <string name="policy">Policy</string>
     <string name="options_info">Information</string>
     <string name="back">Back</string>
+    <string name="personal_info">Personal information</string>
+    <string name="sex">Sex</string>
+    <string name="sex_male">Male</string>
+    <string name="sex_female">Female</string>
+    <string name="age_example">25 y.o.</string>
+    <string name="email_wrong">Invalid email entered</string>
     <string name="ellipsize_more"> more ▼</string>
     <string name="ellipsize_less"> less ▲</string>
     <string name="accept_follow">Accept follow request</string>
@@ -161,7 +176,8 @@
     </plurals>
     <string name="just_now">just now</string>
     <string name="share">Share</string>
-    <string name="you_dont_have_any_posts">You don\'t have any posts yet.\nMake your first post</string>
+    <string name="you_dont_have_any_posts">You don\'t have any publications yet</string>
+    <string name="you_dont_have_any_announces">You don\'t have any announcements yet</string>
 
     <!-- Popup Post -->
     <string name="create">Create</string>
@@ -311,6 +327,7 @@
     <!--Item Announce-->
     <string name="item_edit">Edit</string>
     <string name="item_delete">Delete</string>
+    <string name="item_delete_hightlight">Delete current</string>
     <string name="actions">Actions</string>
     <string name="likes_arg">Likes: %d</string>
 
@@ -497,6 +514,7 @@
 
     <!-- Maps -->
     <string name="sorry_no_permission">Sorry, but then you won\'t be able to specify the location</string>
+    <string name="sorry_no_permission_show">Sorry, but then you won\'t be able to see your location</string>
     <string name="noAdress">The address is not defined</string>
     <string name="maps_hint">Choose a venue</string>
     <string name="feature_future_camera">The function video capture to stories and editing will appear in the near future</string>
@@ -514,12 +532,13 @@
     <string name="error_save_photo">An error occurred while saving the photo</string>
     <string name="error_save_photo_in_video_folder">You cannot save photos to folders intended for video files</string>
     <string name="views_arg">Views: %d</string>
+    <string name="add_post_to_your_story">Add post to your story</string>
 
     <!-- Account popup -->
     <string name="delete_account">Delete my account</string>
 
     <!-- QR Game -->
-    <string name="editor_start_game">Start the game</string>
+    <string name="editor_start_game">Share the location</string>
     <string name="editor_stop_game">Stop the game</string>
     <string name="save_photo_default_folder">The photo is saved in the catalog %1$s</string>
     <string name="enter_message">Enter message</string>
@@ -593,9 +612,16 @@
     <string name="success_save">The data has been saved successfully!</string>
     <string name="please_wait">Another video story is being processed, please wait until the end and start again</string>
     <string name="block_user">Block a user</string>
+    <string name="hide_my_stories">Hide my stories</string>
+    <string name="show_my_stories">Show my stories again</string>
+    <string name="your_stories_hidden">Your stories are hidden from this user</string>
+    <string name="your_stories_shown">Your stories are visible to this user again</string>
+    <string name="block_content">Block a content</string>
+    <string name="user_hidden_his_stories">The user has hidden his stories</string>
     <string name="report_user">Report a user</string>
     <string name="share_user">Share User Profile</string>
     <string name="select_photo">Select photo</string>
+    <string name="cant_post_without_media">Can\'t post a story without a main media file</string>
 
 
     <string name="qr_edit_cod_title">Edit title</string>
@@ -605,8 +631,12 @@
     <string name="dialog_cancel">Cancel</string>
     <string name="qr_dialog_rename_code">Rename QR-code</string>
     <string name="qr_dialog_enter_code">Enter your QR-code name</string>
-    <string name="create_announce_information_part1">Unfortunately you won\'t be able to create covers using the camera</string>
-    <string name="create_announce_information_part2">To change your decision, go to settings</string>
+    <string name="create_announce_information_disable_camera_part1">Unfortunately you won\'t be able to create covers using the camera</string>
+    <string name="create_announce_information_disable_camera_part2">To change your decision, go to settings</string>
+
+    <string name="create_announce_information_disable_storage_part1">Unfortunately, you won\'t be able to select covers from external data sources.</string>
+    <string name="create_announce_information_disable_storage_part2">To change your decision, go to settings</string>
+
     <string name="create_edit_information_part1">Unfortunately you won\'t be able to create covers using the camera</string>
     <string name="create_edit_information_part2">To change your decision, go to settings</string>
     <string name="name_default">FirstName</string>
@@ -625,8 +655,94 @@
     <string name="actual">Actual</string>
     <string name="text_adjective">Text</string>
     <string name="touch_to_enter">Touch to enter</string>
+
+
+    <string name="authorization">Authorization</string>
+    <string name="first_login_welcome">A social network for dating and emotions. Spend time with us!</string>
+    <string name="first_login_app_name" translatable="false">QR’ME</string>
+    <string name="sign_in_title_username">Nickname or E-mail</string>
+    <string name="license_hint">By clicking on the button, you confirm that you are familiar with the license agreement and the community rules</string>
+    <string name="register_send_code">Send the code</string>
+    <string name="register_enter_e_mail">Enter your E-MAIL</string>
+    <string name="recovery_description">To recover your account password, enter your phone number or e-mail</string>
+    <string name="recovery_description_without_number">To recover your account password, enter your e-mail</string>
+    <string name="password_recovery_description">A 4-digit code has been sent to your email %1$s, enter it below</string>
+    <string name="password_phone_recovery_description">A 4-digit code has been sent to your phone %1$s, enter it below</string>
+    <string name="error_email">Email cannot be empty</string>
+    <string name="error_invalid_email">Incorrect email</string>
+    <string name="error_phone">The phone can\'t be empty</string>
     <string name="post_for_everyone">Post for everyone</string>
+    <string name="create_password_for_further_access">Create a password for further access to the application</string>
 
     <string name="video_capture_end_with_error_arg">Video capture ends with error: %s</string>
     <string name="video_capture_stopped">Video capture was stopped</string>
+
+    <string name="alert_qr_code_binded">You have linked content to your QR code.\nWould you like to participate in the game\nWhat would you like to do for yourself?</string>
+
+    <string name="enter_number">Enter the number</string>
+    <string name="selected">Selected</string>
+    <string name="edit_actual_edit">Редактирование</string>
+    <string name="yandex_hint">When choosing between an application and a browser, select the application</string>
+    <string name="this_private_profile">This is a closed profile</string>
+    <string name="notification">Notification</string>
+    <string name="create_announce_disabled_permissions_hint">Unfortunately, in the absence of permissions, you will not be able to use the camera and external data sources for the cover, to change your decision, you can go to settings</string>
+    <string name="create_announces_go_settings">Go to Settings</string>
+    <string name="create_announces_continue">Continue without permissions</string>
+    <string name="create_announce_information_noall_permissions_part1">All necessary permissions have not been obtained, the installation of the cover may fail</string>
+    <string name="create_announce_information_noall_permissions_part2">To change your decision, go to settings</string>
+
+
+    <string name="myqr_no_qr_title">You don\'t have accessories :)</string>
+    <string name="myqr_no_qr_p1">QR accessories (clothes, stickers, etc.) will appear here, which can be purchased by going to the store.</string>
+    <string name="myqr_no_qr_p2">Each accessory has a unique QR code. You can link any photo,video,announcement,story or profile to it.</string>
+    <string name="myqr_no_qr_p3">Anyone who scans the QR code will see the linked content. Read more in the Information section.</string>
+    <string name="myqr_profile_p1">You can share your location if you are wearing a QR accessory. This will allow users to find you in order to scan the code.</string>
+    <string name="myqr_profile_p2">Take a selfie with an accessory.\nThis will make it easier to get to know you. You can also select a photo from the gallery.</string>
+    <string name="myqr_profile_p3">Important! The profile created here will be visible on the map. Only by scanning the QR code will the user see your real profile.</string>
+    <string name="myqr_profile_p4">The more people scan the code, the more often you will be in the TOP! Read more in the information section</string>
+
+
+    <string name="myqr_raffle_holder_p1">There are no active contests</string>
+    <string name="myqr_raffle_holder_p2">Follow the news in our \nofficial TG channel and on the official QR\'ME account</string>
+    <string name="myqr_raffle_holder_button">Go to TG channel</string>
+    <string name="myqr_onboadring_understand_now">Understand now</string>
+
+    <string name="check_hms_core" translatable="false">com.huawei.hwid</string>
+    <string name="check_vk_app" translatable="false">com.vkontakte.android</string>
+    <string name="hms_core_link" translatable="false">https://appgallery.huawei.com/#/app/C10132067</string>
+    <string name="vk_app_link" translatable="false">https://play.google.com/store/apps/details?id=com.vkontakte.android</string>
+    <string name="hms_core_not_found">Huawei services not found on your device.\nIn order to use Huawei authorization, you need to install the HMS Core service.</string>
+    <string name="vk_app_found">The VK app is installed on your device.\to log in via a VK account, you need to delete the VK application. Since VK does not support two applications with the ability to log in.</string>
+    <string name="hms_core_install">Install</string>
+    <string name="vk_app_moved">Go to the store</string>
+    <string name="hms_core_cancel">Cancel</string>
+
+
+    <string name="info_myqr">\"My QR\" is a section of the QR\'ME social network, which was created as an additional tool for promoting yourself, your events or business.</string>
+    <string name="info_how_works">We have created the ability to repeatedly link to your unique QR code any content that is posted on the QR\'ME social network. These codes are placed on our branded products, which you can purchase in the "Shop" section. All users who scan the QR code will see the post you linked to it. If the person who scanned your code is not a QR\'ME user, they will still see the content you posted through the web interface.</string>
+    <string name="info_why">A QR code is a great tool to promote what is important to you today to the masses. You can share your emotions or promote products and services with a code to reach more people. And our system is set up to help active users achieve their goals. The more users scan your QR code, the more often your publications will get into the "TOP" section, which will help your account gain a new audience.</string>
+    <string name="info_why_p2">In order for each user to attract more attention to himself, QR\'ME has the ability to make tracking of his geolocation available. This feature is available for users who wear a QR accessory. In order to open your geolocation, you need to upload photos to your QR profile. You can do this after linking the accessory to your account in the "My QR" section.</string>
+    <string name="info_why_p3">After another user finds you and scans the QR code, he will be taken to your main profile and will be able to follow you.</string>
+    <string name="info_why_p4">If you want to stop sharing your location, you can always do so by moving the slider located in the upper right corner of the map to the off position.</string>
+    <string name="info_accessories_p1">In the near future, the store will feature branded clothing (hoodies, sweatshirts, t-shirts) containing a unique QR code, as well as sets of stickers for business.</string>
+    <string name="info_accessories_p2">If after reading this help you still have additional questions, you can always ask us through the chat support in telegram @editor_help_desk</string>
+
+    <string name="info_myqr_title">How it works?</string>
+    <string name="info_myqr_why_title">Why is this needed?</string>
+    <string name="info_myqr_what_title">What QR accessories can be purchased?</string>
+
+    <string name="info_myqr_bar_title">My QR Help</string>
+    <string name="action_archive">Archive</string>
+    <string name="mark_user">You have been marked</string>
+    <string name="save">Save</string>
+
+    <string name="notification_dialog_description">At the moment, you have disabled notifications for the QR\'ME app. If you do not enable them, notifications about new messages, subscriptions, etc. will not be displayed to you. To enable notifications, click on the "Enable" button or go to Settings -> Notifications -> Settings -> editor and turn on notifications.</string>
+    <string name="user_block">The user will be blocked</string>
+    <string name="error_hint">An error occurred, the download failed</string>
+    <string name="content_block">The content will be blocked</string>
+    <string name="content_report">The complaint about the content has been accepted</string>
+
+
+    <string name="archive_success">Archived successfully</string>
+    <string name="unarchive_success">Unarchived successfully</string>
 </resources>

@@ -80,10 +80,11 @@ class VideoStoryEditorFragment : Fragment() {
         return binding.root
     }
 
-    private fun done(photoEditorView: PhotoEditorView) {
-        showStateLoading()
-        binding.frameEditorLoadScreen.advVisible(true)
-        (getVideoView()?.parent?.parent as ViewGroup).let {
+    private fun done(photoEditorView: PhotoEditorView): Boolean {
+        (getVideoView()?.parent?.parent as? ViewGroup)?.let {
+            showStateLoading()
+            binding.frameEditorLoadScreen.advVisible(true)
+
             videoAngle = it.rotation
             videoScale = it.scaleX
             videoViewWidth = it.measuredWidth.toFloat()
@@ -92,6 +93,9 @@ class VideoStoryEditorFragment : Fragment() {
             (it as View).getHitRect(videoRect)
             videoXcoord = videoRect.exactCenterX()
             videoYcoord = videoRect.exactCenterY()
+        }?: run {
+            showToast(getString(R.string.cant_post_without_media))
+            return false
         }
 
         val canvas = Canvas(bitmapBackground)
@@ -117,7 +121,7 @@ class VideoStoryEditorFragment : Fragment() {
             )
         )
 
-        val context = context ?: return
+        val context = context ?: return false
         videoSrcFile?.let { file ->
             StoryVideoEditorRxFFmpegServiceManager.newIntent(
                 context,
@@ -153,6 +157,7 @@ class VideoStoryEditorFragment : Fragment() {
                 }
             }, 500)
         } ?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
+        return true
     }
 
     fun <T> convert(arr: List<T>): ArrayList<T> {

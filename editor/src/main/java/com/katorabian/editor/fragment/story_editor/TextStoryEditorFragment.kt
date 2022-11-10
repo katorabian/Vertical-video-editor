@@ -19,15 +19,14 @@ import androidx.core.view.children
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.katorabian.editor.R
+import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStoragePermission
 import com.katorabian.editor.databinding.FragmentTextStoryEditorBinding
-import com.katorabian.editor.core.helpers.PresentationHelpers.requestStoragePermission
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
 import com.katorabian.editor.core.helpers.UiHelper.showToast
 import com.katorabian.editor.core.helpers.UiHelper.toBitmap
 import com.katorabian.editor.presentation.activity.CreaterPost
 import com.katorabian.editor.presentation.extension.hideSoftKeyboard
-import com.katorabian.editor.presentation.helpers.ImageEditorHelper
 import com.katorabian.photoeditor.PhotoEditorView
 import java.io.BufferedOutputStream
 import java.io.File
@@ -54,7 +53,7 @@ class TextStoryEditorFragment : Fragment() {
                 Rect(0, 0, bitmapBackground.width, bitmapBackground.height),
                 Paint()
             )
-            imageEditorHelper?.addBitmapPhotoEditorView(bitmapBackground)
+            imageEditorHelper?.setPhotoEditorBackground(bitmapBackground)
             binding.ivBackground.setImageResource(currentBgEnum.iconId)
         }
 
@@ -65,8 +64,9 @@ class TextStoryEditorFragment : Fragment() {
 
     @SuppressLint("MissingPermission")
     // Permission ViewCreated
-    private fun done(photoEditorView: PhotoEditorView) {
+    private fun done(photoEditorView: PhotoEditorView): Boolean {
         saveImage(photoEditorView)
+        return true
     }
 
     override fun onCreateView(
@@ -96,7 +96,7 @@ class TextStoryEditorFragment : Fragment() {
                             measuredWidth, measuredHeight, Bitmap.Config.ARGB_8888
                         )
                         selectedBackground = 0
-                        imageEditorHelper?.addTextView()
+                        imageEditorHelper?.addTextSticker()
                     }
                 }
             },
@@ -124,7 +124,7 @@ class TextStoryEditorFragment : Fragment() {
 
         val fos = FileOutputStream(file)
         val bos = BufferedOutputStream(fos)
-        bitmapBackground.compress(Bitmap.CompressFormat.PNG, 75, bos)
+        bitmapBackground.compress(Bitmap.CompressFormat.PNG, 25, bos)
         bos.flush()
         bos.close()
 
