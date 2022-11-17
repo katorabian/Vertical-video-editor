@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/announce_sticker"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="@drawable/rect_ripple"
+    app:cardBackgroundColor="@color/announceTimeLineBgDark"
+    app:cardCornerRadius="10dp"
+    app:cardElevation="0dp"
+    android:layout_gravity="center"
+    android:layout_marginStart="32dp"
+    android:layout_marginEnd="32dp">
+
+    <ImageView
+        android:id="@+id/iv_screenshot"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/iv_original"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clickable="false"
+        android:clipToPadding="false"
+        android:focusable="false"
+        android:paddingBottom="16dp" >
+
+        <ImageView
+            android:id="@+id/iv_chat_item_post_image"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:scaleType="centerCrop"
+            app:layout_constraintDimensionRatio="1:0.6879"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:src="@drawable/rainbow_background" />
+
+        <com.katorabian.editor.core.presentation.component.HexagonLayout
+            android:id="@+id/hexa_messenger_item_avatar"
+            android:layout_width="44dp"
+            android:layout_height="0dp"
+            android:layout_marginVertical="8dp"
+            android:layout_marginStart="12dp"
+            android:background="@null"
+            android:scaleX="1.15"
+            android:scaleY="1.15"
+            app:layout_constraintDimensionRatio="W,1:0.8695"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/iv_chat_item_post_image">
+
+            <ImageView
+                android:id="@+id/iv_messenger_avatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="-2dp"
+                android:background="?android:attr/colorBackground"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                app:srcCompat="@drawable/avatar_placeholder" />
+
+        </com.katorabian.editor.core.presentation.component.HexagonLayout>
+
+        <TextView
+            android:id="@+id/tv_item_announce_author"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/nickname"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="@id/hexa_messenger_item_avatar"
+            app:layout_constraintEnd_toStartOf="@+id/tv_item_announce_people_amount"
+            app:layout_constraintStart_toEndOf="@+id/hexa_messenger_item_avatar"
+            app:layout_constraintTop_toTopOf="@id/hexa_messenger_item_avatar"
+            app:layout_constraintVertical_chainStyle="packed" />
+
+        <TextView
+            android:id="@+id/tv_item_announce_people_amount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:drawablePadding="12dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            app:drawableStartCompat="@drawable/ic_profile"
+            app:drawableTint="@color/white"
+            app:layout_constraintBottom_toBottomOf="@id/hexa_messenger_item_avatar"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/hexa_messenger_item_avatar"
+            tools:text="+ 314 чел." />
+
+        <TextView
+            android:id="@+id/tv_item_announce_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="4dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/fira_sans_semi_bold"
+            android:maxLines="3"
+            android:textColor="@color/white"
+            android:textSize="15sp"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintEnd_toStartOf="@id/tv_item_announce_type"
+            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/hexa_messenger_item_avatar"
+            tools:text="Игра на выживание" />
+
+        <TextView
+            android:id="@+id/tv_item_announce_type"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="12dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/fira_sans_semi_bold"
+            android:textAlignment="textEnd"
+            android:textColor="@color/green"
+            android:textSize="14sp"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/tv_item_announce_title"
+            tools:text="Путешествие" />
+
+        <ImageView
+            android:id="@+id/iv_item_announce_calendar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="12dp"
+            android:contentDescription="@null"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tv_item_announce_title"
+            app:srcCompat="@drawable/ic_calendar_rect"
+            app:tint="?attr/colorOnSurfaceInverse" />
+
+        <TextView
+            android:id="@+id/tv_item_announce_date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            app:layout_constraintBottom_toBottomOf="@id/iv_item_announce_calendar"
+            app:layout_constraintStart_toEndOf="@+id/iv_item_announce_calendar"
+            app:layout_constraintTop_toTopOf="@+id/iv_item_announce_calendar"
+            tools:text="12.08.2021" />
+
+        <TextView
+            android:id="@+id/tv_item_announce_daytime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:textColor="@color/green"
+            android:textSize="14sp"
+            app:layout_constraintBottom_toBottomOf="@id/iv_item_announce_calendar"
+            app:layout_constraintStart_toEndOf="@+id/tv_item_announce_date"
+            app:layout_constraintTop_toTopOf="@+id/iv_item_announce_calendar"
+            tools:text="(20:00 - 02:00)" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.cardview.widget.CardView>

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/post_sticker"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="@drawable/rect_ripple"
+    app:cardBackgroundColor="@color/announceTimeLineBgDark"
+    app:cardCornerRadius="10dp"
+    app:cardElevation="0dp"
+    android:layout_weight="1"
+    android:layout_gravity="center"
+    android:layout_marginStart="32dp"
+    android:layout_marginEnd="32dp">
+
+    <ImageView
+        android:id="@+id/iv_screenshot"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/iv_original"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clickable="false"
+        android:clipToPadding="false"
+        android:focusable="false">
+
+        <com.katorabian.editor.core.presentation.component.HexagonLayout
+            android:id="@+id/hexa_item_avatar"
+            android:layout_width="44dp"
+            android:layout_height="0dp"
+            android:layout_marginVertical="12dp"
+            android:layout_marginStart="12dp"
+            android:background="@null"
+            android:scaleX="1.15"
+            android:scaleY="1.15"
+            app:layout_constraintDimensionRatio="W,1:0.8695"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/iv_messenger_avatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
+                android:scaleType="centerCrop"
+                app:srcCompat="@drawable/avatar_placeholder" />
+
+        </com.katorabian.editor.core.presentation.component.HexagonLayout>
+
+        <TextView
+            android:id="@+id/tv_item_nickname"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toTopOf="@id/tv_item_post_time_ago"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/hexa_item_avatar"
+            app:layout_constraintTop_toTopOf="@id/hexa_item_avatar"
+            app:layout_constraintVertical_chainStyle="packed"
+            tools:text="@string/nickname" />
+
+        <TextView
+            android:id="@+id/tv_item_location"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="16dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/fira_sans_semi_bold"
+            android:lines="1"
+            tools:text="London Bridge"
+            android:textColor="@color/location_dark"
+            android:textSize="14sp"
+            app:layout_constraintBottom_toBottomOf="@id/tv_item_post_time_ago"
+            app:layout_constraintStart_toStartOf="@id/tv_item_nickname"
+            app:layout_constraintTop_toTopOf="@id/tv_item_post_time_ago" />
+
+        <TextView
+            android:id="@+id/tv_item_post_time_ago"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            app:layout_goneMarginStart="0dp"
+            android:layout_marginEnd="12dp"
+            android:ellipsize="end"
+            android:lines="1"
+            android:textColor="@color/their_message_time_dark"
+            android:textSize="14sp"
+            app:layout_constraintBottom_toBottomOf="@id/hexa_item_avatar"
+            app:layout_constraintStart_toEndOf="@id/tv_item_location"
+            app:layout_constraintTop_toBottomOf="@id/tv_item_nickname"
+            tools:text="2 hours ago" />
+
+        <ImageView
+            android:id="@+id/iv_chat_item_post_image"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="4dp"
+            android:scaleType="centerCrop"
+            app:layout_constraintBottom_toTopOf="@id/tv_item_post_description"
+            app:layout_constraintDimensionRatio="1:1"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/hexa_item_avatar"
+            tools:src="@drawable/rainbow_background" />
+
+        <com.katorabian.editor.core.presentation.component.NonScrollingTextView
+            android:id="@+id/tv_item_post_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="12dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:layout_marginBottom="12sp"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/iv_chat_item_post_image"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+<!--            <TextView-->
+<!--                android:id="@+id/tv_chat_message_time"-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:layout_marginTop="4dp"-->
+<!--                android:layout_marginEnd="12dp"-->
+<!--                android:layout_marginBottom="4dp"-->
+<!--                android:textColor="@color/their_message_time_dark"-->
+<!--                android:textSize="12sp"-->
+<!--                app:layout_constraintBottom_toBottomOf="parent"-->
+<!--                app:layout_constraintEnd_toEndOf="parent"-->
+<!--                app:layout_constraintTop_toBottomOf="@id/tv_item_post_description"-->
+<!--                tools:tex="22:10" />-->
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.cardview.widget.CardView>
