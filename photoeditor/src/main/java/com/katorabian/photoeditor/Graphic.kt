@@ -16,23 +16,23 @@ import com.katorabian.photoeditor.UiHelper.hideKeyboard
  *
  * @author <https:></https:>//github.com/burhanrashid52>
  */
-internal abstract class Graphic(
-    val context: Context,
-    val layoutId: Int,
-    val viewType: ViewType,
-    val graphicManager: GraphicManager?) {
+internal abstract class Graphic {
+    val context: Context
+    val viewType: ViewType
+    val graphicManager: GraphicManager?
 
-    val rootView: View
+    open val rootView: View
 
-    open fun onTextSelect(view: View?) {
-        //for showing adapters
-    }
+    constructor(
+        context: Context,
+        layoutId: Int,
+        viewType: ViewType,
+        graphicManager: GraphicManager?
+    ) {
+        this.context = context
+        this.viewType = viewType
+        this.graphicManager = graphicManager
 
-    open fun updateView(view: View?) {
-        //Optional for subclass to override
-    }
-
-    init {
         if (layoutId == 0) {
             throw UnsupportedOperationException("Layout id cannot be zero. Please define a layout")
         }
@@ -41,6 +41,28 @@ internal abstract class Graphic(
         setupRemoveView(rootView)
     }
 
+    constructor(
+        context: Context,
+        rootView: View,
+        viewType: ViewType,
+        graphicManager: GraphicManager?
+    ) {
+        this.context = context
+        this.viewType = viewType
+        this.graphicManager = graphicManager
+        this.rootView = rootView
+
+        setupView(rootView)
+        setupRemoveView(rootView)
+    }
+
+    open fun onTextSelect(view: View?) {
+        //for showing adapters
+    }
+
+    open fun updateView(view: View?) {
+        //Optional for subclass to override
+    }
 
     private fun setupRemoveView(rootView: View) {
         //We are setting tag as ViewType to identify what type of the view it is
@@ -88,6 +110,8 @@ internal abstract class Graphic(
                     ed.setText(tv.text)
                     ed.visibility = View.VISIBLE
                     tv.visibility = View.GONE
+                    ed.requestFocus()
+                    ed.setSelection(tv.text.length)
                     UiHelper.showKeyboard(ed)
                     ed.setOnFocusChangeListener { view, focused -> if (!focused) hideKeyboard(view) }
                 }?: updateView(rootView)
