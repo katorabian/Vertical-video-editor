@@ -32,7 +32,6 @@
         android:id="@+id/iv_add_text"
         android:layout_width="40dp"
         android:layout_height="40dp"
-        android:layout_marginStart="32dp"
         android:layout_marginTop="16dp"
         android:background="@drawable/round_dark_colorless_ripple"
         android:clickable="true"
@@ -40,7 +39,8 @@
         android:focusable="true"
         android:foreground="@drawable/rect_ripple"
         android:padding="10dp"
-        app:layout_constraintStart_toEndOf="@id/navigate_up"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_baseline_text_fields_24"
         app:tint="@color/white" />
@@ -50,7 +50,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:visibility="invisible"
-        app:constraint_referenced_ids="iv_change_gravity,iv_change_style,tv_change_style,iv_change_background,textSizeSeekbar,iv_done" />
+        app:constraint_referenced_ids="iv_change_gravity,iv_change_style,tv_change_style,iv_change_background,textSizeSeekbar" />
 
     <ImageView
         android:id="@+id/iv_change_gravity"
@@ -122,14 +122,14 @@
 
     <ImageView
         android:id="@+id/iv_done"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginEnd="16dp"
         android:clickable="true"
         android:contentDescription="@null"
         android:elevation="6dp"
         android:focusable="true"
         android:foreground="@drawable/rect_ripple"
-        android:padding="10dp"
         app:layout_constraintBottom_toBottomOf="@id/navigate_up"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/navigate_up"
@@ -140,7 +140,7 @@
         android:layout_width="match_parent"
         android:layout_height="58dp"
         android:background="@color/background_primary_dark"
-        app:layout_constraintBottom_toBottomOf="parent" >
+        app:layout_constraintBottom_toBottomOf="parent">
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/bt_post"
@@ -148,10 +148,10 @@
             android:layout_height="32dp"
             android:layout_gravity="end|center_vertical"
             android:layout_marginEnd="16dp"
-            android:textSize="14sp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:text="@string/post_for_everyone" />
+            android:text="@string/post_for_everyone"
+            android:textSize="14sp" />
     </FrameLayout>
 
     <ImageView

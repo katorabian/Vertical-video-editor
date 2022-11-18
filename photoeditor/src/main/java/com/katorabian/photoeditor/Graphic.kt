@@ -107,6 +107,7 @@ internal abstract class Graphic {
                 val ed = rootView.findViewById<EditText>(R.id.edPhotoEditorText)
 
                 tv?.let { tv ->
+                    toggleSelection()
                     ed.setText(tv.text)
                     ed.visibility = View.VISIBLE
                     tv.visibility = View.GONE
