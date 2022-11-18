@@ -48,7 +48,8 @@ internal class GraphicManager(
     }
 
     fun undoView(): Boolean {
-        if (mViewState.addedViewsCount > 0) {
+        //background + media
+        if (mViewState.addedViewsCount > 1) {
             val removeView = mViewState.getAddedView(
                 mViewState.addedViewsCount - 1
             )
