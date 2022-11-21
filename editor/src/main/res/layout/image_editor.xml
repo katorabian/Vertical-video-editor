@@ -49,7 +49,7 @@
         android:id="@+id/group_text_controller"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:visibility="invisible"
+        android:visibility="gone"
         app:constraint_referenced_ids="iv_change_gravity,iv_change_style,tv_change_style,iv_change_background,textSizeSeekbar" />
 
     <ImageView
@@ -133,7 +133,46 @@
         app:layout_constraintBottom_toBottomOf="@id/navigate_up"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/navigate_up"
-        app:srcCompat="@drawable/ic_round_accept" />
+        app:srcCompat="@drawable/ic_round_accept"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/ll_options_controller_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp"
+        app:layout_constraintBottom_toBottomOf="@id/navigate_up"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/navigate_up" >
+
+        <ImageView
+            android:id="@+id/iv_add_meta_sticker"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/round_dark_colorless_ripple"
+            android:clickable="true"
+            android:contentDescription="@null"
+            android:focusable="true"
+            android:foreground="@drawable/rect_ripple"
+            android:padding="10dp"
+            android:elevation="6dp"
+            app:srcCompat="@drawable/ic_sticker" />
+
+        <ImageView
+            android:id="@+id/iv_save_story"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/round_dark_colorless_ripple"
+            android:clickable="true"
+            android:contentDescription="@null"
+            android:focusable="true"
+            android:foreground="@drawable/rect_ripple"
+            android:padding="10dp"
+            android:layout_marginStart="16dp"
+            android:elevation="6dp"
+            app:srcCompat="@drawable/ic_save_story" />
+    </LinearLayout>
+
 
     <FrameLayout
         android:id="@+id/fl_post_container"

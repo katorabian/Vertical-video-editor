@@ -12,7 +12,7 @@
     <string name="phone">Phone</string>
     <string name="phone_number">Phone number</string>
     <string name="email">E-mail</string>
-    <string name="email_orig">E-mail</string>
+    <string name="email_orig" translatable="false">E-mail</string>
     <string name="nickname">Nickname</string>
     <string name="password">Password</string>
     <string name="repeat_password">Repeat password</string>
@@ -23,7 +23,7 @@
     <string name="password_recovery">Password\nrecovery</string>
     <string name="password_recovery_part1">Password</string>
     <string name="password_recovery_part2">recovery</string>
-    <string name="sign_in_error">Sign in error</string>
+
     <string name="forgot_login_details_ask">Forgot password?</string>
     <string name="forgot_login_details_ask_new">Forgot your login details?</string>
     <string name="no_account_ask">No account?</string>
@@ -269,7 +269,6 @@
     <string name="picture_warning">No media files yet! </string>
     <string name="picture_prompt">Prompt</string>
     <string name="picture_prompt_content">Save picture to phone? </string>
-    <string name="picture_save_error">Error saving picture</string>
     <string name="picture_save_success">Picture successfully saved to</string>
     <string name="picture_all_audio">All audio</string>
     <string name="picture_tape">Recording</string>
@@ -288,7 +287,6 @@
     <string name="picture_send_num">Done(%1$d/%2$d)</string>
     <string name="picture_preview_num">Preview(%1$d)</string>
     <string name="picture_select">Select</string>
-    <string name="picture_data_exception">Get album data exception…</string>
     <string name="picture_recording_time_is_short">The recording time is too short</string>
     <string name="picture_photo_camera">Click to take a picture, long press to record</string>
     <string name="picture_photo_pictures">Click to take a picture</string>
@@ -525,11 +523,9 @@
     <!-- Stories -->
     <string name="root">root</string>
     <string name="feature_future_video">The function of adding videos to stories and editing will appear in the near future</string>
-    <string name="error_camera">Camera binding error</string>
     <string name="select_photo_video_hint">Tap for photo, hold for video</string>
     <string name="history_value">Histories</string>
     <string name="error_permission">Permissions not received</string>
-    <string name="error_save_photo">An error occurred while saving the photo</string>
     <string name="error_save_photo_in_video_folder">You cannot save photos to folders intended for video files</string>
     <string name="views_arg">Views: %d</string>
     <string name="add_post_to_your_story">Add post to your story</string>
@@ -631,11 +627,9 @@
     <string name="dialog_cancel">Cancel</string>
     <string name="qr_dialog_rename_code">Rename QR-code</string>
     <string name="qr_dialog_enter_code">Enter your QR-code name</string>
-    <string name="create_announce_information_disable_camera_part1">Unfortunately you won\'t be able to create covers using the camera</string>
-    <string name="create_announce_information_disable_camera_part2">To change your decision, go to settings</string>
+    <string name="information_disable_camera">Unfortunately, you will not be able to create media files using the camera, to change your decision, go to settings</string>
 
-    <string name="create_announce_information_disable_storage_part1">Unfortunately, you won\'t be able to select covers from external data sources.</string>
-    <string name="create_announce_information_disable_storage_part2">To change your decision, go to settings</string>
+    <string name="information_disable_storage">Unfortunately, you will not be able to select media files from external data sources, to change your decision, go to settings</string>
 
     <string name="create_edit_information_part1">Unfortunately you won\'t be able to create covers using the camera</string>
     <string name="create_edit_information_part2">To change your decision, go to settings</string>
@@ -674,7 +668,6 @@
     <string name="post_for_everyone">Post for everyone</string>
     <string name="create_password_for_further_access">Create a password for further access to the application</string>
 
-    <string name="video_capture_end_with_error_arg">Video capture ends with error: %s</string>
     <string name="video_capture_stopped">Video capture was stopped</string>
 
     <string name="alert_qr_code_binded">You have linked content to your QR code.\nWould you like to participate in the game\nWhat would you like to do for yourself?</string>
@@ -685,11 +678,10 @@
     <string name="yandex_hint">When choosing between an application and a browser, select the application</string>
     <string name="this_private_profile">This is a closed profile</string>
     <string name="notification">Notification</string>
-    <string name="create_announce_disabled_permissions_hint">Unfortunately, in the absence of permissions, you will not be able to use the camera and external data sources for the cover, to change your decision, you can go to settings</string>
+    <string name="disabled_permissions_hint">Unfortunately, in the absence of permissions, you will not be able to use the camera and external data sources for the cover, to change your decision, you can go to settings</string>
     <string name="create_announces_go_settings">Go to Settings</string>
     <string name="create_announces_continue">Continue without permissions</string>
-    <string name="create_announce_information_noall_permissions_part1">All necessary permissions have not been obtained, the installation of the cover may fail</string>
-    <string name="create_announce_information_noall_permissions_part2">To change your decision, go to settings</string>
+    <string name="information_noall_permissions">All necessary permissions have not been obtained, further actions may result in an error</string>
 
 
     <string name="myqr_no_qr_title">You don\'t have accessories :)</string>
@@ -738,11 +730,26 @@
 
     <string name="notification_dialog_description">At the moment, you have disabled notifications for the QR\'ME app. If you do not enable them, notifications about new messages, subscriptions, etc. will not be displayed to you. To enable notifications, click on the "Enable" button or go to Settings -> Notifications -> Settings -> editor and turn on notifications.</string>
     <string name="user_block">The user will be blocked</string>
-    <string name="error_hint">An error occurred, the download failed</string>
     <string name="content_block">The content will be blocked</string>
     <string name="content_report">The complaint about the content has been accepted</string>
 
 
     <string name="archive_success">Archived successfully</string>
+    <string name="to_archive">to archive</string>
+    <string name="to_unarchive">unarchive</string>
     <string name="unarchive_success">Unarchived successfully</string>
+    <string name="to_unsave">Unsave</string>
+    <string name="support">Support</string>
+    <string name="user_locked">Your access is locked</string>
+
+    <string name="people_short">ppl</string>
+    <string name="age_screen_description">Specify your real age. This information will not be shown in your public profile</string>
+    <string name="error_enter_age">Enter the correct age, more than 12 years old</string>
+    <string name="enter_gender">Enter your gender. This information will not appear on your public profile.</string>
+    <string name="age_hint">25 years old</string>
+    <string name="post_description_more">&#032;more</string>
+    <string name="ellipsis" translatable="false">…</string>
+
+    <string name="story_will_be_storaged">A copy of the story will be saved in the Gallery</string>
+    <string name="story_wont_be_storaged">A copy of the story won\'t be saved in the Gallery</string>
 </resources>

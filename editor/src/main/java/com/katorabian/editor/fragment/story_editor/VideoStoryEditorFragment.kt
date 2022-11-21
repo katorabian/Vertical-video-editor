@@ -1,9 +1,16 @@
 package com.katorabian.editor.fragment.story_editor
 
 import android.content.Context
-import android.graphics.*
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
 import android.media.MediaMetadataRetriever
-import android.media.MediaMetadataRetriever.*
+import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT
+import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION
+import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH
+import android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
@@ -30,11 +37,16 @@ import com.katorabian.editor.core.helpers.StoryVideoEditorRxFFmpegServiceManager
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
 import com.katorabian.editor.core.helpers.UiHelper.showToast
+import com.katorabian.editor.presentation.activity.SUFFIX_TEMP
 import com.katorabian.editor.presentation.extension.hideSoftKeyboard
 import com.katorabian.editor.presentation.extension.showMessage
 import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.photoeditor.PlayerManager
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -64,7 +76,8 @@ class VideoStoryEditorFragment : Fragment() {
 
     var withAudio = true
 
-    private var imageEditorHelper: ImageEditorHelper? = ImageEditorHelper(this, ::done, ::switchAudio)
+    private var imageEditorHelper: ImageEditorHelper? =
+        ImageEditorHelper(this, ::done, ::switchAudio)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,7 +93,7 @@ class VideoStoryEditorFragment : Fragment() {
         return binding.root
     }
 
-    private fun done(photoEditorView: PhotoEditorView): Boolean {
+    private fun done(photoEditorView: PhotoEditorView, saveToStorage: Boolean): Boolean {
         (getVideoView()?.parent?.parent as? ViewGroup)?.let {
             showStateLoading()
             binding.frameEditorLoadScreen.advVisible(true)
@@ -93,7 +106,7 @@ class VideoStoryEditorFragment : Fragment() {
             (it as View).getHitRect(videoRect)
             videoXcoord = videoRect.exactCenterX()
             videoYcoord = videoRect.exactCenterY()
-        }?: run {
+        } ?: run {
             showToast(getString(R.string.cant_post_without_media))
             return false
         }
@@ -104,10 +117,9 @@ class VideoStoryEditorFragment : Fragment() {
         for (n in 0..photoEditorView.childCount) {
             photoEditorView.getChildAt(n)?.let { child ->
                 if (child.id == com.katorabian.photoeditor.R.id.view_photo_editor_text) {
-                    child.findViewById<TextView>(com.katorabian.photoeditor.R.id.tvPhotoEditorText)
-                        ?.let {
-                            handleView(it, canvas, paint)
-                        }
+                    child.findViewById<TextView>(
+                        com.katorabian.photoeditor.R.id.tvPhotoEditorText
+                    )?.let { handleView(it, canvas, paint) }
                 }
             }
         }
@@ -116,8 +128,7 @@ class VideoStoryEditorFragment : Fragment() {
 
         textStickersMetadata.add(
             StoryVideoEditorStickerMetaData(
-                bitmapBackground.storeSticker(0).absolutePath,
-                0, 0, 0f, 0f
+                bitmapBackground.storeSticker(0).absolutePath, 0, 0, 0f, 0f
             )
         )
 
@@ -126,9 +137,7 @@ class VideoStoryEditorFragment : Fragment() {
             StoryVideoEditorRxFFmpegServiceManager.newIntent(
                 context,
                 Bitmap.createBitmap(
-                    binding.root.width,
-                    binding.root.height,
-                    Bitmap.Config.ARGB_8888
+                    binding.root.width, binding.root.height, Bitmap.Config.ARGB_8888
                 ).also {
                     Canvas(it).drawColor(averageColor)
                 }.storePngImage("storyBackground.png").absolutePath,
@@ -145,7 +154,8 @@ class VideoStoryEditorFragment : Fragment() {
                 videoAngle,
                 averageColor,
                 withAudio,
-                convert(textStickersMetadata)
+                convert(textStickersMetadata),
+                saveToStorage
             ).also {
                 ContextCompat.startForegroundService(context, it)
             }
@@ -173,9 +183,7 @@ class VideoStoryEditorFragment : Fragment() {
         val tvContainer = it.parent.parent as ViewGroup
 
         val bitmapView = Bitmap.createBitmap(
-            tvContainer.width,
-            tvContainer.height,
-            Bitmap.Config.ARGB_8888
+            tvContainer.width, tvContainer.height, Bitmap.Config.ARGB_8888
         )
         val canvasView = Canvas(bitmapView)
         tvContainer.draw(canvasView)
@@ -196,17 +204,16 @@ class VideoStoryEditorFragment : Fragment() {
         canvas.drawBitmap(
             bitmapView,
             Rect(0, 0, tvContainer.width, tvContainer.height),
-            Rect(0, 0, tvContainer.width, tvContainer.height), paint
+            Rect(0, 0, tvContainer.width, tvContainer.height),
+            paint
         )
         canvas.restore()
     }
 
     private fun showStateLoading() {
         binding.root.children.forEach {
-            if (it.id == R.id.pbLoading)
-                it.advVisible(true)
-            else
-                it.isEnabled = false
+            if (it.id == R.id.pbLoading) it.advVisible(true)
+            else it.isEnabled = false
         }
     }
 
@@ -216,51 +223,41 @@ class VideoStoryEditorFragment : Fragment() {
         imageEditorHelper?.setImageBinding(binding.imageEditor)
 
         binding.frameEditorLoadScreen.advVisible(true)
-        requestStoragePermission(
-            success = {
-                binding.root.post {
-                    activity?.runOnUiThread {
-                        kotlin.runCatching {
-                            context?.let {
-                                prepareScreenAndEditor(it) //main initializing
-                                resizeVideoView() //texture resizing
-                            }?: throw RuntimeException()
-                        }.getOrElse {
-                            showToast(getString(R.string.failed_to_access_media_file))
-                            findNavController().popBackStack()
-                        }
+        requestStoragePermission(success = {
+            binding.root.post {
+                activity?.runOnUiThread {
+                    kotlin.runCatching {
+                        context?.let {
+                            prepareScreenAndEditor(it) //main initializing
+                            resizeVideoView() //texture resizing
+                        } ?: throw RuntimeException()
+                    }.getOrElse {
+                        showToast(getString(R.string.failed_to_access_media_file))
+                        findNavController().popBackStack()
                     }
                 }
-                setOnClickListeners()
-            },
-            failed = {
-                showToast(getString(R.string.error_permission))
-                findNavController().popBackStack()
             }
-        )
+            setOnClickListeners()
+        }, failed = {
+            showToast(getString(R.string.error_permission))
+            findNavController().popBackStack()
+        })
     }
 
     private fun prepareScreenAndEditor(context: Context) {
-        sourceFileCopy(
-            context,
-            video.uri,
-            "sourceFileCopy.mp4"
-        )?.let {
+        sourceFileCopy(video.uri, "sourceFileCopy.mp4")?.let {
             retrieveMediaData(it, binding.root.context)
             videoSrcPath = it.absolutePath
             videoSrcFile = it
             bitmapBackground = Bitmap.createBitmap(
-                binding.root.measuredWidth,
-                binding.root.measuredHeight,
-                Bitmap.Config.ARGB_8888
+                binding.root.measuredWidth, binding.root.measuredHeight, Bitmap.Config.ARGB_8888
             )
             Canvas(bitmapBackground).drawColor(Color.TRANSPARENT)
             imageEditorHelper?.setPhotoEditorBackground(bitmapBackground)
             binding.root.setBackgroundColor(averageColor)
             Log.d("Video", "onViewCreated")
             imageEditorHelper?.mPhotoEditor?.addVideo(
-                playerManager,
-                video.uri
+                playerManager, video.uri
             )
             binding.frameEditorLoadScreen.advVisible(null)
         } ?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
@@ -276,15 +273,12 @@ class VideoStoryEditorFragment : Fragment() {
                         videoView!!.updateLayoutParams<FrameLayout.LayoutParams> {
                             val viewRatio =
                                 videoView!!.measuredWidth.toFloat() / videoView!!.measuredHeight.toFloat()
-                            val videoRatio =
-                                mediaWidth.toFloat() / mediaHeight.toFloat()
+                            val videoRatio = mediaWidth.toFloat() / mediaHeight.toFloat()
 
-                            val scaleX =
-                                if (viewRatio > videoRatio) viewRatio / videoRatio
-                                else 1.0f //экран шире
-                            val scaleY =
-                                if (viewRatio <= videoRatio) videoRatio / viewRatio
-                                else 1.0f //видос шире
+                            val scaleX = if (viewRatio > videoRatio) viewRatio / videoRatio
+                            else 1.0f //экран шире
+                            val scaleY = if (viewRatio <= videoRatio) videoRatio / viewRatio
+                            else 1.0f //видос шире
 
                             width = (videoView!!.measuredWidth.toFloat() / scaleX).toInt()
                             height = (videoView!!.measuredHeight.toFloat() / scaleY).toInt()
@@ -322,10 +316,8 @@ class VideoStoryEditorFragment : Fragment() {
         val retriever = MediaMetadataRetriever()
         retriever.setDataSource(context, Uri.parse(file.absolutePath))
 
-        averageColor = retriever
-            .getFrameAtTime(0, OPTION_CLOSEST_SYNC)
-            ?.getDominantColor()
-            ?: Color.WHITE
+        averageColor =
+            retriever.getFrameAtTime(0, OPTION_CLOSEST_SYNC)?.getDominantColor() ?: Color.WHITE
         mediaWidth = retriever.extractMetadata(METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
         mediaHeight = retriever.extractMetadata(METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
 
@@ -343,8 +335,12 @@ class VideoStoryEditorFragment : Fragment() {
     }
 
     private fun Bitmap.storePngImage(fileName: String): File {
+        val filePath = if (context?.filesDir?.path == null)
+            null
+        else
+            File(context?.filesDir?.path + SUFFIX_TEMP)
         val file = File(
-            context?.filesDir
+            filePath
                 ?: Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
             fileName
         ).apply {

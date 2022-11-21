@@ -26,6 +26,7 @@ import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
 import com.katorabian.editor.core.helpers.UiHelper.showToast
 import com.katorabian.editor.core.helpers.UiHelper.toBitmap
 import com.katorabian.editor.presentation.activity.CreaterPost
+import com.katorabian.editor.presentation.activity.SUFFIX_TEMP
 import com.katorabian.editor.presentation.extension.hideSoftKeyboard
 import com.katorabian.photoeditor.PhotoEditorView
 import java.io.BufferedOutputStream
@@ -64,8 +65,8 @@ class TextStoryEditorFragment : Fragment() {
 
     @SuppressLint("MissingPermission")
     // Permission ViewCreated
-    private fun done(photoEditorView: PhotoEditorView): Boolean {
-        saveImage(photoEditorView)
+    private fun done(photoEditorView: PhotoEditorView, saveToStorage: Boolean): Boolean {
+        saveImage(photoEditorView, saveToStorage)
         return true
     }
 
@@ -112,12 +113,12 @@ class TextStoryEditorFragment : Fragment() {
     }
 
     @RequiresPermission(allOf = [Manifest.permission.WRITE_EXTERNAL_STORAGE])
-    private fun saveImage(photoEditorView: PhotoEditorView) {
+    private fun saveImage(photoEditorView: PhotoEditorView, saveToStorage: Boolean) {
         showStateLoading()
 
         mainPaint(photoEditorView)
 
-        val file = File(context?.filesDir, "testResult.png").apply {
+        val file = File(context?.filesDir?.path + SUFFIX_TEMP, "testResult.png").apply {
             parentFile?.mkdirs()
             deleteOnExit()
         }
@@ -128,7 +129,7 @@ class TextStoryEditorFragment : Fragment() {
         bos.flush()
         bos.close()
 
-        (activity as? CreaterPost)?.createStory(file.absolutePath)
+        (activity as? CreaterPost)?.createStoryV2(file.absolutePath, null, saveToStorage)
 
         showToast(getString(R.string.waiting_information_story_part1))
         showToast(getString(R.string.waiting_information_story_part2))
