@@ -28,6 +28,7 @@ import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
 import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStoragePermission
 import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
@@ -219,6 +220,8 @@ class VideoStoryEditorFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        if (!BuildConfig.STORY_SECOND_PHASE)
+            _binding?.imageEditor?.llOptionsControllerContainer?.advVisible(null)
 
         imageEditorHelper?.setImageBinding(binding.imageEditor)
 
