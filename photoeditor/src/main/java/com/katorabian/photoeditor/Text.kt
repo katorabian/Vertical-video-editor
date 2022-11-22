@@ -1,20 +1,14 @@
 package com.katorabian.photoeditor
 
-import android.annotation.SuppressLint
 import android.graphics.Typeface
-import android.os.Build
 import android.text.Editable
 import android.text.TextWatcher
 import android.text.style.UnderlineSpan
-import android.util.Log
 import android.view.Gravity
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
-import androidx.annotation.RequiresApi
-import androidx.core.widget.addTextChangedListener
 import com.katorabian.photoeditor.UiHelper.showKeyboard
 
 /**

@@ -83,7 +83,7 @@ internal abstract class Graphic {
             imgClose.visibility = View.VISIBLE
         }
 
-        if (this is Text) {
+        if (viewType == ViewType.TEXT || viewType == ViewType.TAG || viewType == ViewType.HASH_TAG) {
             val text = rootView.findViewById<TextView>(R.id.tvPhotoEditorText)
             text?.let { this@Graphic.onTextSelect(it) }
         }

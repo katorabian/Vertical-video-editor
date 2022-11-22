@@ -39,6 +39,7 @@ import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
 import com.katorabian.editor.core.helpers.UiHelper.showToast
 import com.katorabian.editor.presentation.activity.SUFFIX_TEMP
+import com.katorabian.editor.fragment.story_editor.PopupMetaStickerSelectorFragment.*
 import com.katorabian.editor.presentation.extension.hideSoftKeyboard
 import com.katorabian.editor.presentation.extension.showMessage
 import com.katorabian.photoeditor.PhotoEditorView
@@ -220,31 +221,42 @@ class VideoStoryEditorFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
         if (!BuildConfig.STORY_SECOND_PHASE)
             _binding?.imageEditor?.llOptionsControllerContainer?.advVisible(null)
 
         imageEditorHelper?.setImageBinding(binding.imageEditor)
 
         binding.frameEditorLoadScreen.advVisible(true)
-        requestStoragePermission(success = {
-            binding.root.post {
-                activity?.runOnUiThread {
-                    kotlin.runCatching {
-                        context?.let {
-                            prepareScreenAndEditor(it) //main initializing
-                            resizeVideoView() //texture resizing
-                        } ?: throw RuntimeException()
-                    }.getOrElse {
-                        showToast(getString(R.string.failed_to_access_media_file))
-                        findNavController().popBackStack()
+        requestStoragePermission(
+            success = {
+                binding.root.post {
+                    activity?.runOnUiThread {
+                        kotlin.runCatching {
+                            context?.let {
+                                prepareScreenAndEditor(it) //main initializing
+                                resizeVideoView() //texture resizing
+                            } ?: throw RuntimeException()
+                        }.getOrElse {
+                            showToast(getString(R.string.failed_to_access_media_file))
+                            findNavController().popBackStack()
+                        }
                     }
                 }
+                setOnClickListeners()
+                PopupMetaStickerSelectorFragment
+                    .observePopupMetaStickerSelectorFragmentNavigation(this) {
+                        when (it) {
+                            Companion.Result.LOCATION -> imageEditorHelper?.addLocationSticker()
+                            Companion.Result.HASHTAG -> imageEditorHelper?.addHashTagSticker()
+                            Companion.Result.TAG -> imageEditorHelper?.addTagSticker()
+                        }
+                    }
+            }, failed = {
+                showToast(getString(R.string.error_permission))
+                findNavController().popBackStack()
             }
-            setOnClickListeners()
-        }, failed = {
-            showToast(getString(R.string.error_permission))
-            findNavController().popBackStack()
-        })
+        )
     }
 
     private fun prepareScreenAndEditor(context: Context) {

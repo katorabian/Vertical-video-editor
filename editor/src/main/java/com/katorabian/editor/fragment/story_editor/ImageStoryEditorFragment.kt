@@ -31,6 +31,7 @@ import com.katorabian.editor.core.helpers.UiHelper.getDominantColorByUri
 import com.katorabian.editor.core.helpers.UiHelper.showToast
 import com.katorabian.editor.presentation.activity.CreaterPost
 import com.katorabian.editor.presentation.activity.SUFFIX_TEMP
+import com.katorabian.editor.fragment.story_editor.PopupMetaStickerSelectorFragment.*
 import com.katorabian.editor.presentation.extension.hideSoftKeyboard
 import com.yalantis.ucrop.util.BitmapLoadUtils
 import com.katorabian.photoeditor.PhotoEditorView
@@ -95,6 +96,14 @@ class ImageStoryEditorFragment : Fragment() {
 //                        imageEditorHelper?.addTextView()
                     }
                 }
+                PopupMetaStickerSelectorFragment
+                    .observePopupMetaStickerSelectorFragmentNavigation(this) {
+                        when (it) {
+                            Companion.Result.LOCATION -> imageEditorHelper?.addLocationSticker()
+                            Companion.Result.HASHTAG -> imageEditorHelper?.addHashTagSticker()
+                            Companion.Result.TAG -> imageEditorHelper?.addTagSticker()
+                        }
+                    }
             },
             failed = {
                 showToast(getString(R.string.error_permission))

@@ -11,7 +11,6 @@ import android.util.Log
 import android.view.GestureDetector
 import android.view.TextureView
 import android.view.View
-import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.IntRange
@@ -63,12 +62,23 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
     }
 
     override fun addVideo(playerManager: PlayerManager, videoUri: Uri) {
+        Log.d("Video", "addVideo")
         val multiTouchListener = getMultiTouchListener(true)
         val sticker = VideoSticker(builder, multiTouchListener, viewState, mGraphicManager)
         sticker.buildView(playerManager, videoUri)
         addToEditor(sticker)
     }
 
+    override fun addCustomSticker(rootView: View) {
+        val multiTouchListener = getMultiTouchListener(true)
+
+        val sticker = CustomViewSticker(
+            rootView, builder, multiTouchListener, viewState, mGraphicManager
+        )
+        addToEditor(sticker)
+    }
+
+    /** Simple text */
     override fun addText(text: String?, colorCodeTextView: Int) {
         addText(null, text, colorCodeTextView)
     }
@@ -97,6 +107,68 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
         textGraphic.buildView(text, styleBuilder)
         addToEditor(textGraphic)
     }
+
+    /** HashTag Text */
+    override fun addHashTag(text: String?, colorCodeTextView: Int) {
+        addHashTag(null, text, colorCodeTextView)
+    }
+
+    override fun addHashTag(textTypeface: Typeface?, text: String?, colorCodeTextView: Int) {
+        val styleBuilder = TextStyleBuilder()
+        styleBuilder.withTextColor(colorCodeTextView)
+        if (textTypeface != null) {
+            styleBuilder.withTextFont(textTypeface)
+        }
+        addHashTag(text, styleBuilder)
+    }
+
+    override fun addHashTag(text: String?, styleBuilder: TextStyleBuilder?) {
+        drawingView?.enableDrawing(false)
+        val multiTouchListener = getMultiTouchListener(isTextPinchScalable)
+        val textGraphic =
+            HashTag(
+                builder,
+                multiTouchListener,
+                viewState,
+                mDefaultTextTypeface,
+                mGraphicManager,
+                textSelectCallback,
+            )
+        textGraphic.buildView(text, styleBuilder)
+        addToEditor(textGraphic)
+    }
+
+    /** Tag Text */
+    override fun addTag(text: String?, colorCodeTextView: Int) {
+        addTag(null, text, colorCodeTextView)
+    }
+
+    override fun addTag(textTypeface: Typeface?, text: String?, colorCodeTextView: Int) {
+        val styleBuilder = TextStyleBuilder()
+        styleBuilder.withTextColor(colorCodeTextView)
+        if (textTypeface != null) {
+            styleBuilder.withTextFont(textTypeface)
+        }
+        addTag(text, styleBuilder)
+    }
+
+    override fun addTag(text: String?, styleBuilder: TextStyleBuilder?) {
+        drawingView?.enableDrawing(false)
+        val multiTouchListener = getMultiTouchListener(isTextPinchScalable)
+        val textGraphic =
+            Tag(
+                builder,
+                multiTouchListener,
+                viewState,
+                mDefaultTextTypeface,
+                mGraphicManager,
+                textSelectCallback,
+            )
+        textGraphic.buildView(text, styleBuilder)
+        addToEditor(textGraphic)
+    }
+
+
 
     override fun editText(view: View, inputText: String?, colorCode: Int) {
         editText(view, null, inputText, colorCode)
@@ -302,7 +374,7 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
             )
         )
         imageView?.setOnTouchListener { _, event ->
-            mOnPhotoEditorListener?.onTouchSourceImage(event)
+            mOnPhotoEditorListener?.onTouchScaleSourceImage(event)
             mDetector.onTouchEvent(event)
         }
         photoEditorView.setClipSourceImage(builder.clipSourceImage)

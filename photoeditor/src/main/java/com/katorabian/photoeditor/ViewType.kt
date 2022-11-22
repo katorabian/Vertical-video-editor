@@ -15,5 +15,8 @@ enum class ViewType {
     TEXT,
     IMAGE,
     VIDEO,
-    EMOJI
+    EMOJI,
+    LOCATION,
+    TAG,
+    HASH_TAG
 }

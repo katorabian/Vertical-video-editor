@@ -29,6 +29,7 @@ interface PhotoEditor {
      */
     fun addImage(desiredImage: Bitmap?)
     fun addVideo(playerManager: PlayerManager, videoUri: Uri)
+    fun addCustomSticker(view: View)
     fun getVideoView(): TextureView?
 
     /**
@@ -40,6 +41,10 @@ interface PhotoEditor {
      */
     @SuppressLint("ClickableViewAccessibility")
     fun addText(text: String?, colorCodeTextView: Int)
+    @SuppressLint("ClickableViewAccessibility")
+    fun addHashTag(text: String?, colorCodeTextView: Int)
+    @SuppressLint("ClickableViewAccessibility")
+    fun addTag(text: String?, colorCodeTextView: Int)
 
     /**
      * This add the text on the [PhotoEditorView] with provided parameters
@@ -51,6 +56,10 @@ interface PhotoEditor {
      */
     @SuppressLint("ClickableViewAccessibility")
     fun addText(textTypeface: Typeface?, text: String?, colorCodeTextView: Int)
+    @SuppressLint("ClickableViewAccessibility")
+    fun addHashTag(textTypeface: Typeface?, text: String?, colorCodeTextView: Int)
+    @SuppressLint("ClickableViewAccessibility")
+    fun addTag(textTypeface: Typeface?, text: String?, colorCodeTextView: Int)
 
     /**
      * This add the text on the [PhotoEditorView] with provided parameters
@@ -61,6 +70,10 @@ interface PhotoEditor {
      */
     @SuppressLint("ClickableViewAccessibility")
     fun addText(text: String?, styleBuilder: TextStyleBuilder?)
+    @SuppressLint("ClickableViewAccessibility")
+    fun addHashTag(text: String?, styleBuilder: TextStyleBuilder?)
+    @SuppressLint("ClickableViewAccessibility")
+    fun addTag(text: String?, styleBuilder: TextStyleBuilder?)
 
     /**
      * This will update text and color on provided view
