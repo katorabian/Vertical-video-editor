@@ -1,11 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="story_editor_bottom_panel">58dp</dimen>
-    <dimen name="dp_10">10dp</dimen>
-    <dimen name="dp_16">16dp</dimen>
-    <dimen name="dp_40">40dp</dimen>
-    <dimen name="dp_64">64dp</dimen>
-    <dimen name="corner_radius">10dp</dimen>
+    <dimen name="sp_10">10sp</dimen>
+
+    <dimen name="dp_2">2dp</dimen>
+    <dimen name="dp_6">6dp</dimen>
     <dimen name="dp_8">8dp</dimen>
-    <dimen name="image_picker_item">108dp</dimen>
+    <dimen name="dp_11">11dp</dimen>
+    <dimen name="dp_12">12dp</dimen>
+    <dimen name="dp_16">16dp</dimen>
+    <dimen name="dp_24">24dp</dimen>
+    <dimen name="dp_64">64dp</dimen>
+    <dimen name="profile_desc_btn">12sp</dimen>
+    <!-- Users Post Timeline -->
+    <dimen name="comments_count">14sp</dimen>
+    <dimen name="desc_top_gone_margin">64sp</dimen>
+
+    <dimen name="textview_default_text_size">16sp</dimen>
+    <dimen name="edittext_default_text_size">15sp</dimen>
+    <dimen name="button_default_text_size">16sp</dimen>
+    <dimen name="top_timeline_item_width">165sp</dimen>
+
+    <dimen name="image_picker_item">100dp</dimen>
+    <dimen name="image_picker_item_vertical">160dp</dimen>
+    <dimen name="corner_radius">10dp</dimen>
+    <dimen name="create_life_post_corner_radius">8dp</dimen>
+
+    <dimen name="activity_horizontal_margin">16dp</dimen>
+    <dimen name="BottomDialogCornerRadius">8dp</dimen>
+    <dimen name="features_dialog_corner">20dp</dimen>
 </resources>

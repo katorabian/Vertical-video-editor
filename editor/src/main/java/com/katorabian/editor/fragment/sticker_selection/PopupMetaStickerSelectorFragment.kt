@@ -52,7 +52,7 @@ class PopupMetaStickerSelectorFragment: BottomSheetDialogFragment() {
                     inflater, binding.flexboxStickers, true
                 ).metaSelectorButton.apply {
                     text = "#"
-                    textSize = resources.getDimension(R.dimen.dp_16)
+                    textSize = resources.getDimension(R.dimen.sp_10)
                 }
                 Result.TAG -> ItemMetaStickerSelectorBinding.inflate(
                     inflater, binding.flexboxStickers, true
