@@ -530,6 +530,10 @@
     <string name="views_arg">Views: %d</string>
     <string name="add_post_to_your_story">Add post to your story</string>
 
+    <!-- Sticker -->
+    <string name="add_location">Add location</string>
+    <string name="reference">Reference</string>
+
     <!-- Account popup -->
     <string name="delete_account">Delete my account</string>
 
