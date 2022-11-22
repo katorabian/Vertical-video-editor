@@ -20,6 +20,7 @@ import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.FallbackStrategy
+import androidx.camera.video.FileOutputOptions
 import androidx.camera.video.MediaStoreOutputOptions
 import androidx.camera.video.Quality
 import androidx.camera.video.QualitySelector
@@ -32,19 +33,21 @@ import androidx.core.content.PermissionChecker
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
-import androidx.viewpager2.widget.ViewPager2
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import com.google.android.material.tabs.TabLayoutMediator
+import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
+import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestFullMediaPermission
 import com.katorabian.editor.databinding.FragmentCameraBinding
 import com.katorabian.editor.model.entity.Folder
 import com.katorabian.editor.model.entity.PhotoMedia
 import com.katorabian.editor.model.entity.VideoMedia
-import com.katorabian.editor.core.helpers.PresentationHelpers.requestMediaPermission
 import com.katorabian.editor.core.helpers.PresentationHelpers.safeNavigate
 import com.katorabian.editor.core.helpers.UiHelper.showToast
+import com.katorabian.editor.presentation.activity.SUFFIX_TEMP
 import com.katorabian.editor.adapter.CameraStoriesAdapter
 import com.katorabian.editor.presentation.callback.TimeIndicatorCallback
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -95,7 +98,7 @@ class CameraFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.navigateUp.setOnClickListener { findNavController().popBackStack() }
 
-        requestMediaPermission(
+        requestFullMediaPermission(
             success = {
                 startCamera(modeCamera)
             },
@@ -130,23 +133,35 @@ class CameraFragment : Fragment() {
     private fun bindViewPager() {
         binding.apply {
             vpStoriesCamera.adapter = adapter
+
+            if (!BuildConfig.TEXT_STORIES)
+                binding.tlStoriesCamera.removeTab(binding.tlStoriesCamera.getTabAt(1) ?: return)
+
             TabLayoutMediator(tlStoriesCamera, vpStoriesCamera) { tab, position ->
-                when (position) {
-                    CameraStoriesAdapter.PHOTO_CAMERA -> tab.text = getString(R.string.photo)
-                    CameraStoriesAdapter.TEXT_EDITOR -> tab.text = getString(R.string.text_adjective)
-                    CameraStoriesAdapter.VIDEO_CAMERA -> tab.text = getString(R.string.video)
-                }
+                if (BuildConfig.TEXT_STORIES)
+                    when (position) {
+                        CameraStoriesAdapter.PHOTO_CAMERA -> tab.text = getString(R.string.photo)
+                        CameraStoriesAdapter.TEXT_EDITOR -> tab.text =
+                            getString(R.string.text_adjective)
+
+                        CameraStoriesAdapter.VIDEO_CAMERA -> tab.text = getString(R.string.video)
+                    }
+                else
+                    when (position) {
+                        CameraStoriesAdapter.PHOTO_CAMERA -> tab.text = getString(R.string.photo)
+                        CameraStoriesAdapter.VIDEO_CAMERA -> tab.text = getString(R.string.video)
+                    }
             }.attach()
-            tlStoriesCamera.getTabAt(CameraStoriesAdapter.TEXT_EDITOR)?.view?.setOnClickListener {
-                goTextStoryEditor()
-            }
+            if (BuildConfig.TEXT_STORIES)
+                tlStoriesCamera.getTabAt(CameraStoriesAdapter.TEXT_EDITOR)?.view?.setOnClickListener {
+                    goTextStoryEditor()
+                }
         }
     }
 
     private fun goTextStoryEditor() {
         findNavController().safeNavigate(
-            CameraFragmentDirections
-                .actionCameraFragmentToTextStoryEditorFragment()
+            CameraFragmentDirections.actionCameraFragmentToTextStoryEditorFragment()
         )
     }
 
@@ -207,31 +222,40 @@ class CameraFragment : Fragment() {
     private fun takePhoto(retry: Boolean = false) {
         val imageCapture = imageCapture ?: return
 
-        val name = SimpleDateFormat(FILENAME_FORMAT, Locale.US)
-            .format(System.currentTimeMillis())
-        val contentValues = ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME, name)
-            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-            if (!retry) {
-                put(MediaStore.Images.Media.BUCKET_ID, folder.id)
-                put(MediaStore.Images.Media.BUCKET_DISPLAY_NAME, folder.name)
-            } else {
-                if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) {
-                    put(
-                        MediaStore.Images.Media.RELATIVE_PATH,
-                        "Pictures/${getString(R.string.app_name)}"
-                    )
-                }
-            }
-        }
+//        val name = SimpleDateFormat(FILENAME_FORMAT, Locale.US)
+//            .format(System.currentTimeMillis())
+//        val contentValues = ContentValues().apply {
+//            put(MediaStore.Images.Media.DISPLAY_NAME, name)
+//            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+//            if (!retry) {
+//                put(MediaStore.Images.Media.BUCKET_ID, folder.id)
+//                put(MediaStore.Images.Media.BUCKET_DISPLAY_NAME, folder.name)
+//            } else {
+//                if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) {
+//                    put(
+//                        MediaStore.Images.Media.RELATIVE_PATH,
+//                        "Pictures/${getString(R.string.app_name)}"
+//                    )
+//                }
+//            }
+//        }
+
+//        val outputOptions = ImageCapture.OutputFileOptions
+//            .Builder(
+//                requireActivity().contentResolver ?: return,
+//                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+//                contentValues
+//            ).build()
 
         val outputOptions = ImageCapture.OutputFileOptions
             .Builder(
-                requireActivity().contentResolver ?: return,
-                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                contentValues
-            )
-            .build()
+                File(
+                    context?.filesDir?.path + SUFFIX_TEMP, "tempCameraShot.jpg"
+                ).also {
+                    it.parentFile?.mkdirs()
+                    it.deleteOnExit()
+                }
+            ).build()
 
         imageCapture.takePicture(
             outputOptions,
@@ -259,8 +283,9 @@ class CameraFragment : Fragment() {
                     val mediaContent = PhotoMedia(0L, output.savedUri ?: return, "", 0, "")
 
                     findNavController().safeNavigate(
-                        CameraFragmentDirections
-                            .actionCameraFragmentToImageStoryEditorFragment(mediaContent)
+                        CameraFragmentDirections.actionCameraFragmentToImageStoryEditorFragment(
+                            mediaContent
+                        )
                     )
                 }
             }
@@ -271,20 +296,30 @@ class CameraFragment : Fragment() {
         val videoCapture = this.videoCapture ?: return
 
         // create and start a new recording session
-        val name = SimpleDateFormat(FILENAME_FORMAT, Locale.US)
-            .format(System.currentTimeMillis())
-        val contentValues = ContentValues().apply {
-            put(MediaStore.Video.Media.DISPLAY_NAME, name)
-            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
-            put(MediaStore.Video.Media.BUCKET_ID, folder.id)
-            put(MediaStore.Video.Media.BUCKET_DISPLAY_NAME, folder.name)
-        }
+//        val name = SimpleDateFormat(FILENAME_FORMAT, Locale.US)
+//            .format(System.currentTimeMillis())
+//        val contentValues = ContentValues().apply {
+//            put(MediaStore.Video.Media.DISPLAY_NAME, name)
+//            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+//            put(MediaStore.Video.Media.BUCKET_ID, folder.id)
+//            put(MediaStore.Video.Media.BUCKET_DISPLAY_NAME, folder.name)
+//        }
 
-        val mediaStoreOutputOptions = MediaStoreOutputOptions
-            .Builder(requireActivity().contentResolver, MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
-            .setContentValues(contentValues)
-            .build()
-        recording = videoCapture.output.prepareRecording(requireActivity(), mediaStoreOutputOptions)
+//        val mediaStoreOutputOptions = MediaStoreOutputOptions
+//            .Builder(requireActivity().contentResolver, MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
+//            .setContentValues(contentValues)
+//            .build()
+
+        val outputOptions = FileOutputOptions
+            .Builder(
+                File(
+                    context?.filesDir?.path + SUFFIX_TEMP, "tempCameraShot.mp4"
+                ).also {
+                    it.parentFile?.mkdirs()
+                    it.deleteOnExit()
+                }
+            ).build()
+        recording = videoCapture.output.prepareRecording(requireActivity(), outputOptions)
             .apply {
                 if (PermissionChecker.checkSelfPermission(
                         requireActivity(),
@@ -296,10 +331,10 @@ class CameraFragment : Fragment() {
                 }
             }
             .start(ContextCompat.getMainExecutor(requireActivity())) { recordEvent ->
-                fun confusedStopRecording(message: String) {
+                fun confusedStopRecording(message: Int, vararg args: String) {
                     recording?.close()
                     recording = null
-                    showToast(message)
+                    showToast(message, *args)
                 }
 
                 when (recordEvent) {
@@ -307,6 +342,7 @@ class CameraFragment : Fragment() {
                         videoTimerCallback.start()
                         icLaunchCamera.imageTintList = ColorStateList.valueOf(Color.RED)
                     }
+
                     is VideoRecordEvent.Finalize -> {
                         if (!recordEvent.hasError()) {
                             if (
@@ -319,23 +355,25 @@ class CameraFragment : Fragment() {
                                 )
 
                                 findNavController().safeNavigate(
-                                    CameraFragmentDirections
-                                        .actionCameraFragmentToVideoStoryEditorFragment(mediaContent)
+                                    CameraFragmentDirections.actionCameraFragmentToVideoStoryEditorFragment(
+                                        mediaContent
+                                    )
                                 )
                             } else {
                                 videoTimerCallback.cancel()
-                                confusedStopRecording(getString(R.string.video_capture_stopped))
+                                confusedStopRecording(R.string.video_capture_stopped)
                             }
                         } else {
-                            Log.e(this::class.java.simpleName, "confusedStopRecording: ${Log.getStackTraceString(recordEvent.cause)}")
+                            Log.e(
+                                this::class.java.simpleName,
+                                "confusedStopRecording: ${Log.getStackTraceString(recordEvent.cause)}"
+                            )
                             videoTimerCallback.cancel()
                             confusedStopRecording(
-                                getString(
-                                    R.string.video_capture_end_with_error_arg,
-                                    recordEvent.let {
-                                        it.cause?.message?: it.error.toString()
-                                    }
-                                )
+                                R.string.video_capture_end_with_error_arg,
+                                recordEvent.let {
+                                    it.cause?.message ?: it.error.toString()
+                                }
                             )
                         }
                         icLaunchCamera.imageTintList = ColorStateList.valueOf(Color.WHITE)
