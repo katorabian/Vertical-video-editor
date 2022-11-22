@@ -19,6 +19,8 @@ class PopupMetaStickerSelectorFragment: BottomSheetDialogFragment() {
     private var _binding: FragmentPopupMetaStickerSelectorBinding? = null
     private val binding get() = _binding!!
 
+    private var result: Result? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.Theme_editor_Dark_TransparentBottomSheetDialogTheme)
@@ -61,27 +63,29 @@ class PopupMetaStickerSelectorFragment: BottomSheetDialogFragment() {
                 }
                 Result.CANCEL -> null
             }?.setOnClickListener {
+                it.setBackgroundResource(R.drawable.bt_app_gradient)
                 finishWith(result)
             }
         }
     }
 
     private fun finishWith(result: Result) {
-        setResultValue(result)
-        dismiss()
+        binding.emptyHolder.isClickable = true
+        binding.emptyHolder.isFocusable = true
+        this.result = result
+        view
+            ?.postDelayed({ dismiss() }, 200)
+            ?: run { dismiss() }
     }
 
-    private fun setResultValue(result: Result) {
-        findNavController().previousBackStackEntry?.savedStateHandle?.set(
-            RESULT,
-            result
-        )
-    }
 
 
     override fun onDestroyView() {
         super.onDestroyView()
-        setResultValue(Result.CANCEL)
+        findNavController().previousBackStackEntry?.savedStateHandle?.set(
+            RESULT,
+            result?: Result.CANCEL
+        )
         _binding = null
     }
 
