@@ -18,17 +18,23 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.children
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import com.google.gson.Gson
 import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
 import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStoragePermission
+import com.katorabian.editor.common.utils.ui.collectResultNavigation
 import com.katorabian.editor.databinding.FragmentTextStoryEditorBinding
+import com.katorabian.editor.model.entity.EditorMetaData
+import com.katorabian.editor.model.entity.EditorMetaGeneral
+import com.katorabian.editor.model.entity.EditorMetaItem
+import com.katorabian.editor.model.entity.enums.ShareType
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
 import com.katorabian.editor.core.helpers.UiHelper.showToast
 import com.katorabian.editor.core.helpers.UiHelper.toBitmap
+import com.katorabian.editor.fragment.story_editor.PopupMetaStickerSelectorFragment.*
 import com.katorabian.editor.presentation.activity.CreaterPost
 import com.katorabian.editor.presentation.activity.SUFFIX_TEMP
-import com.katorabian.editor.fragment.story_editor.PopupMetaStickerSelectorFragment.*
 import com.katorabian.editor.presentation.extension.hideSoftKeyboard
 import com.katorabian.photoeditor.PhotoEditorView
 import java.io.BufferedOutputStream
@@ -42,7 +48,7 @@ class TextStoryEditorFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var selectedBackground: Int = 0
-        set(value) { //TODO проверить на exception
+        set(value) {
             field = value
             val currentBgEnum = TextEditorBackground.values()[value]
 
@@ -105,20 +111,15 @@ class TextStoryEditorFragment : Fragment() {
                         imageEditorHelper?.addTextSticker()
                     }
                 }
-                PopupMetaStickerSelectorFragment
-                    .observePopupMetaStickerSelectorFragmentNavigation(this) {
-                        when (it) {
-                            Companion.Result.LOCATION -> imageEditorHelper?.addLocationSticker()
-                            Companion.Result.HASHTAG -> imageEditorHelper?.addHashTagSticker()
-                            Companion.Result.TAG -> imageEditorHelper?.addTagSticker()
-                        }
-                    }
             },
             failed = {
                 showToast(getString(R.string.error_permission))
                 findNavController().popBackStack()
             }
         )
+        collectResultNavigation(
+            PopupMetaStickerSelectorFragment::class.java,
+            imageEditorHelper!!::handleResultPopupMetaStickerSelectorFragment)
     }
 
     private fun selectNextBackground() {
@@ -127,6 +128,53 @@ class TextStoryEditorFragment : Fragment() {
 
     @RequiresPermission(allOf = [Manifest.permission.WRITE_EXTERNAL_STORAGE])
     private fun saveImage(photoEditorView: PhotoEditorView, saveToStorage: Boolean) {
+        val tagStickers = imageEditorHelper?.getTagMetaAndStickerViews()
+        val hashtagStickers = imageEditorHelper?.getHashTagMetaAndSticker()
+
+        val editorItems = mutableListOf<EditorMetaItem>()
+        tagStickers?.forEach {
+            val textView = it.second
+            editorItems.add(
+                EditorMetaItem.Reference(
+                    EditorMetaData.Text(
+                        (textView.textSize / resources.displayMetrics.density).toInt(),
+                        textView.text.toString(),
+                        "#${textView.textColors.defaultColor}"
+                    ),
+                    EditorMetaData.Style(
+                        "#${textView.backgroundTintList!!.defaultColor}", 10
+                    ),
+                    it.first,
+                    EditorMetaItem.Reference.Type.HASHTAG,
+                )
+            )
+        }
+        hashtagStickers?.forEach {
+            val textView = it.second
+            editorItems.add(
+                EditorMetaItem.Reference(
+                    EditorMetaData.Text(
+                        (textView.textSize / resources.displayMetrics.density).toInt(),
+                        textView.text.toString(),
+                        "#${textView.textColors.defaultColor}"
+                    ),
+                    EditorMetaData.Style(
+                        "#${textView.backgroundTintList!!.defaultColor}", 10
+                    ),
+                    it.first,
+                    EditorMetaItem.Reference.Type.HASHTAG,
+                )
+            )
+        }
+
+        val stickerMeta = EditorMetaGeneral(editorItems)
+        val metaJson = Gson().toJson(stickerMeta)
+        val metafile = File(context?.filesDir?.path + SUFFIX_TEMP, "meta.json").apply {
+            parentFile?.mkdirs()
+            deleteOnExit()
+            bufferedWriter().use { out -> out.write(metaJson) }
+        }
+
         showStateLoading()
 
         mainPaint(photoEditorView)
@@ -142,7 +190,7 @@ class TextStoryEditorFragment : Fragment() {
         bos.flush()
         bos.close()
 
-        (activity as? CreaterPost)?.createStoryV2(file.absolutePath, null, saveToStorage)
+        (activity as? CreaterPost)?.createStoryV2(file.absolutePath, metafile.absolutePath, saveToStorage)
 
         showToast(getString(R.string.waiting_information_story_part1))
         showToast(getString(R.string.waiting_information_story_part2))
@@ -252,7 +300,7 @@ class TextStoryEditorFragment : Fragment() {
         SEVEN(R.drawable.ic_stories_background_7, R.drawable.stories_background_7),
         EIGHT(R.drawable.ic_stories_background_8, R.drawable.stories_background_8),
         NINE(R.drawable.ic_stories_background_9, R.drawable.stories_background_9),
-        TEN( R.drawable.ic_stories_background_10, R.drawable.stories_background_10),
-        ELEVEN( R.drawable.ic_stories_background_11, R.drawable.stories_background_11)
+        TEN(R.drawable.ic_stories_background_10, R.drawable.stories_background_10),
+        ELEVEN(R.drawable.ic_stories_background_11, R.drawable.stories_background_11)
     }
 }
