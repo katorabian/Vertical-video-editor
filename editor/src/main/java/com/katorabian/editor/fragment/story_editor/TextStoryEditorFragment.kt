@@ -35,6 +35,7 @@ import com.katorabian.editor.core.helpers.UiHelper.toBitmap
 import com.katorabian.editor.fragment.story_editor.PopupMetaStickerSelectorFragment.*
 import com.katorabian.editor.presentation.activity.CreaterPost
 import com.katorabian.editor.presentation.activity.SUFFIX_TEMP
+import com.katorabian.editor.core.presentation.component.photoEditor.TextColorPickerAdapter
 import com.katorabian.editor.presentation.extension.hideSoftKeyboard
 import com.katorabian.photoeditor.PhotoEditorView
 import java.io.BufferedOutputStream
@@ -139,13 +140,21 @@ class TextStoryEditorFragment : Fragment() {
                     EditorMetaData.Text(
                         (textView.textSize / resources.displayMetrics.density).toInt(),
                         textView.text.toString(),
-                        "#${textView.textColors.defaultColor}"
+                        "#${textView.currentTextColor}"
                     ),
                     EditorMetaData.Style(
-                        "#${textView.backgroundTintList!!.defaultColor}", 10
+                        textView.background.let { currentDrBg ->
+                            val index = TextColorPickerAdapter.getDefaultColorBackground(
+                                requireContext()
+                            ).indexOf(currentDrBg)
+                            if (index != -1) TextColorPickerAdapter.getDefaultColors(
+                                requireContext()
+                            )[index]
+                            else 0xFFFFFF
+                        }.let { "#$it" }, 10
                     ),
                     it.first,
-                    EditorMetaItem.Reference.Type.HASHTAG,
+                    EditorMetaItem.Reference.Type.TAG,
                 )
             )
         }
@@ -156,10 +165,18 @@ class TextStoryEditorFragment : Fragment() {
                     EditorMetaData.Text(
                         (textView.textSize / resources.displayMetrics.density).toInt(),
                         textView.text.toString(),
-                        "#${textView.textColors.defaultColor}"
+                        "#${textView.currentTextColor}"
                     ),
                     EditorMetaData.Style(
-                        "#${textView.backgroundTintList!!.defaultColor}", 10
+                        textView.background.let { currentDrBg ->
+                            val index = TextColorPickerAdapter.getDefaultColorBackground(
+                                requireContext()
+                            ).indexOf(currentDrBg)
+                            if (index != -1) TextColorPickerAdapter.getDefaultColors(
+                                requireContext()
+                            )[index]
+                            else 0xFFFFFF
+                        }.let { "#$it" }, 10
                     ),
                     it.first,
                     EditorMetaItem.Reference.Type.HASHTAG,

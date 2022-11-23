@@ -15,7 +15,7 @@
         android:clickable="false"
         android:focusable="false"
         android:clipToPadding="false">
-<!--        android:background="@drawable/rounded_border_tv"-->
+        <!--        android:background="@drawable/rounded_border_tv"-->
 
         <TextView
             android:id="@+id/tvPhotoEditorText"
@@ -57,7 +57,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_gravity="top|start" />
-<!--    android:elevation="1dp"-->
-<!--    android:src="@drawable/ic_remove"-->
+    <!--    android:elevation="1dp"-->
+    <!--    android:src="@drawable/ic_remove"-->
 
 </FrameLayout>
