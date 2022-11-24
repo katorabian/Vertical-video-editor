@@ -6,12 +6,16 @@ import android.os.Parcelable
 import android.view.*
 import androidx.annotation.Keep
 import androidx.fragment.app.DialogFragment
+import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.R
 import com.katorabian.editor.common.utils.ui.saveResultCurrentNavigation
 import com.katorabian.editor.databinding.FragmentMetaLocationSelectorBinding
 import kotlinx.parcelize.Parcelize
 
-class MetaLocationSelectorFragment : DialogFragment(), View.OnClickListener {
+class MetaLocationSelectorFragment : DialogFragment() {
+
+    val args by navArgs<MetaLocationSelectorFragmentArgs>()
+    val address by lazy { args.address }
 
     private var _binding: FragmentMetaLocationSelectorBinding? = null
     private val binding get() = _binding!!
@@ -30,12 +34,49 @@ class MetaLocationSelectorFragment : DialogFragment(), View.OnClickListener {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        _binding = FragmentMetaLocationSelectorBinding.inflate(inflater, container, false)
+        _binding = FragmentMetaLocationSelectorBinding.inflate(
+            inflater, container, false
+        )
         return binding.root
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        _binding?.also {
+            it.tvLocationStickerLight.text = address
+            it.tvLocationStickerLight.setOnClickListener {
+                result = ResultMetaLocationSelectorFragment.LIGHT
+                dismiss()
+            }
+            it.tvLocationStickerDark.text = address
+            it.tvLocationStickerDark.setOnClickListener  {
+                result = ResultMetaLocationSelectorFragment.DARK
+                dismiss()
+            }
+            it.tvLocationStickerContrast.text = address
+            it.tvLocationStickerContrast.setOnClickListener  {
+                result = ResultMetaLocationSelectorFragment.CONTRAST
+                dismiss()
+            }
+            it.tvLocationStickerTextGradient.text = address
+            it.tvLocationStickerTextGradient.setOnClickListener  {
+                result = ResultMetaLocationSelectorFragment.TEXT_GRADIENT
+                dismiss()
+            }
+//            it.tvLocationStickerTextGradient.let { textView ->
+//                val paint: TextPaint = textView.paint
+//                val width: Float = paint.measureText(textView.toString())
+//
+//                val textShader: Shader = LinearGradient(0f, 0f, width, textView.textSize, intArrayOf(
+//                    Color.parseColor("#8913FC"),
+//                    Color.parseColor("#00BFFC")), null, Shader.TileMode.CLAMP)
+//                textView.paint.shader = textShader
+//            }
+        }
+    }
+
     override fun getTheme(): Int {
-        return R.style.DialogBlurred
+        return R.style.DialogTransparentAccent
     }
 
     override fun onStart() {
@@ -52,17 +93,6 @@ class MetaLocationSelectorFragment : DialogFragment(), View.OnClickListener {
         super.onStart()
     }
 
-    override fun onClick(view: View?) {
-        result = when (view?.id) {
-            R.id.tv_location_sticker_light -> ResultMetaLocationSelectorFragment.LIGHT
-            R.id.tv_location_sticker_dark -> ResultMetaLocationSelectorFragment.DARK
-            R.id.tv_location_sticker_contrast -> ResultMetaLocationSelectorFragment.CONTRAST
-            R.id.tv_location_sticker_text_gradient -> ResultMetaLocationSelectorFragment.LIGHT_TEXT_GRADIENT
-            else -> null
-        }
-        dismiss()
-    }
-
     override fun onDestroy() {
         super.onDestroy()
         saveResultCurrentNavigation(result)
@@ -76,5 +106,5 @@ enum class ResultMetaLocationSelectorFragment : Parcelable {
     LIGHT,
     DARK,
     CONTRAST,
-    LIGHT_TEXT_GRADIENT
+    TEXT_GRADIENT
 }
