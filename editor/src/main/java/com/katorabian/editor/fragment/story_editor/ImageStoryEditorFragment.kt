@@ -110,6 +110,10 @@ class ImageStoryEditorFragment : Fragment() {
         collectResultNavigation(
             PopupMetaStickerSelectorFragment::class.java,
             imageEditorHelper!!::handleResultPopupMetaStickerSelectorFragment)
+
+        collectResultNavigation(
+            MetaLocationSelectorFragment::class.java,
+            imageEditorHelper!!::handleResultMetaLocationSelectorFragment)
     }
 
     private fun decodeBitmapFile(file: File): Bitmap? {
