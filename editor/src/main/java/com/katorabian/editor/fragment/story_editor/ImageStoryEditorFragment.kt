@@ -59,7 +59,8 @@ class ImageStoryEditorFragment : Fragment() {
         photoEditorView: PhotoEditorView,
         saveToStorage: Boolean,
         metafile: File?,
-        setUserTags: List<String>?): Boolean {
+        setUserTags: List<String>?
+    ): Boolean {
         saveImage(photoEditorView, saveToStorage, metafile, setUserTags)
         return true
     }
