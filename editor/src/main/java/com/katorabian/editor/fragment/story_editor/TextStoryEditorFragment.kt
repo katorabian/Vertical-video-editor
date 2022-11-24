@@ -18,16 +18,11 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.children
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import com.google.gson.Gson
 import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
 import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStoragePermission
 import com.katorabian.editor.common.utils.ui.collectResultNavigation
 import com.katorabian.editor.databinding.FragmentTextStoryEditorBinding
-import com.katorabian.editor.model.entity.EditorMetaData
-import com.katorabian.editor.model.entity.EditorMetaGeneral
-import com.katorabian.editor.model.entity.EditorMetaItem
-import com.katorabian.editor.model.entity.enums.ShareType
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
 import com.katorabian.editor.core.helpers.UiHelper.showToast
@@ -35,7 +30,6 @@ import com.katorabian.editor.core.helpers.UiHelper.toBitmap
 import com.katorabian.editor.fragment.story_editor.PopupMetaStickerSelectorFragment.*
 import com.katorabian.editor.presentation.activity.CreaterPost
 import com.katorabian.editor.presentation.activity.SUFFIX_TEMP
-import com.katorabian.editor.core.presentation.component.photoEditor.TextColorPickerAdapter
 import com.katorabian.editor.presentation.extension.hideSoftKeyboard
 import com.katorabian.photoeditor.PhotoEditorView
 import java.io.BufferedOutputStream
@@ -74,8 +68,12 @@ class TextStoryEditorFragment : Fragment() {
 
     @SuppressLint("MissingPermission")
     // Permission ViewCreated
-    private fun done(photoEditorView: PhotoEditorView, saveToStorage: Boolean): Boolean {
-        saveImage(photoEditorView, saveToStorage)
+    private fun done(
+        photoEditorView: PhotoEditorView,
+        saveToStorage: Boolean,
+        metafile: File?,
+        setUserTags: List<String>?): Boolean {
+        saveImage(photoEditorView, saveToStorage, metafile, setUserTags)
         return true
     }
 
@@ -128,69 +126,12 @@ class TextStoryEditorFragment : Fragment() {
     }
 
     @RequiresPermission(allOf = [Manifest.permission.WRITE_EXTERNAL_STORAGE])
-    private fun saveImage(photoEditorView: PhotoEditorView, saveToStorage: Boolean) {
-        val tagStickers = imageEditorHelper?.getTagMetaAndStickerViews()
-        val hashtagStickers = imageEditorHelper?.getHashTagMetaAndSticker()
-
-        val editorItems = mutableListOf<EditorMetaItem>()
-        tagStickers?.forEach {
-            val textView = it.second
-            editorItems.add(
-                EditorMetaItem.Reference(
-                    EditorMetaData.Text(
-                        (textView.textSize / resources.displayMetrics.density).toInt(),
-                        textView.text.toString(),
-                        "#${textView.currentTextColor}"
-                    ),
-                    EditorMetaData.Style(
-                        textView.background.let { currentDrBg ->
-                            val index = TextColorPickerAdapter.getDefaultColorBackground(
-                                requireContext()
-                            ).indexOf(currentDrBg)
-                            if (index != -1) TextColorPickerAdapter.getDefaultColors(
-                                requireContext()
-                            )[index]
-                            else 0xFFFFFF
-                        }.let { "#$it" }, 10
-                    ),
-                    it.first,
-                    EditorMetaItem.Reference.Type.TAG,
-                )
-            )
-        }
-        hashtagStickers?.forEach {
-            val textView = it.second
-            editorItems.add(
-                EditorMetaItem.Reference(
-                    EditorMetaData.Text(
-                        (textView.textSize / resources.displayMetrics.density).toInt(),
-                        textView.text.toString(),
-                        "#${textView.currentTextColor}"
-                    ),
-                    EditorMetaData.Style(
-                        textView.background.let { currentDrBg ->
-                            val index = TextColorPickerAdapter.getDefaultColorBackground(
-                                requireContext()
-                            ).indexOf(currentDrBg)
-                            if (index != -1) TextColorPickerAdapter.getDefaultColors(
-                                requireContext()
-                            )[index]
-                            else 0xFFFFFF
-                        }.let { "#$it" }, 10
-                    ),
-                    it.first,
-                    EditorMetaItem.Reference.Type.HASHTAG,
-                )
-            )
-        }
-
-        val stickerMeta = EditorMetaGeneral(editorItems)
-        val metaJson = Gson().toJson(stickerMeta)
-        val metafile = File(context?.filesDir?.path + SUFFIX_TEMP, "meta.json").apply {
-            parentFile?.mkdirs()
-            deleteOnExit()
-            bufferedWriter().use { out -> out.write(metaJson) }
-        }
+    private fun saveImage(
+        photoEditorView: PhotoEditorView,
+        saveToStorage: Boolean,
+        metafile: File?,
+        setUserTags: List<String>?
+    ) {
 
         showStateLoading()
 
@@ -207,7 +148,7 @@ class TextStoryEditorFragment : Fragment() {
         bos.flush()
         bos.close()
 
-        (activity as? CreaterPost)?.createStoryV2(file.absolutePath, metafile.absolutePath, saveToStorage)
+        (activity as? CreaterPost)?.createStoryV2(file.absolutePath, metafile?.absolutePath, saveToStorage)
 
         showToast(getString(R.string.waiting_information_story_part1))
         showToast(getString(R.string.waiting_information_story_part2))
