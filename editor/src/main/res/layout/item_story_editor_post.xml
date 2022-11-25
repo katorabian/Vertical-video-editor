@@ -5,16 +5,15 @@
     android:id="@+id/post_sticker"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:layout_weight="1"
     android:clickable="true"
+    android:elevation="5dp"
     android:focusable="true"
     android:foreground="@drawable/rect_ripple"
     app:cardBackgroundColor="@color/announceTimeLineBgDark"
     app:cardCornerRadius="10dp"
-    app:cardElevation="0dp"
-    android:layout_weight="1"
-    android:layout_gravity="center"
-    android:layout_marginStart="32dp"
-    android:layout_marginEnd="32dp">
+    app:cardElevation="0dp">
 
     <ImageView
         android:id="@+id/iv_screenshot"
@@ -78,19 +77,18 @@
             android:ellipsize="end"
             android:fontFamily="@font/fira_sans_semi_bold"
             android:lines="1"
-            tools:text="London Bridge"
             android:textColor="@color/location_dark"
             android:textSize="14sp"
             app:layout_constraintBottom_toBottomOf="@id/tv_item_post_time_ago"
             app:layout_constraintStart_toStartOf="@id/tv_item_nickname"
-            app:layout_constraintTop_toTopOf="@id/tv_item_post_time_ago" />
+            app:layout_constraintTop_toTopOf="@id/tv_item_post_time_ago"
+            tools:text="London Bridge" />
 
         <TextView
             android:id="@+id/tv_item_post_time_ago"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            app:layout_goneMarginStart="0dp"
             android:layout_marginEnd="12dp"
             android:ellipsize="end"
             android:lines="1"
@@ -99,6 +97,7 @@
             app:layout_constraintBottom_toBottomOf="@id/hexa_item_avatar"
             app:layout_constraintStart_toEndOf="@id/tv_item_location"
             app:layout_constraintTop_toBottomOf="@id/tv_item_nickname"
+            app:layout_goneMarginStart="0dp"
             tools:text="2 hours ago" />
 
         <ImageView
@@ -121,29 +120,29 @@
             android:layout_marginStart="12dp"
             android:layout_marginTop="8dp"
             android:layout_marginEnd="12dp"
+            android:layout_marginBottom="12sp"
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="@color/white"
             android:textSize="14sp"
-            android:layout_marginBottom="12sp"
             android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/iv_chat_item_post_image"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+            app:layout_constraintTop_toBottomOf="@id/iv_chat_item_post_image" />
 
-<!--            <TextView-->
-<!--                android:id="@+id/tv_chat_message_time"-->
-<!--                android:layout_width="wrap_content"-->
-<!--                android:layout_height="wrap_content"-->
-<!--                android:layout_marginTop="4dp"-->
-<!--                android:layout_marginEnd="12dp"-->
-<!--                android:layout_marginBottom="4dp"-->
-<!--                android:textColor="@color/their_message_time_dark"-->
-<!--                android:textSize="12sp"-->
-<!--                app:layout_constraintBottom_toBottomOf="parent"-->
-<!--                app:layout_constraintEnd_toEndOf="parent"-->
-<!--                app:layout_constraintTop_toBottomOf="@id/tv_item_post_description"-->
-<!--                tools:tex="22:10" />-->
+        <!--            <TextView-->
+        <!--                android:id="@+id/tv_chat_message_time"-->
+        <!--                android:layout_width="wrap_content"-->
+        <!--                android:layout_height="wrap_content"-->
+        <!--                android:layout_marginTop="4dp"-->
+        <!--                android:layout_marginEnd="12dp"-->
+        <!--                android:layout_marginBottom="4dp"-->
+        <!--                android:textColor="@color/their_message_time_dark"-->
+        <!--                android:textSize="12sp"-->
+        <!--                app:layout_constraintBottom_toBottomOf="parent"-->
+        <!--                app:layout_constraintEnd_toEndOf="parent"-->
+        <!--                app:layout_constraintTop_toBottomOf="@id/tv_item_post_description"-->
+        <!--                tools:tex="22:10" />-->
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.cardview.widget.CardView>
