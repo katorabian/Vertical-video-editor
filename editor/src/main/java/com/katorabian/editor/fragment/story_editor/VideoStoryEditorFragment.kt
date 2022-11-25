@@ -97,7 +97,9 @@ class VideoStoryEditorFragment : Fragment() {
 
     //TODO Передать дальше metafile и setUserTags
     private fun done(
-        photoEditorView: PhotoEditorView, saveToStorage: Boolean, metafile: File?,
+        photoEditorView: PhotoEditorView,
+        saveToStorage: Boolean,
+        metafile: File?,
         setUserTags: List<String>?
     ): Boolean {
 
@@ -162,7 +164,9 @@ class VideoStoryEditorFragment : Fragment() {
                 averageColor,
                 withAudio,
                 convert(textStickersMetadata),
-                saveToStorage
+                metafile?.absolutePath,
+                saveToStorage,
+                setUserTags
             ).also {
                 ContextCompat.startForegroundService(context, it)
             }
