@@ -4,7 +4,7 @@
     android:id="@+id/fl_meta_location_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#33FFFFFF"
+    android:background="#1AADADAD"
     android:clickable="false"
     android:clipChildren="false"
     android:clipToPadding="false"
