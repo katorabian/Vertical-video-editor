@@ -275,9 +275,9 @@
     </style>
     <style name="DialogTransparentAccent" parent="Theme.MaterialComponents.Dialog">
         <item name="windowNoTitle">true</item>
-        <item name="android:statusBarColor">@color/transparent_accent</item>
-        <item name="android:navigationBarColor">@color/transparent_accent</item>
-        <item name="android:windowBackground">@color/transparent_accent</item>
+        <item name="android:statusBarColor">#88888888</item>
+        <item name="android:navigationBarColor">#88888888</item>
+        <item name="android:windowBackground">#88888888</item>
         <item name="android:backgroundDimEnabled">false</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowIsFloating">false</item>

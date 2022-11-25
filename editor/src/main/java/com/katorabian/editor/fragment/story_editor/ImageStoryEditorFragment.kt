@@ -138,10 +138,7 @@ class ImageStoryEditorFragment : Fragment() {
         metafile: File?,
         setUserTags: List<String>?
     ) {
-
-
         showStateLoading()
-
         mainPaint(photoEditorView)
 
         val file = File(context?.filesDir?.path + SUFFIX_TEMP, "testResult.png").apply {
