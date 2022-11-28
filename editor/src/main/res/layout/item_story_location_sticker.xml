@@ -8,7 +8,7 @@
     android:drawableStart="@drawable/ic_pin_story_loc"
     android:drawablePadding="8dp"
     android:drawableTint="@android:color/black"
-    android:elevation="5dp"
+    android:elevation="6dp"
     android:gravity="center_horizontal|center_vertical"
     android:lines="1"
     android:paddingHorizontal="20dp"

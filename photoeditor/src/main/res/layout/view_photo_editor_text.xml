@@ -4,7 +4,7 @@
     android:id="@+id/view_photo_editor_text"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:elevation="4dp">
+    android:elevation="8dp">
 
     <FrameLayout
         android:id="@+id/frmBorder"

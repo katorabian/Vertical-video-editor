@@ -8,12 +8,11 @@
     android:layout_gravity="center"
     android:layout_weight="1"
     android:clickable="true"
-    android:elevation="5dp"
     android:focusable="true"
     android:foreground="@drawable/rect_ripple"
     app:cardBackgroundColor="@color/announceTimeLineBgDark"
     app:cardCornerRadius="10dp"
-    app:cardElevation="0dp">
+    app:cardElevation="6dp">
 
     <ImageView
         android:id="@+id/iv_screenshot"
@@ -29,7 +28,7 @@
         android:clipToPadding="false"
         android:focusable="false">
 
-        <com.katorabian.editor.core.presentation.component.HexagonLayout
+        <com.katorabian.editor.common.presentation.component.HexagonLayout
             android:id="@+id/hexa_item_avatar"
             android:layout_width="44dp"
             android:layout_height="0dp"
@@ -50,7 +49,7 @@
                 android:scaleType="centerCrop"
                 app:srcCompat="@drawable/avatar_placeholder" />
 
-        </com.katorabian.editor.core.presentation.component.HexagonLayout>
+        </com.katorabian.editor.common.presentation.component.HexagonLayout>
 
         <TextView
             android:id="@+id/tv_item_nickname"
@@ -113,7 +112,7 @@
             app:layout_constraintTop_toBottomOf="@id/hexa_item_avatar"
             tools:src="@drawable/rainbow_background" />
 
-        <com.katorabian.editor.core.presentation.component.NonScrollingTextView
+        <com.katorabian.editor.common.presentation.component.NonScrollingTextView
             android:id="@+id/tv_item_post_description"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

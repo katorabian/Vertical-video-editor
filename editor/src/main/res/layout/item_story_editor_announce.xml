@@ -5,14 +5,13 @@
     android:id="@+id/announce_sticker"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_gravity="center"
     android:clickable="true"
     android:focusable="true"
     android:foreground="@drawable/rect_ripple"
     app:cardBackgroundColor="@color/announceTimeLineBgDark"
     app:cardCornerRadius="10dp"
-    app:cardElevation="0dp"
-    android:elevation="5dp"
-    android:layout_gravity="center">
+    app:cardElevation="6dp">
 
     <ImageView
         android:id="@+id/iv_screenshot"
@@ -27,7 +26,7 @@
         android:clickable="false"
         android:clipToPadding="false"
         android:focusable="false"
-        android:paddingBottom="16dp" >
+        android:paddingBottom="16dp">
 
         <ImageView
             android:id="@+id/iv_chat_item_post_image"
@@ -40,7 +39,7 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:src="@drawable/rainbow_background" />
 
-        <com.katorabian.editor.core.presentation.component.HexagonLayout
+        <com.katorabian.editor.common.presentation.component.HexagonLayout
             android:id="@+id/hexa_messenger_item_avatar"
             android:layout_width="44dp"
             android:layout_height="0dp"
@@ -63,7 +62,7 @@
                 android:scaleType="centerCrop"
                 app:srcCompat="@drawable/avatar_placeholder" />
 
-        </com.katorabian.editor.core.presentation.component.HexagonLayout>
+        </com.katorabian.editor.common.presentation.component.HexagonLayout>
 
         <TextView
             android:id="@+id/tv_item_announce_author"
