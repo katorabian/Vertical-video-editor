@@ -28,7 +28,7 @@
             android:paddingBottom="4dp"
             android:textColor="#000000"
             android:textSize="18sp"
-            android:background="@drawable/color_picker_1"
+            android:background="@drawable/white_background"
             tools:text="Burhanuddin"
             tools:textColor="@android:color/black" />
 
@@ -44,7 +44,7 @@
             android:textColor="#000000"
             android:minWidth="30dp"
             android:textSize="18sp"
-            android:background="@drawable/color_picker_1"
+            android:background="@drawable/white_background"
             android:clickable="false"
             tools:text="Burhanuddin1123"
             tools:textColor="@android:color/black"
