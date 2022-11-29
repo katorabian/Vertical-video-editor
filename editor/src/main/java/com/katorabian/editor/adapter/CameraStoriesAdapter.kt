@@ -1,4 +1,4 @@
-package com.katorabian.editor.adapter
+package com.katorabian.editor.fragment.story_editor
 
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -6,19 +6,24 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
+import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.databinding.ItemCameraPageHolderBinding
 import com.katorabian.editor.databinding.ItemTextEditorHolderBinding
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
-import com.katorabian.editor.presentation.callback.TimeIndicatorCallback
 import com.katorabian.editor.presentation.viewHolder.AbstractBindingViewHolder
 
 class CameraStoriesAdapter(
     private val videoTimeCallback: TimeIndicatorCallback,
     private val makePhoto: () -> Unit,
     private val startVideoRecording: (ImageView) -> Unit,
-    private val endVideoRecording: () -> Unit,
+    private val _endVideoRecording: () -> Unit,
     private val goTextStoryEditor: () -> Unit,
 ): RecyclerView.Adapter<AbstractBindingViewHolder>() {
+
+    internal fun endVideoRecording(binding: ItemCameraPageHolderBinding) {
+        _endVideoRecording()
+        binding.prIndicator.let { it.progress = it.max }
+    }
 
     override fun getItemViewType(position: Int): Int {
         return position
@@ -26,24 +31,34 @@ class CameraStoriesAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AbstractBindingViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-        return when (viewType) {
-            TEXT_EDITOR -> TextEditorViewHolder(
-                ItemTextEditorHolderBinding.inflate(
-                    inflater, parent, false
+        return if (BuildConfig.TEXT_STORIES)
+            when (viewType) {
+                TEXT_EDITOR -> TextEditorViewHolder(
+                    ItemTextEditorHolderBinding.inflate(
+                        inflater, parent, false
+                    )
                 )
-            )
-            else -> CameraStoriesViewHolder(
-                ItemCameraPageHolderBinding.inflate(
-                    inflater, parent, false
+
+                else -> CameraStoriesViewHolder(
+                    ItemCameraPageHolderBinding.inflate(
+                        inflater, parent, false
+                    )
                 )
-            )
-        }
+            }
+        else
+            when (viewType) {
+                else -> CameraStoriesViewHolder(
+                    ItemCameraPageHolderBinding.inflate(
+                        inflater, parent, false
+                    )
+                )
+            }
     }
 
     override fun onBindViewHolder(holder: AbstractBindingViewHolder, position: Int) =
         holder.onBind(position)
 
-    override fun getItemCount(): Int = 3
+    override fun getItemCount(): Int = if (BuildConfig.TEXT_STORIES) 3 else 2
 
     inner class CameraStoriesViewHolder(
         private val binding: ItemCameraPageHolderBinding
@@ -66,8 +81,7 @@ class CameraStoriesAdapter(
             videoTimeCallback
                 .setOnStartCallback { binding.prIndicator.progress = 0 }
                 .setOnEndCallback {
-                    binding.prIndicator.let { it.progress = it.max }
-                    endVideoRecording()
+                    endVideoRecording(binding)
                 }
                 .setOnTickCallback {
                     binding.prIndicator.progress = it.toInt()
@@ -78,7 +92,7 @@ class CameraStoriesAdapter(
             videoRecordingActive = !videoRecordingActive
             binding.setStateActive(videoRecordingActive)
             if (videoRecordingActive) startVideoRecording(binding.icLaunchCameraInner)
-            else endVideoRecording()
+            else endVideoRecording(binding)
         }
     }
 
@@ -93,7 +107,7 @@ class CameraStoriesAdapter(
     companion object {
         const val PHOTO_CAMERA = 0
         const val TEXT_EDITOR = 1
-        const val VIDEO_CAMERA = 2
+        val VIDEO_CAMERA = if (BuildConfig.TEXT_STORIES) 2 else 1
     }
 
     fun ItemCameraPageHolderBinding.setStateActive(stateActive: Boolean) {
