@@ -10,6 +10,7 @@ import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.databinding.ItemCameraPageHolderBinding
 import com.katorabian.editor.databinding.ItemTextEditorHolderBinding
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
+import com.katorabian.editor.fragment.story_editor.CameraFragment.Companion.VIDEO_MAX_DURATION
 import com.katorabian.editor.presentation.viewHolder.AbstractBindingViewHolder
 
 class CameraStoriesAdapter(
@@ -20,9 +21,13 @@ class CameraStoriesAdapter(
     private val goTextStoryEditor: () -> Unit,
 ): RecyclerView.Adapter<AbstractBindingViewHolder>() {
 
-    internal fun endVideoRecording(binding: ItemCameraPageHolderBinding) {
-        _endVideoRecording()
-        binding.prIndicator.let { it.progress = it.max }
+    internal fun finishPart(binding: ItemCameraPageHolderBinding) {
+        if (!BuildConfig.STORY_SECOND_PHASE) {
+            _endVideoRecording()
+            binding.prIndicator.let { it.progress = it.max }
+        } else {
+            videoTimeCallback.start()
+        }
     }
 
     override fun getItemViewType(position: Int): Int {
@@ -81,10 +86,10 @@ class CameraStoriesAdapter(
             videoTimeCallback
                 .setOnStartCallback { binding.prIndicator.progress = 0 }
                 .setOnEndCallback {
-                    endVideoRecording(binding)
+                    finishPart(binding)
                 }
                 .setOnTickCallback {
-                    binding.prIndicator.progress = it.toInt()
+                    binding.prIndicator.progress = (it % VIDEO_MAX_DURATION).toInt()
                 }
         }
 
@@ -92,7 +97,7 @@ class CameraStoriesAdapter(
             videoRecordingActive = !videoRecordingActive
             binding.setStateActive(videoRecordingActive)
             if (videoRecordingActive) startVideoRecording(binding.icLaunchCameraInner)
-            else endVideoRecording(binding)
+            else _endVideoRecording()
         }
     }
 

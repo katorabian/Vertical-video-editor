@@ -2,12 +2,9 @@ package com.katorabian.editor.fragment.story_editor
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.content.ContentValues
 import android.content.res.ColorStateList
 import android.graphics.Color
-import android.os.Build
 import android.os.Bundle
-import android.provider.MediaStore
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -21,7 +18,6 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.FallbackStrategy
 import androidx.camera.video.FileOutputOptions
-import androidx.camera.video.MediaStoreOutputOptions
 import androidx.camera.video.Quality
 import androidx.camera.video.QualitySelector
 import androidx.camera.video.Recorder
@@ -38,18 +34,14 @@ import com.google.android.material.tabs.TabLayoutMediator
 import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
 import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestFullMediaPermission
+import com.katorabian.editor.common.utils.ui.showToast
 import com.katorabian.editor.databinding.FragmentCameraBinding
 import com.katorabian.editor.model.entity.Folder
 import com.katorabian.editor.model.entity.PhotoMedia
 import com.katorabian.editor.model.entity.VideoMedia
 import com.katorabian.editor.core.helpers.PresentationHelpers.safeNavigate
-import com.katorabian.editor.core.helpers.UiHelper.showToast
 import com.katorabian.editor.presentation.activity.SUFFIX_TEMP
-import com.katorabian.editor.adapter.CameraStoriesAdapter
-import com.katorabian.editor.presentation.callback.TimeIndicatorCallback
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Locale
 
 class CameraFragment : Fragment() {
 
@@ -397,6 +389,6 @@ class CameraFragment : Fragment() {
 
     companion object {
         private const val FILENAME_FORMAT = "yyyy-MM-dd-HH-mm-ss-SSS"
-        private const val VIDEO_MAX_DURATION = 15000L
+        const val VIDEO_MAX_DURATION = 15000L
     }
 }
