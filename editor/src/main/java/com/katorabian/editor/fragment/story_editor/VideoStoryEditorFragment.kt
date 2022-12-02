@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.media.MediaMetadataRetriever
+import android.media.MediaMetadataRetriever.METADATA_KEY_DURATION
 import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT
 import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION
 import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH
@@ -22,7 +23,6 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
@@ -32,16 +32,15 @@ import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
 import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStoragePermission
 import com.katorabian.editor.common.utils.ui.collectResultNavigation
+import com.katorabian.editor.common.utils.ui.showToast
 import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
 import com.katorabian.editor.model.entity.StoryVideoEditorStickerMetaData
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.StoryVideoEditorRxFFmpegServiceManager
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
-import com.katorabian.editor.core.helpers.UiHelper.showToast
 import com.katorabian.editor.presentation.activity.SUFFIX_TEMP
 import com.katorabian.editor.presentation.extension.hideSoftKeyboard
-import com.katorabian.editor.presentation.extension.showMessage
 import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.photoeditor.PlayerManager
 import kotlinx.coroutines.CoroutineScope
@@ -75,6 +74,7 @@ class VideoStoryEditorFragment : Fragment() {
     private var mediaHeight = 0
     private var videoXcoord = 0F
     private var videoYcoord = 0F
+    private var videoLength = 0
 
     var withAudio = true
 
@@ -95,12 +95,12 @@ class VideoStoryEditorFragment : Fragment() {
         return binding.root
     }
 
-    //TODO Передать дальше metafile и setUserTags
     private fun done(
         photoEditorView: PhotoEditorView,
         saveToStorage: Boolean,
         metafile: File?,
-        setUserTags: List<String>?
+        setUserTags: List<String>?,
+        friends: Boolean = false
     ): Boolean {
 
         (getVideoView()?.parent?.parent as? ViewGroup)?.let {
@@ -143,16 +143,17 @@ class VideoStoryEditorFragment : Fragment() {
 
         val context = context ?: return false
         videoSrcFile?.let { file ->
-            StoryVideoEditorRxFFmpegServiceManager.newIntent(
-                context,
+            val intent = StoryVideoEditorRxFFmpegServiceManager.newIntent(
                 Bitmap.createBitmap(
-                    binding.root.width, binding.root.height, Bitmap.Config.ARGB_8888
+                    binding.imageEditor.photoEditorView.width,
+                    binding.imageEditor.photoEditorView.height,
+                    Bitmap.Config.ARGB_8888
                 ).also {
                     Canvas(it).drawColor(averageColor)
                 }.storePngImage("storyBackground.png").absolutePath,
                 file.absolutePath,
-                binding.root.width,
-                binding.root.height,
+                binding.imageEditor.photoEditorView.width,
+                binding.imageEditor.photoEditorView.height,
                 videoXcoord,
                 videoYcoord,
                 videoViewWidth,
@@ -163,13 +164,16 @@ class VideoStoryEditorFragment : Fragment() {
                 videoAngle,
                 averageColor,
                 withAudio,
-                convert(textStickersMetadata),
+                arrayListOf(),
                 metafile?.absolutePath,
                 saveToStorage,
-                setUserTags
-            ).also {
-                ContextCompat.startForegroundService(context, it)
-            }
+                setUserTags,
+                videoLength,
+                friends = friends
+            )
+
+            StoryVideoEditorRxFFmpegServiceManager.enqueueJob(context, intent)
+
             showToast(getString(R.string.waiting_information_story_part1))
             showToast(getString(R.string.waiting_information_story_part2))
             _binding?.root?.postDelayed({
@@ -273,7 +277,9 @@ class VideoStoryEditorFragment : Fragment() {
             videoSrcPath = it.absolutePath
             videoSrcFile = it
             bitmapBackground = Bitmap.createBitmap(
-                binding.root.measuredWidth, binding.root.measuredHeight, Bitmap.Config.ARGB_8888
+                binding.imageEditor.photoEditorView.measuredWidth,
+                binding.imageEditor.photoEditorView.measuredHeight,
+                Bitmap.Config.ARGB_8888
             )
             Canvas(bitmapBackground).drawColor(Color.TRANSPARENT)
             imageEditorHelper?.setPhotoEditorBackground(bitmapBackground)
@@ -343,6 +349,7 @@ class VideoStoryEditorFragment : Fragment() {
             retriever.getFrameAtTime(0, OPTION_CLOSEST_SYNC)?.getDominantColor() ?: Color.WHITE
         mediaWidth = retriever.extractMetadata(METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
         mediaHeight = retriever.extractMetadata(METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
+        videoLength = retriever.extractMetadata(METADATA_KEY_DURATION)?.toIntOrNull()?: 0
 
         val metaAngle = retriever.extractMetadata(METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
         if (metaAngle == 90 || metaAngle == 270) {
@@ -380,7 +387,7 @@ class VideoStoryEditorFragment : Fragment() {
     }
 
     private fun showMessageAndGoBack(message: String, inAddition: (() -> Unit)? = null) {
-        showMessage(message)
+        showToast(message)
         goBack()
         inAddition?.invoke()
     }
