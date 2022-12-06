@@ -2,9 +2,11 @@ package com.katorabian.editor.fragment.story_editor
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.os.Bundle
@@ -22,20 +24,21 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
+import com.katorabian.editor.base.presentation.activity.CreaterPost
+import com.katorabian.editor.base.presentation.activity.SUFFIX_TEMP
+import com.katorabian.editor.base.presentation.extension.hideSoftKeyboard
 import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStoragePermission
 import com.katorabian.editor.common.utils.ui.collectResultNavigation
+import com.katorabian.editor.common.utils.ui.showToast
 import com.katorabian.editor.databinding.FragmentImageStoryEditorBinding
 import com.katorabian.editor.core.helpers.BitmapHelper.rotate
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColorByUri
-import com.katorabian.editor.core.helpers.UiHelper.showToast
 import com.katorabian.editor.fragment.story_editor.PopupMetaStickerSelectorFragment.*
-import com.katorabian.editor.presentation.activity.CreaterPost
-import com.katorabian.editor.presentation.activity.SUFFIX_TEMP
-import com.katorabian.editor.presentation.extension.hideSoftKeyboard
 import com.yalantis.ucrop.util.BitmapLoadUtils
 import com.katorabian.photoeditor.PhotoEditorView
+import com.katorabian.editor.core.helpers.toHexString
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -59,9 +62,10 @@ class ImageStoryEditorFragment : Fragment() {
         photoEditorView: PhotoEditorView,
         saveToStorage: Boolean,
         metafile: File?,
-        setUserTags: List<String>?
+        setUserTags: List<String>?,
+        friends: Boolean = false
     ): Boolean {
-        saveImage(photoEditorView, saveToStorage, metafile, setUserTags)
+        saveImage(photoEditorView, saveToStorage, metafile, setUserTags, friends)
         return true
     }
 
@@ -87,10 +91,13 @@ class ImageStoryEditorFragment : Fragment() {
                     goBack()
                 }
 
-                binding.root.post {
-                    _binding?.root?.apply {
+                binding.imageEditor.photoEditorView.post {
+                    _binding?.imageEditor?.photoEditorView?.apply {
                         sourceFileCopy(image.uri)?.let { file ->
                             averageColor = getDominantColorByUri(binding.root.context, file.toUri())
+                            view.backgroundTintList = ColorStateList.valueOf(
+                                Color.parseColor("#${averageColor.toHexString()}")
+                            )
                             bitmapBackground = Bitmap.createBitmap(
                                 measuredWidth, measuredHeight, Bitmap.Config.ARGB_8888
                             )
@@ -136,7 +143,8 @@ class ImageStoryEditorFragment : Fragment() {
         photoEditorView: PhotoEditorView,
         saveToStorage: Boolean,
         metafile: File?,
-        setUserTags: List<String>?
+        setUserTags: List<String>?,
+        friends: Boolean = false
     ) {
         showStateLoading()
         mainPaint(photoEditorView)
@@ -152,11 +160,12 @@ class ImageStoryEditorFragment : Fragment() {
         bos.flush()
         bos.close()
 
-        (activity as? CreaterPost)?.createStoryV2(
+        (activity as? CreaterPost)?.createStory(
             file.absolutePath,
             metafile?.absolutePath,
             saveToStorage,
-            setUserTags?.toList())
+            setUserTags?.toList(),
+            friends)
 
         showToast(getString(R.string.waiting_information_story_part1))
         showToast(getString(R.string.waiting_information_story_part2))
@@ -165,7 +174,9 @@ class ImageStoryEditorFragment : Fragment() {
 
     private fun mainPaint(photoEditorView: PhotoEditorView) {
         bitmapBackground = Bitmap.createBitmap(
-            binding.root.measuredWidth, binding.root.measuredHeight, Bitmap.Config.ARGB_8888
+            binding.imageEditor.photoEditorView.measuredWidth,
+            binding.imageEditor.photoEditorView.measuredHeight,
+            Bitmap.Config.ARGB_8888
         )
         Canvas(bitmapBackground).drawColor(averageColor)
 

@@ -1,6 +1,7 @@
 package com.katorabian.editor.fragment.story_editor
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -39,8 +40,8 @@ import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.StoryVideoEditorRxFFmpegServiceManager
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
-import com.katorabian.editor.presentation.activity.SUFFIX_TEMP
-import com.katorabian.editor.presentation.extension.hideSoftKeyboard
+import com.katorabian.editor.base.presentation.activity.SUFFIX_TEMP
+import com.katorabian.editor.base.presentation.extension.hideSoftKeyboard
 import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.photoeditor.PlayerManager
 import kotlinx.coroutines.CoroutineScope
@@ -48,6 +49,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.katorabian.editor.core.helpers.toHexString
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -347,6 +349,9 @@ class VideoStoryEditorFragment : Fragment() {
 
         averageColor =
             retriever.getFrameAtTime(0, OPTION_CLOSEST_SYNC)?.getDominantColor() ?: Color.WHITE
+        binding.root.backgroundTintList = ColorStateList.valueOf(
+            Color.parseColor("#${averageColor.toHexString()}")
+        )
         mediaWidth = retriever.extractMetadata(METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
         mediaHeight = retriever.extractMetadata(METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
         videoLength = retriever.extractMetadata(METADATA_KEY_DURATION)?.toIntOrNull()?: 0
