@@ -10,7 +10,9 @@
     <com.katorabian.photoeditor.PhotoEditorView
         android:id="@+id/photoEditorView"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/fl_post_container"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <ImageView
         android:id="@+id/navigate_up"
@@ -191,26 +193,6 @@
             app:srcCompat="@drawable/ic_save_story" />
     </LinearLayout>
 
-
-    <FrameLayout
-        android:id="@+id/fl_post_container"
-        android:layout_width="match_parent"
-        android:layout_height="58dp"
-        android:background="@color/background_primary_dark"
-        app:layout_constraintBottom_toBottomOf="parent">
-
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/bt_post"
-            android:layout_width="wrap_content"
-            android:layout_height="32dp"
-            android:layout_gravity="end|center_vertical"
-            android:layout_marginEnd="16dp"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:text="@string/post_for_everyone"
-            android:textSize="14sp" />
-    </FrameLayout>
-
     <ImageView
         android:id="@+id/iv_audio_switcher"
         android:layout_width="40dp"
@@ -266,23 +248,36 @@
         app:srcCompat="@drawable/ic_baseline_redo_24"
         app:tint="@color/white" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/listTag"
+    <FrameLayout
+        android:id="@+id/fl_tags_container"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:orientation="horizontal"
-        android:paddingHorizontal="8dp"
-        android:visibility="gone"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         app:layout_constraintBottom_toTopOf="@id/iv_redo"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_goneMarginBottom="80dp"
-        tools:listitem="@layout/item_tag"
-        tools:visibility="visible" />
+        android:layout_marginBottom="16dp"
+        android:visibility="gone"
+        tools:visibility="visible" >
+
+        <ProgressBar
+            android:id="@+id/pb_tags_holder"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="center"
+            style="@style/Theme.Editor.ProgressBarStyle" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_tags"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:listitem="@layout/item_tag" />
+    </FrameLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_text_font_picker"
@@ -342,6 +337,42 @@
         app:layout_constraintTop_toTopOf="parent"
         app:thumbColor="@color/app_color"
         app:trackColor="@color/white" />
+
+    <FrameLayout
+        android:id="@+id/fl_post_container"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:background="@color/background_primary_dark"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnPost"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="16dp"
+            android:background="@null"
+            android:drawableEnd="@drawable/ic_post_all"
+            android:drawablePadding="16dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/post_for_everyone"
+            android:textSize="14sp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnPostForFriends"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="16dp"
+            android:background="@null"
+            android:drawableEnd="@drawable/ic_post_friends"
+            android:drawablePadding="16dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/post_for_friends"
+            android:textSize="14sp" />
+    </FrameLayout>
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

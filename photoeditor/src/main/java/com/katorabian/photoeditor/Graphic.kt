@@ -1,13 +1,11 @@
 package com.katorabian.photoeditor
 
 import android.content.Context
-import android.os.Build
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.annotation.RequiresApi
 import com.katorabian.photoeditor.MultiTouchListener.OnGestureControl
 import com.katorabian.photoeditor.UiHelper.hideKeyboard
 
