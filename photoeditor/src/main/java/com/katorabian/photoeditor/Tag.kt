@@ -21,32 +21,15 @@ internal class Tag(
     private val mMultiTouchListener: MultiTouchListener,
     private val mViewState: PhotoEditorViewState,
     private val mDefaultTextTypeface: Typeface?,
-    private val mGraphicManager: GraphicManager
+    private val mGraphicManager: GraphicManager,
+    private val onTextSelectCallback: (TextView.() -> Unit)? = null,
+    private val textChangedCallback: ((String) -> Unit)? = null
 ) : Graphic(
     context = builder.photoEditorView.context,
     graphicManager = mGraphicManager,
     viewType = ViewType.TAG,
     layoutId = R.layout.item_story_tag_sticker
 ) {
-
-    constructor(
-        builder: PhotoEditor.Builder,
-        mMultiTouchListener: MultiTouchListener,
-        mViewState: PhotoEditorViewState,
-        mDefaultTextTypeface: Typeface?,
-        mGraphicManager: GraphicManager,
-        onTextSelectCallback: (TextView.() -> Unit)? = null,
-    ): this(
-        builder,
-        mMultiTouchListener,
-        mViewState,
-        mDefaultTextTypeface,
-        mGraphicManager
-    ) {
-        _onTextSelectCallback = onTextSelectCallback
-    }
-    private var _onTextSelectCallback: (TextView.() -> Unit)? = null
-
     private var mTextView: TextView? = null
     fun buildView(text: String?, styleBuilder: TextStyleBuilder?) {
         mTextView?.apply {
@@ -65,17 +48,28 @@ internal class Tag(
                     ) {
                         if (after < count) backspacePressed = true
                     }
+
                     override fun onTextChanged(
                         s: CharSequence, start: Int, before: Int, count: Int
                     ) {
                         if (backspacePressed) {
                             backspacePressed = false
                             val selectionPosition: Int = ed.selectionStart
+                            tv.setText(s)
                             ed.setText(s)
+                            ed.requestLayout()
                             ed.setSelection(selectionPosition)
                         }
+                        textChangedCallback?.invoke(s.toString())
                     }
-                    override fun afterTextChanged(s: Editable) {}
+
+                    override fun afterTextChanged(s: Editable) {
+                        if (s.isBlank()) {
+                            tv.setText("@")
+                            ed.setText("@")
+                            ed.setSelection(1)
+                        }
+                    }
                 }
 
                 ed.addTextChangedListener(textWatcher)
@@ -103,7 +97,7 @@ internal class Tag(
         }
         rootView.post {
             mTextView?.let {
-                _onTextSelectCallback?.invoke(it)
+                onTextSelectCallback?.invoke(it)
                 val tv = it
                 val ed = rootView.findViewById<EditText>(R.id.edPhotoEditorText)
                 tv.text = ed.text
@@ -118,7 +112,7 @@ internal class Tag(
     override fun onTextSelect(view: View?) {
         builder.textUnselectCallback?.invoke()
         (view as? TextView)?.let {
-            _onTextSelectCallback?.invoke(it)
+            onTextSelectCallback?.invoke(it)
         }
     }
 
@@ -130,7 +124,7 @@ internal class Tag(
     }
 
     init {
-        rootView.findViewById<EditText>(R.id.edPhotoEditorText)?.addTextChangedListener(object: TextWatcher {
+        rootView.findViewById<EditText>(R.id.edPhotoEditorText)?.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
