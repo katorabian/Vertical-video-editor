@@ -36,6 +36,7 @@ internal class BoxHelper(
             val imgClose = childAt.findViewById<ImageView>(R.id.imgPhotoEditorClose)
             imgClose?.visibility = View.GONE
         }
+        builder.deleteButton?.visibility = View.GONE
         mViewState.clearCurrentSelectedView()
     }
 

@@ -41,11 +41,11 @@
         android:focusable="true"
         android:foreground="@drawable/rect_ripple"
         android:padding="10dp"
+        android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_baseline_text_background_24"
-        android:visibility="gone"
         app:tint="@color/white" />
 
     <ImageView
@@ -150,11 +150,11 @@
         android:elevation="12dp"
         android:focusable="true"
         android:foreground="@drawable/rect_ripple"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@id/navigate_up"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/navigate_up"
-        app:srcCompat="@drawable/ic_round_accept"
-        android:visibility="gone" />
+        app:srcCompat="@drawable/ic_round_accept" />
 
     <LinearLayout
         android:id="@+id/ll_options_controller_container"
@@ -163,7 +163,7 @@
         android:layout_marginEnd="16dp"
         app:layout_constraintBottom_toBottomOf="@id/navigate_up"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/navigate_up" >
+        app:layout_constraintTop_toTopOf="@id/navigate_up">
 
         <ImageView
             android:id="@+id/iv_add_meta_sticker"
@@ -172,24 +172,24 @@
             android:background="@drawable/round_dark_colorless_ripple"
             android:clickable="true"
             android:contentDescription="@null"
+            android:elevation="8dp"
             android:focusable="true"
             android:foreground="@drawable/rect_ripple"
             android:padding="10dp"
-            android:elevation="8dp"
             app:srcCompat="@drawable/ic_sticker" />
 
         <ImageView
             android:id="@+id/iv_save_story"
             android:layout_width="40dp"
             android:layout_height="40dp"
+            android:layout_marginStart="16dp"
             android:background="@drawable/round_dark_colorless_ripple"
             android:clickable="true"
             android:contentDescription="@null"
+            android:elevation="8dp"
             android:focusable="true"
             android:foreground="@drawable/rect_ripple"
             android:padding="10dp"
-            android:layout_marginStart="16dp"
-            android:elevation="8dp"
             app:srcCompat="@drawable/ic_save_story" />
     </LinearLayout>
 
@@ -252,20 +252,20 @@
         android:id="@+id/fl_tags_container"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/iv_redo"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_goneMarginBottom="80dp"
-        android:layout_marginBottom="16dp"
-        android:visibility="gone"
-        tools:visibility="visible" >
+        tools:visibility="visible">
 
         <ProgressBar
             android:id="@+id/pb_tags_holder"
+            style="@style/Theme.Editor.ProgressBarStyle"
             android:layout_width="28dp"
             android:layout_height="28dp"
-            android:layout_gravity="center"
-            style="@style/Theme.Editor.ProgressBarStyle" />
+            android:layout_gravity="center" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rv_tags"
@@ -337,6 +337,23 @@
         app:layout_constraintTop_toTopOf="parent"
         app:thumbColor="@color/app_color"
         app:trackColor="@color/white" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab_bin"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/remove"
+        android:src="@drawable/ic_trash"
+        app:backgroundTint="@color/white"
+        app:tint="@color/black"
+        android:visibility="gone"
+        tools:visibility="visible"
+        android:alpha="0.5"
+        app:layout_constraintVertical_bias="0.85"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
     <FrameLayout
         android:id="@+id/fl_post_container"

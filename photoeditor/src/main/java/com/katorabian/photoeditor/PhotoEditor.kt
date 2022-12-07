@@ -70,10 +70,12 @@ interface PhotoEditor {
      */
     @SuppressLint("ClickableViewAccessibility")
     fun addText(text: String?, styleBuilder: TextStyleBuilder?)
+
     @SuppressLint("ClickableViewAccessibility")
-    fun addHashTag(text: String?, styleBuilder: TextStyleBuilder?)
+    fun addHashTag(text: String?, styleBuilder: TextStyleBuilder?, textChangedCallback: ((String) -> Unit)? = null)
+
     @SuppressLint("ClickableViewAccessibility")
-    fun addTag(text: String?, styleBuilder: TextStyleBuilder?)
+    fun addTag(text: String?, styleBuilder: TextStyleBuilder?, textChangedCallback: ((String) -> Unit)? = null)
 
     /**
      * This will update text and color on provided view
@@ -316,6 +318,10 @@ interface PhotoEditor {
         @JvmField
         var emojiTypeface: Typeface? = null
 
+        var deleteButton: View? = null
+        var isIntersectBin: ((View) -> Boolean) = { view -> false }
+        var onDeleteToBin: (View) -> Unit = {}
+
         // By default, pinch-to-scale is enabled for text
         @JvmField
         var isTextPinchScalable = true
@@ -395,6 +401,16 @@ interface PhotoEditor {
             return this
         }
 
+        fun setFloatingDeleteButton(view: View?) {
+            deleteButton = view
+        }
+        fun setIsIntersectBin(isIntersectBin: ((View) -> Boolean)) {
+            this.isIntersectBin = isIntersectBin
+        }
+        fun setDeleteToBin(onDeleteToBin: (View) -> Unit) {
+            this.onDeleteToBin = onDeleteToBin
+        }
+
         /**
          * Building a PhotoEditor which requires a Context and PhotoEditorView
          * which we have setup in our xml layout
@@ -403,8 +419,8 @@ interface PhotoEditor {
          * @param photoEditorView [PhotoEditorView]
          */
         init {
-            imageView = photoEditorView?.source
-            drawingView = photoEditorView?.drawingView
+            imageView = photoEditorView.source
+            drawingView = photoEditorView.drawingView
         }
     }
 

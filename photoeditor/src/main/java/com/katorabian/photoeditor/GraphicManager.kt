@@ -9,12 +9,15 @@ import android.widget.RelativeLayout
  *
  * @author <https:></https:>//github.com/burhanrashid52>
  */
-internal class GraphicManager(
+class GraphicManager(
     private val mPhotoEditorView: PhotoEditorView,
     private val mViewState: PhotoEditorViewState
 ) {
+    val graphics: MutableList<Graphic> = mutableListOf()
+
     var onPhotoEditorListener: OnPhotoEditorListener? = null
     fun addView(graphic: Graphic) {
+        graphics.add(graphic)
         val view = graphic.rootView
         val params = RelativeLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -30,6 +33,7 @@ internal class GraphicManager(
     }
 
     fun removeView(graphic: Graphic) {
+        graphics.remove(graphic)
         val view = graphic.rootView
         if (mViewState.containsAddedView(view)) {
             mPhotoEditorView.removeView(view)

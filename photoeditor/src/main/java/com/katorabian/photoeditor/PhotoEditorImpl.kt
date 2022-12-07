@@ -30,17 +30,18 @@ import com.katorabian.photoeditor.shape.ShapeBuilder
  * @version 0.1.1
  * @since 18/01/2017
  */
-internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
+class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
     private val builder: PhotoEditor.Builder
 ) : PhotoEditor {
     private val textSelectCallback: TextView.() -> Unit = builder.textSelectCallback?: {
         Log.e(TAG, "${this::class.java.name}, textSelectCallback: Не работает")
     }
     private val photoEditorView: PhotoEditorView = builder.photoEditorView
-    private val viewState: PhotoEditorViewState = PhotoEditorViewState()
+    val viewState: PhotoEditorViewState = PhotoEditorViewState()
     private val imageView: ImageView? = builder.imageView
     private val textureView: TextureView? = builder.textureView
-    private val deleteView: View? = builder.deleteView
+//    private val deleteView: View? = builder.deleteView
+    private val deleteView: View? = builder.deleteButton
     private val drawingView: DrawingView? = builder.drawingView
     private val mBrushDrawingStateListener: BrushDrawingStateListener =
         BrushDrawingStateListener(builder.photoEditorView, viewState)
@@ -49,7 +50,9 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
     private val isTextPinchScalable: Boolean = builder.isTextPinchScalable
     private val mDefaultTextTypeface: Typeface? = builder.textTypeface
     private val mDefaultEmojiTypeface: Typeface? = builder.emojiTypeface
-    private val mGraphicManager: GraphicManager = GraphicManager(builder.photoEditorView, viewState)
+    val mGraphicManager: GraphicManager = GraphicManager(builder.photoEditorView, viewState)
+    private var isIntersectBin: ((View) -> Boolean) = builder.isIntersectBin
+    private var onDeleteToBin: (View) -> Unit = builder.onDeleteToBin
     private val context: Context = builder.context
 
     override fun getVideoView(): TextureView? = photoEditorView.findViewById<TextureView>(R.id.texturePhotoEditorVideo)
@@ -122,7 +125,7 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
         addHashTag(text, styleBuilder)
     }
 
-    override fun addHashTag(text: String?, styleBuilder: TextStyleBuilder?) {
+    override fun addHashTag(text: String?, styleBuilder: TextStyleBuilder?, textChangedCallback: ((String) -> Unit)?) {
         drawingView?.enableDrawing(false)
         val multiTouchListener = getMultiTouchListener(isTextPinchScalable)
         val textGraphic =
@@ -133,6 +136,7 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
                 mDefaultTextTypeface,
                 mGraphicManager,
                 textSelectCallback,
+                textChangedCallback
             )
         textGraphic.buildView(text, styleBuilder)
         addToEditor(textGraphic)
@@ -152,7 +156,7 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
         addTag(text, styleBuilder)
     }
 
-    override fun addTag(text: String?, styleBuilder: TextStyleBuilder?) {
+    override fun addTag(text: String?, styleBuilder: TextStyleBuilder?, textChangedCallback: ((String) -> Unit)?) {
         drawingView?.enableDrawing(false)
         val multiTouchListener = getMultiTouchListener(isTextPinchScalable)
         val textGraphic =
@@ -163,6 +167,7 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
                 mDefaultTextTypeface,
                 mGraphicManager,
                 textSelectCallback,
+                textChangedCallback
             )
         textGraphic.buildView(text, styleBuilder)
         addToEditor(textGraphic)
@@ -228,7 +233,9 @@ internal class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") const
             imageView,
             isPinchScalable,
             mOnPhotoEditorListener,
-            viewState
+            viewState,
+            isIntersectBin,
+            onDeleteToBin
         )
     }
 

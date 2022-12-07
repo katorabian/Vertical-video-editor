@@ -17,13 +17,15 @@ import kotlin.math.min
  *
  *
  */
-internal class MultiTouchListener(
-    deleteView: View?,
+class MultiTouchListener(
+    private val nDeleteView: View?,
     photoEditorView: PhotoEditorView,
     photoEditImageView: ImageView?,
     private val mIsPinchScalable: Boolean,
     onPhotoEditorListener: OnPhotoEditorListener?,
-    viewState: PhotoEditorViewState
+    viewState: PhotoEditorViewState,
+    private val isIntersectBin: (View) -> Boolean,
+    private val deleteToBin: (View) -> Unit
 ) : OnTouchListener {
     private val mGestureListener: GestureDetector
     private val isRotateEnabled = true
@@ -39,7 +41,7 @@ internal class MultiTouchListener(
     private val mScaleGestureDetector: ScaleGestureDetector
     private val location = IntArray(2)
     private var outRect: Rect? = null
-    private val deleteView: View?
+    private val deleteView: View? = null
     private val photoEditImageView: ImageView?
     private val photoEditorView: PhotoEditorView
     private var onMultiTouchListener: OnMultiTouchListener? = null
@@ -49,6 +51,24 @@ internal class MultiTouchListener(
     override fun onTouch(view: View, event: MotionEvent): Boolean {
         mScaleGestureDetector.onTouchEvent(view, event)
         mGestureListener.onTouchEvent(event)
+
+        if (event.action == MotionEvent.ACTION_UP) {
+            view.alpha = 1F
+
+            if (event.pointerCount == 1 && isIntersectBin(view)) {
+                deleteToBin(view)
+                nDeleteView?.visibility = View.GONE
+                return true
+            }
+            nDeleteView?.visibility = View.GONE
+        } else if (event.pointerCount == 1 && isIntersectBin(view) ) {
+            nDeleteView?.alpha = 1F
+            view.alpha = 0.5F
+        } else if (event.pointerCount > 1 || !isIntersectBin(view)) {
+            nDeleteView?.alpha = 0.5F
+            view.alpha = 1F
+        }
+
         if (!isTranslateEnabled) {
             return true
         }
@@ -172,12 +192,12 @@ internal class MultiTouchListener(
         var maximumScale = 0f
     }
 
-    internal interface OnMultiTouchListener {
+    interface OnMultiTouchListener {
         fun onEditTextClickListener(text: String?, colorCode: Int)
         fun onRemoveViewListener(removedView: View?)
     }
 
-    internal interface OnGestureControl {
+    interface OnGestureControl {
         fun onClick()
         fun onLongClick()
         fun onScroll()
@@ -272,7 +292,7 @@ internal class MultiTouchListener(
     init {
         mScaleGestureDetector = ScaleGestureDetector(ScaleGestureListener())
         mGestureListener = GestureDetector(GestureListener())
-        this.deleteView = deleteView
+//        this.deleteView = deleteView
         this.photoEditorView = photoEditorView
         this.photoEditImageView = photoEditImageView
         mOnPhotoEditorListener = onPhotoEditorListener

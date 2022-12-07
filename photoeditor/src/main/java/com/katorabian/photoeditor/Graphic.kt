@@ -14,7 +14,7 @@ import com.katorabian.photoeditor.UiHelper.hideKeyboard
  *
  * @author <https:></https:>//github.com/burhanrashid52>
  */
-internal abstract class Graphic {
+abstract class Graphic {
     val context: Context
     val viewType: ViewType
     val graphicManager: GraphicManager?
