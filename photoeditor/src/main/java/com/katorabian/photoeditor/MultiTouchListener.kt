@@ -156,6 +156,7 @@ internal class MultiTouchListener(
             info.minimumScale = minimumScale
             info.maximumScale = maximumScale
             move(view, info)
+            mOnPhotoEditorListener?.onTouchScaleSourceImage(null)
             return !mIsPinchScalable
         }
     }
@@ -179,6 +180,8 @@ internal class MultiTouchListener(
     internal interface OnGestureControl {
         fun onClick()
         fun onLongClick()
+        fun onScroll()
+        fun onFling()
     }
 
     fun setOnGestureControl(onGestureControl: OnGestureControl?) {
@@ -188,13 +191,32 @@ internal class MultiTouchListener(
     private inner class GestureListener : SimpleOnGestureListener() {
         override fun onSingleTapUp(e: MotionEvent): Boolean {
             mOnGestureControl?.onClick()
-
             return true
         }
 
         override fun onLongPress(e: MotionEvent) {
             super.onLongPress(e)
             mOnGestureControl?.onLongClick()
+        }
+
+        override fun onScroll(
+            e1: MotionEvent,
+            e2: MotionEvent,
+            distanceX: Float,
+            distanceY: Float
+        ): Boolean {
+            mOnGestureControl?.onScroll()
+            return super.onScroll(e1, e2, distanceX, distanceY)
+        }
+
+        override fun onFling(
+            e1: MotionEvent,
+            e2: MotionEvent,
+            velocityX: Float,
+            velocityY: Float
+        ): Boolean {
+            mOnGestureControl?.onFling()
+            return super.onFling(e1, e2, velocityX, velocityY)
         }
     }
 

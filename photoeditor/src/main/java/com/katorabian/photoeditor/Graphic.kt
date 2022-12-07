@@ -91,16 +91,8 @@ internal abstract class Graphic {
         builder: PhotoEditor.Builder,
         viewState: PhotoEditorViewState
     ): OnGestureControl {
-        val boxHelper = BoxHelper(builder, viewState)
         return object : OnGestureControl {
             override fun onClick() {
-                boxHelper.clearHelperBox()
-                toggleSelection()
-                // Change the in-focus view
-                viewState.currentSelectedView = rootView
-            }
-
-            override fun onLongClick() {
                 val tv = rootView.findViewById<TextView>(R.id.tvPhotoEditorText)
                 val ed = rootView.findViewById<EditText>(R.id.edPhotoEditorText)
 
@@ -114,6 +106,28 @@ internal abstract class Graphic {
                     UiHelper.showKeyboard(ed)
                     ed.setOnFocusChangeListener { view, focused -> if (!focused) hideKeyboard(view) }
                 }?: updateView(rootView)
+            }
+
+            override fun onLongClick() {}
+
+            override fun onFling() {
+                if (viewState.currentSelectedView != rootView) {
+                    val boxHelper = BoxHelper(builder, viewState)
+                    boxHelper.clearHelperBox()
+                    toggleSelection()
+                    // Change the in-focus view
+                    viewState.currentSelectedView = rootView
+                }
+            }
+
+            override fun onScroll() {
+                if (viewState.currentSelectedView != rootView) {
+                    val boxHelper = BoxHelper(builder, viewState)
+                    boxHelper.clearHelperBox()
+                    toggleSelection()
+                    // Change the in-focus view
+                    viewState.currentSelectedView = rootView
+                }
             }
         }
     }
