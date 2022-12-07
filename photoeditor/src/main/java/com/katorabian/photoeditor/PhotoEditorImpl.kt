@@ -51,7 +51,7 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
     private val mDefaultTextTypeface: Typeface? = builder.textTypeface
     private val mDefaultEmojiTypeface: Typeface? = builder.emojiTypeface
     val mGraphicManager: GraphicManager = GraphicManager(builder.photoEditorView, viewState)
-    private var isIntersectBin: ((View) -> Boolean) = builder.isIntersectBin
+    private var isIntersectBin: ((Float, Float) -> Boolean) = builder.isIntersectBin
     private var onDeleteToBin: (View) -> Unit = builder.onDeleteToBin
     private val context: Context = builder.context
 

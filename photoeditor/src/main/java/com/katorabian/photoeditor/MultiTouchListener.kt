@@ -24,7 +24,7 @@ class MultiTouchListener(
     private val mIsPinchScalable: Boolean,
     onPhotoEditorListener: OnPhotoEditorListener?,
     viewState: PhotoEditorViewState,
-    private val isIntersectBin: (View) -> Boolean,
+    private val isIntersectBin: (Float, Float) -> Boolean,
     private val deleteToBin: (View) -> Unit
 ) : OnTouchListener {
     private val mGestureListener: GestureDetector
@@ -55,16 +55,18 @@ class MultiTouchListener(
         if (event.action == MotionEvent.ACTION_UP) {
             view.alpha = 1F
 
-            if (event.pointerCount == 1 && isIntersectBin(view)) {
+            if (event.pointerCount == 1 && isIntersectBin(event.rawX, event.rawY)) {
                 deleteToBin(view)
                 nDeleteView?.visibility = View.GONE
                 return true
             }
             nDeleteView?.visibility = View.GONE
-        } else if (event.pointerCount == 1 && isIntersectBin(view) ) {
+
+        } else if (event.pointerCount == 1 && isIntersectBin(event.rawX, event.rawY)) {
             nDeleteView?.alpha = 1F
             view.alpha = 0.5F
-        } else if (event.pointerCount > 1 || !isIntersectBin(view)) {
+
+        } else if (event.pointerCount > 1 || !isIntersectBin(event.rawX, event.rawY)) {
             nDeleteView?.alpha = 0.5F
             view.alpha = 1F
         }

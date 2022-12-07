@@ -319,7 +319,7 @@ interface PhotoEditor {
         var emojiTypeface: Typeface? = null
 
         var deleteButton: View? = null
-        var isIntersectBin: ((View) -> Boolean) = { view -> false }
+        var isIntersectBin: ((Float, Float) -> Boolean) = { x, y -> false }
         var onDeleteToBin: (View) -> Unit = {}
 
         // By default, pinch-to-scale is enabled for text
@@ -404,7 +404,7 @@ interface PhotoEditor {
         fun setFloatingDeleteButton(view: View?) {
             deleteButton = view
         }
-        fun setIsIntersectBin(isIntersectBin: ((View) -> Boolean)) {
+        fun setIsIntersectBin(isIntersectBin: ((Float, Float) -> Boolean)) {
             this.isIntersectBin = isIntersectBin
         }
         fun setDeleteToBin(onDeleteToBin: (View) -> Unit) {
