@@ -70,7 +70,9 @@ internal class Text(
                         if (backspacePressed) {
                             backspacePressed = false
                             val selectionPosition: Int = ed.selectionStart
+                            tv.setText(s)
                             ed.setText(s)
+                            ed.requestLayout()
                             ed.setSelection(selectionPosition)
                         }
                     }
