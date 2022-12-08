@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.RequiresPermission
@@ -33,6 +34,7 @@ import com.katorabian.editor.common.utils.ui.showToast
 import com.katorabian.editor.databinding.FragmentImageStoryEditorBinding
 import com.katorabian.editor.core.helpers.BitmapHelper.rotate
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
+import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColorByUri
 import com.katorabian.editor.fragment.story_editor.PopupMetaStickerSelectorFragment.*
@@ -67,6 +69,11 @@ class ImageStoryEditorFragment : Fragment() {
     ): Boolean {
         saveImage(photoEditorView, saveToStorage, metafile, setUserTags, friends)
         return true
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        changeSoftInputModeForLifecycle(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
     }
 
     override fun onCreateView(

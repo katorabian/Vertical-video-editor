@@ -17,10 +17,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.TextureView
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
@@ -42,6 +39,7 @@ import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
 import com.katorabian.editor.base.presentation.activity.SUFFIX_TEMP
 import com.katorabian.editor.base.presentation.extension.hideSoftKeyboard
+import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
 import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.photoeditor.PlayerManager
 import kotlinx.coroutines.CoroutineScope
@@ -86,6 +84,7 @@ class VideoStoryEditorFragment : Fragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycle.addObserver(playerManager)
+        changeSoftInputModeForLifecycle(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
     }
 
     override fun onCreateView(

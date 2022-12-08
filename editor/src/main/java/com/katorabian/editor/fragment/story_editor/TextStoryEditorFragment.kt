@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.DrawableRes
@@ -20,17 +21,18 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
+import com.katorabian.editor.base.presentation.activity.CreaterPost
+import com.katorabian.editor.base.presentation.activity.SUFFIX_TEMP
+import com.katorabian.editor.base.presentation.extension.hideSoftKeyboard
 import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStoragePermission
 import com.katorabian.editor.common.utils.ui.collectResultNavigation
+import com.katorabian.editor.common.utils.ui.showToast
 import com.katorabian.editor.databinding.FragmentTextStoryEditorBinding
+import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
-import com.katorabian.editor.core.helpers.UiHelper.showToast
 import com.katorabian.editor.core.helpers.UiHelper.toBitmap
 import com.katorabian.editor.fragment.story_editor.PopupMetaStickerSelectorFragment.*
-import com.katorabian.editor.presentation.activity.CreaterPost
-import com.katorabian.editor.presentation.activity.SUFFIX_TEMP
-import com.katorabian.editor.presentation.extension.hideSoftKeyboard
 import com.katorabian.photoeditor.PhotoEditorView
 import java.io.BufferedOutputStream
 import java.io.File
@@ -72,9 +74,16 @@ class TextStoryEditorFragment : Fragment() {
         photoEditorView: PhotoEditorView,
         saveToStorage: Boolean,
         metafile: File?,
-        setUserTags: List<String>?): Boolean {
-        saveImage(photoEditorView, saveToStorage, metafile, setUserTags)
+        setUserTags: List<String>?,
+        friends: Boolean = false
+    ): Boolean {
+        saveImage(photoEditorView, saveToStorage, metafile, setUserTags, friends)
         return true
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        changeSoftInputModeForLifecycle(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
     }
 
     override fun onCreateView(
@@ -101,8 +110,8 @@ class TextStoryEditorFragment : Fragment() {
                     goBack()
                 }
 
-                binding.root.post {
-                    _binding?.root?.apply {
+                binding.imageEditor.photoEditorView.post {
+                    _binding?.imageEditor?.photoEditorView?.apply {
                         bitmapBackground = Bitmap.createBitmap(
                             measuredWidth, measuredHeight, Bitmap.Config.ARGB_8888
                         )
@@ -134,7 +143,8 @@ class TextStoryEditorFragment : Fragment() {
         photoEditorView: PhotoEditorView,
         saveToStorage: Boolean,
         metafile: File?,
-        setUserTags: List<String>?
+        setUserTags: List<String>?,
+        friends: Boolean = false
     ) {
 
         showStateLoading()
@@ -152,7 +162,11 @@ class TextStoryEditorFragment : Fragment() {
         bos.flush()
         bos.close()
 
-        (activity as? CreaterPost)?.createStoryV2(file.absolutePath, metafile?.absolutePath, saveToStorage)
+        (activity as? CreaterPost)?.createStory(
+            file.absolutePath,
+            metafile?.absolutePath,
+            saveToStorage,
+            friends = friends)
 
         showToast(getString(R.string.waiting_information_story_part1))
         showToast(getString(R.string.waiting_information_story_part2))
