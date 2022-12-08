@@ -4,7 +4,7 @@
     android:id="@+id/item_story_hashtag_sticker"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:elevation="5dp">
+    android:elevation="8dp">
 
     <FrameLayout
         android:id="@+id/frmBorder"
