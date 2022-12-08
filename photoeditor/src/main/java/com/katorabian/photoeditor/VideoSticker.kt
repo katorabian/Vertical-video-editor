@@ -14,7 +14,8 @@ internal class VideoSticker(
     private val builder: PhotoEditor.Builder,
     private val mMultiTouchListener: MultiTouchListener,
     private val mViewState: PhotoEditorViewState,
-    graphicManager: GraphicManager?
+    graphicManager: GraphicManager?,
+    private val unselectCallback: (() -> Unit)? = null
 ) : Graphic(
     context = builder.photoEditorView.context,
     graphicManager = graphicManager,
@@ -35,9 +36,10 @@ internal class VideoSticker(
     }
 
     private fun setupGesture() {
-        val onGestureControl = buildGestureController(builder, mViewState)
+        val onGestureControl = buildGestureController(
+            builder, mViewState, null, unselectCallback
+        )
         mMultiTouchListener.setOnGestureControl(onGestureControl)
-        val rootView = rootView
         rootView.setOnTouchListener(mMultiTouchListener)
     }
 

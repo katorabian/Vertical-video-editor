@@ -21,15 +21,35 @@ internal class Tag(
     private val mMultiTouchListener: MultiTouchListener,
     private val mViewState: PhotoEditorViewState,
     private val mDefaultTextTypeface: Typeface?,
-    private val mGraphicManager: GraphicManager,
-    private val onTextSelectCallback: (TextView.() -> Unit)? = null,
-    private val textChangedCallback: ((String) -> Unit)? = null
+    private val mGraphicManager: GraphicManager
 ) : Graphic(
     context = builder.photoEditorView.context,
     graphicManager = mGraphicManager,
     viewType = ViewType.TAG,
     layoutId = R.layout.item_story_tag_sticker
 ) {
+
+    constructor(
+        builder: PhotoEditor.Builder,
+        mMultiTouchListener: MultiTouchListener,
+        mViewState: PhotoEditorViewState,
+        mDefaultTextTypeface: Typeface?,
+        mGraphicManager: GraphicManager,
+        onTextSelectCallback: (TextView.() -> Unit)? = null,
+        textChangedCallback: ((String) -> Unit)? = null
+    ): this(
+        builder,
+        mMultiTouchListener,
+        mViewState,
+        mDefaultTextTypeface,
+        mGraphicManager
+    ) {
+        _onTextSelectCallback = onTextSelectCallback
+        _textChangedCallback = textChangedCallback
+    }
+    private var _onTextSelectCallback: (TextView.() -> Unit)? = null
+    private var _textChangedCallback: ((String) -> Unit)? = null
+
     private var mTextView: TextView? = null
     fun buildView(text: String?, styleBuilder: TextStyleBuilder?) {
         mTextView?.apply {
@@ -60,7 +80,7 @@ internal class Tag(
                             ed.requestLayout()
                             ed.setSelection(selectionPosition)
                         }
-                        textChangedCallback?.invoke(s.toString())
+                        _textChangedCallback?.invoke(s.toString())
                     }
 
                     override fun afterTextChanged(s: Editable) {
@@ -83,7 +103,7 @@ internal class Tag(
     }
 
     private fun setupGesture() {
-        val onGestureControl = buildGestureController(builder, mViewState)
+        val onGestureControl = buildGestureController(builder, mViewState, _onTextSelectCallback)
         mMultiTouchListener.setOnGestureControl(onGestureControl)
         val rootView = rootView
         rootView.setOnTouchListener(mMultiTouchListener)
@@ -97,22 +117,21 @@ internal class Tag(
         }
         rootView.post {
             mTextView?.let {
-                onTextSelectCallback?.invoke(it)
+                _onTextSelectCallback?.invoke(it)
                 val tv = it
                 val ed = rootView.findViewById<EditText>(R.id.edPhotoEditorText)
                 tv.text = ed.text
                 ed.visibility = View.VISIBLE
                 tv.visibility = View.GONE
-                ed.requestFocus()
                 showKeyboard(ed)
             }
         }
     }
 
     override fun onTextSelect(view: View?) {
-        builder.textUnselectCallback?.invoke()
+//        builder.textUnselectCallback?.invoke()
         (view as? TextView)?.let {
-            onTextSelectCallback?.invoke(it)
+            _onTextSelectCallback?.invoke(it)
         }
     }
 

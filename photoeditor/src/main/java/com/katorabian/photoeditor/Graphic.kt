@@ -89,7 +89,9 @@ abstract class Graphic {
 
     protected fun buildGestureController(
         builder: PhotoEditor.Builder,
-        viewState: PhotoEditorViewState
+        viewState: PhotoEditorViewState,
+        selectCallback: (TextView.() -> Unit)? = null,
+        unselectCallback: (() -> Unit)? = null
     ): OnGestureControl {
         return object : OnGestureControl {
             override fun onClick() {
@@ -105,7 +107,11 @@ abstract class Graphic {
                     ed.setSelection(tv.text.length)
                     UiHelper.showKeyboard(ed)
                     ed.setOnFocusChangeListener { view, focused -> if (!focused) hideKeyboard(view) }
-                }?: updateView(rootView)
+                    viewState.currentSelectedView = rootView
+                }?: run {
+                    unselectCallback?.invoke()
+                    updateView(rootView)
+                }
             }
 
             override fun onLongClick() {}
@@ -117,6 +123,9 @@ abstract class Graphic {
                     toggleSelection()
                     // Change the in-focus view
                     viewState.currentSelectedView = rootView
+                }
+                rootView.findViewById<TextView>(R.id.tvPhotoEditorText)?.let {
+                    selectCallback?.invoke(it)
                 }
             }
 

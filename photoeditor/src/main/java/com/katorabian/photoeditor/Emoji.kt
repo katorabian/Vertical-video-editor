@@ -15,7 +15,8 @@ internal class Emoji(
     private val mMultiTouchListener: MultiTouchListener,
     private val mViewState: PhotoEditorViewState,
     graphicManager: GraphicManager?,
-    private val mDefaultEmojiTypeface: Typeface?
+    private val mDefaultEmojiTypeface: Typeface?,
+    private val unselectCallback: (() -> Unit)? = null
 ) : Graphic(
     context = builder.photoEditorView.context,
     graphicManager = graphicManager,
@@ -34,7 +35,9 @@ internal class Emoji(
     }
 
     private fun setupGesture() {
-        val onGestureControl = buildGestureController(builder, mViewState)
+        val onGestureControl = buildGestureController(
+            builder, mViewState, null, unselectCallback
+        )
         mMultiTouchListener.setOnGestureControl(onGestureControl)
         val rootView = rootView
         rootView.setOnTouchListener(mMultiTouchListener)

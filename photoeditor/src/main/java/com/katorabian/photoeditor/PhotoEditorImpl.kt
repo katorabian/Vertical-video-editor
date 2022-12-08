@@ -33,8 +33,11 @@ import com.katorabian.photoeditor.shape.ShapeBuilder
 class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
     private val builder: PhotoEditor.Builder
 ) : PhotoEditor {
+    private val textUnselectCallback: () -> Unit = builder.textUnselectCallback?: {
+        Log.e(TAG, "${this::class.java.name}, textUnselectCallback: Не передан/Не работает")
+    }
     private val textSelectCallback: TextView.() -> Unit = builder.textSelectCallback?: {
-        Log.e(TAG, "${this::class.java.name}, textSelectCallback: Не работает")
+        Log.e(TAG, "${this::class.java.name}, textSelectCallback: Не передан/Не работает")
     }
     private val photoEditorView: PhotoEditorView = builder.photoEditorView
     val viewState: PhotoEditorViewState = PhotoEditorViewState()
@@ -59,7 +62,7 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
 
     override fun addImage(desiredImage: Bitmap?) {
         val multiTouchListener = getMultiTouchListener(true)
-        val sticker = ImageSticker(builder, multiTouchListener, viewState, mGraphicManager)
+        val sticker = ImageSticker(builder, multiTouchListener, viewState, mGraphicManager, textUnselectCallback)
         sticker.buildView(desiredImage)
         addToEditor(sticker)
     }
@@ -67,7 +70,7 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
     override fun addVideo(playerManager: PlayerManager, videoUri: Uri) {
         Log.d("Video", "addVideo")
         val multiTouchListener = getMultiTouchListener(true)
-        val sticker = VideoSticker(builder, multiTouchListener, viewState, mGraphicManager)
+        val sticker = VideoSticker(builder, multiTouchListener, viewState, mGraphicManager, textUnselectCallback)
         sticker.buildView(playerManager, videoUri)
         addToEditor(sticker)
     }
@@ -76,7 +79,7 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
         val multiTouchListener = getMultiTouchListener(true)
 
         val sticker = CustomViewSticker(
-            rootView, builder, multiTouchListener, viewState, mGraphicManager
+            rootView, builder, multiTouchListener, viewState, mGraphicManager, textUnselectCallback
         )
         addToEditor(sticker)
     }
@@ -208,7 +211,7 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
         drawingView?.enableDrawing(false)
         val multiTouchListener = getMultiTouchListener(true)
         val emoji =
-            Emoji(builder, multiTouchListener, viewState, mGraphicManager, mDefaultEmojiTypeface)
+            Emoji(builder, multiTouchListener, viewState, mGraphicManager, mDefaultEmojiTypeface, textUnselectCallback)
         emoji.buildView(emojiTypeface, emojiName)
         addToEditor(emoji)
     }

@@ -36,6 +36,7 @@ internal class Text(
         mDefaultTextTypeface: Typeface?,
         mGraphicManager: GraphicManager,
         onTextSelectCallback: (TextView.() -> Unit)? = null,
+        textChangedCallback: ((String) -> Unit)? = null
     ): this(
         builder,
         mMultiTouchListener,
@@ -44,8 +45,10 @@ internal class Text(
         mGraphicManager
     ) {
         _onTextSelectCallback = onTextSelectCallback
+        _textChangedCallback = textChangedCallback
     }
     private var _onTextSelectCallback: (TextView.() -> Unit)? = null
+    private var _textChangedCallback: ((String) -> Unit)? = null
 
     private var mTextView: TextView? = null
     fun buildView(text: String?, styleBuilder: TextStyleBuilder?) {
@@ -75,6 +78,7 @@ internal class Text(
                             ed.requestLayout()
                             ed.setSelection(selectionPosition)
                         }
+                        _textChangedCallback?.invoke(s.toString())
                     }
                     override fun afterTextChanged(s: Editable) {}
                 }
@@ -90,7 +94,7 @@ internal class Text(
     }
 
     private fun setupGesture() {
-        val onGestureControl = buildGestureController(builder, mViewState)
+        val onGestureControl = buildGestureController(builder, mViewState, _onTextSelectCallback)
         mMultiTouchListener.setOnGestureControl(onGestureControl)
         val rootView = rootView
         rootView.setOnTouchListener(mMultiTouchListener)
@@ -110,14 +114,13 @@ internal class Text(
                 tv.text = ed.text
                 ed.visibility = View.VISIBLE
                 tv.visibility = View.GONE
-                ed.requestFocus()
                 showKeyboard(ed)
             }
         }
     }
 
     override fun onTextSelect(view: View?) {
-        builder.textUnselectCallback?.invoke()
+//        builder.textUnselectCallback?.invoke()
         (view as? TextView)?.let {
             _onTextSelectCallback?.invoke(it)
         }
