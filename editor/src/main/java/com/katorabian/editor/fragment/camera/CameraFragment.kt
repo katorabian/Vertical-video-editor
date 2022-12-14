@@ -2,9 +2,12 @@ package com.katorabian.editor.fragment.story_editor
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ContentValues
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -18,6 +21,7 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.FallbackStrategy
 import androidx.camera.video.FileOutputOptions
+import androidx.camera.video.MediaStoreOutputOptions
 import androidx.camera.video.Quality
 import androidx.camera.video.QualitySelector
 import androidx.camera.video.Recorder
@@ -33,6 +37,7 @@ import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import com.google.android.material.tabs.TabLayoutMediator
 import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
+import com.katorabian.editor.base.presentation.activity.SUFFIX_TEMP
 import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestFullMediaPermission
 import com.katorabian.editor.common.utils.ui.showToast
 import com.katorabian.editor.databinding.FragmentCameraBinding
@@ -40,8 +45,9 @@ import com.katorabian.editor.model.entity.Folder
 import com.katorabian.editor.model.entity.PhotoMedia
 import com.katorabian.editor.model.entity.VideoMedia
 import com.katorabian.editor.core.helpers.PresentationHelpers.safeNavigate
-import com.katorabian.editor.presentation.activity.SUFFIX_TEMP
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.*
 
 class CameraFragment : Fragment() {
 
@@ -54,7 +60,7 @@ class CameraFragment : Fragment() {
     private var modeCamera = CameraSelector.DEFAULT_BACK_CAMERA
 
     private var _binding: FragmentCameraBinding? = null
-    private val binding get() = _binding!!
+    private val binding get() = checkNotNull(_binding)
 
 
     private val videoTimerCallback by lazy { TimeIndicatorCallback(VIDEO_MAX_DURATION) }
@@ -214,39 +220,29 @@ class CameraFragment : Fragment() {
     private fun takePhoto(retry: Boolean = false) {
         val imageCapture = imageCapture ?: return
 
-//        val name = SimpleDateFormat(FILENAME_FORMAT, Locale.US)
-//            .format(System.currentTimeMillis())
-//        val contentValues = ContentValues().apply {
-//            put(MediaStore.Images.Media.DISPLAY_NAME, name)
-//            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-//            if (!retry) {
-//                put(MediaStore.Images.Media.BUCKET_ID, folder.id)
-//                put(MediaStore.Images.Media.BUCKET_DISPLAY_NAME, folder.name)
-//            } else {
-//                if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) {
-//                    put(
-//                        MediaStore.Images.Media.RELATIVE_PATH,
-//                        "Pictures/${getString(R.string.app_name)}"
-//                    )
-//                }
-//            }
-//        }
-
-//        val outputOptions = ImageCapture.OutputFileOptions
-//            .Builder(
-//                requireActivity().contentResolver ?: return,
-//                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-//                contentValues
-//            ).build()
+        val name = SimpleDateFormat(FILENAME_FORMAT, Locale.US)
+            .format(System.currentTimeMillis())
+        val contentValues = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, name)
+            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            if (!retry) {
+                put(MediaStore.Images.Media.BUCKET_ID, folder.id)
+                put(MediaStore.Images.Media.BUCKET_DISPLAY_NAME, folder.name)
+            } else {
+                if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) {
+                    put(
+                        MediaStore.Images.Media.RELATIVE_PATH,
+                        "Pictures/${getString(R.string.app_name)}"
+                    )
+                }
+            }
+        }
 
         val outputOptions = ImageCapture.OutputFileOptions
             .Builder(
-                File(
-                    context?.filesDir?.path + SUFFIX_TEMP, "tempCameraShot.jpg"
-                ).also {
-                    it.parentFile?.mkdirs()
-                    it.deleteOnExit()
-                }
+                requireActivity().contentResolver ?: return,
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                contentValues
             ).build()
 
         imageCapture.takePicture(
@@ -288,30 +284,20 @@ class CameraFragment : Fragment() {
         val videoCapture = this.videoCapture ?: return
 
         // create and start a new recording session
-//        val name = SimpleDateFormat(FILENAME_FORMAT, Locale.US)
-//            .format(System.currentTimeMillis())
-//        val contentValues = ContentValues().apply {
-//            put(MediaStore.Video.Media.DISPLAY_NAME, name)
-//            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
-//            put(MediaStore.Video.Media.BUCKET_ID, folder.id)
-//            put(MediaStore.Video.Media.BUCKET_DISPLAY_NAME, folder.name)
-//        }
+        val name = SimpleDateFormat(FILENAME_FORMAT, Locale.US)
+            .format(System.currentTimeMillis())
+        val contentValues = ContentValues().apply {
+            put(MediaStore.Video.Media.DISPLAY_NAME, name)
+            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+            put(MediaStore.Video.Media.BUCKET_ID, folder.id)
+            put(MediaStore.Video.Media.BUCKET_DISPLAY_NAME, folder.name)
+        }
 
-//        val mediaStoreOutputOptions = MediaStoreOutputOptions
-//            .Builder(requireActivity().contentResolver, MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
-//            .setContentValues(contentValues)
-//            .build()
-
-        val outputOptions = FileOutputOptions
-            .Builder(
-                File(
-                    context?.filesDir?.path + SUFFIX_TEMP, "tempCameraShot.mp4"
-                ).also {
-                    it.parentFile?.mkdirs()
-                    it.deleteOnExit()
-                }
-            ).build()
-        recording = videoCapture.output.prepareRecording(requireActivity(), outputOptions)
+        val mediaStoreOutputOptions = MediaStoreOutputOptions
+            .Builder(requireActivity().contentResolver, MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
+            .setContentValues(contentValues)
+            .build()
+        recording = videoCapture.output.prepareRecording(requireActivity(), mediaStoreOutputOptions)
             .apply {
                 if (PermissionChecker.checkSelfPermission(
                         requireActivity(),
@@ -384,6 +370,7 @@ class CameraFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        videoTimerCallback.cancel()
         _binding = null
     }
 
