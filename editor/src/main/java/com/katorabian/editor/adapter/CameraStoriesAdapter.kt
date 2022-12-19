@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment.story_editor
+package com.katorabian.editor.fragment.story_editor.adapter
 
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -7,11 +7,12 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import com.katorabian.editor.BuildConfig
+import com.katorabian.editor.base.presentation.viewHolder.AbstractBindingViewHolder
 import com.katorabian.editor.databinding.ItemCameraPageHolderBinding
 import com.katorabian.editor.databinding.ItemTextEditorHolderBinding
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.fragment.story_editor.CameraFragment.Companion.VIDEO_MAX_DURATION
-import com.katorabian.editor.presentation.viewHolder.AbstractBindingViewHolder
+import com.katorabian.editor.fragment.story_editor.TimeIndicatorCallback
 
 class CameraStoriesAdapter(
     private val videoTimeCallback: TimeIndicatorCallback,

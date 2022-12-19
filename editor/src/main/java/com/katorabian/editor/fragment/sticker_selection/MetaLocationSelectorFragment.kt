@@ -18,7 +18,7 @@ class MetaLocationSelectorFragment : DialogFragment() {
     val address by lazy { args.address }
 
     private var _binding: FragmentMetaLocationSelectorBinding? = null
-    private val binding get() = _binding!!
+    private val binding get() = checkNotNull(_binding)
 
     private var result: ResultMetaLocationSelectorFragment? = null
 

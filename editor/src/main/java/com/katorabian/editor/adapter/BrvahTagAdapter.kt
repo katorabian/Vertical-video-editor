@@ -1,10 +1,9 @@
-package com.katorabian.editor.adapter
+package com.katorabian.editor.fragment.story_editor.adapter
 
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.viewholder.BaseViewHolder
 import com.katorabian.editor.R
 import com.katorabian.editor.databinding.ItemTagBinding
-import com.katorabian.editor.R as CoreR
 
 data class UserTag(
     val name: String,
@@ -22,7 +21,7 @@ class BrvahUserTagAdapter(
     override fun convert(holder: BaseViewHolder, item: UserTag) {
 
         ItemTagBinding.bind(holder.itemView).apply {
-            txtTag.text = txtTag.resources.getString(CoreR.string.username_tag, item.name)
+            txtTag.text = "@" + item.name
 
             root.setOnClickListener { onSelectedListener(item) }
         }

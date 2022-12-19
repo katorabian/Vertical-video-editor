@@ -15,22 +15,6 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <ImageView
-        android:id="@+id/navigate_up"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
-        android:background="@drawable/round_dark_colorless_ripple"
-        android:contentDescription="@null"
-        android:padding="10dp"
-        android:paddingStart="8dp"
-        android:paddingEnd="12dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_arrow_back"
-        app:tint="@color/white" />
-
-    <ImageView
         android:id="@+id/iv_changeLocationBg"
         android:layout_width="40dp"
         android:layout_height="40dp"
@@ -144,6 +128,7 @@
         android:id="@+id/iv_done"
         android:layout_width="40dp"
         android:layout_height="40dp"
+        android:layout_marginTop="16dp"
         android:layout_marginEnd="16dp"
         android:clickable="true"
         android:contentDescription="@null"
@@ -151,9 +136,8 @@
         android:focusable="true"
         android:foreground="@drawable/rect_ripple"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/navigate_up"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/navigate_up"
         app:srcCompat="@drawable/ic_round_accept" />
 
     <LinearLayout
@@ -161,9 +145,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="16dp"
-        app:layout_constraintBottom_toBottomOf="@id/navigate_up"
+        android:layout_marginTop="16dp"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/navigate_up">
+        app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
             android:id="@+id/iv_add_meta_sticker"

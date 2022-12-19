@@ -3,12 +3,7 @@ package com.katorabian.editor.fragment.story_editor
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Rect
+import android.graphics.*
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -37,6 +32,7 @@ import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColorByUri
+import com.katorabian.editor.fragment.story_editor.ImageEditorHelper
 import com.katorabian.editor.fragment.story_editor.PopupMetaStickerSelectorFragment.*
 import com.yalantis.ucrop.util.BitmapLoadUtils
 import com.katorabian.photoeditor.PhotoEditorView
@@ -51,7 +47,7 @@ class ImageStoryEditorFragment : Fragment() {
     private val image by lazy { safeArgs.image }
 
     private var _binding: FragmentImageStoryEditorBinding? = null
-    private val binding get() = _binding!!
+    private val binding get() = checkNotNull(_binding)
 
     private lateinit var bitmapBackground: Bitmap
     private var averageColor: Int = 0x000000
@@ -209,7 +205,7 @@ class ImageStoryEditorFragment : Fragment() {
     }
 
     private fun handleView(it: View, canvas: Canvas, paint: Paint) {
-        val tvContainer = it.parent.parent as ViewGroup
+        val tvContainer = it.parent?.parent as ViewGroup
 
         if (tvContainer.width <= 0 || tvContainer.height <= 0)
             return

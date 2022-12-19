@@ -2,17 +2,9 @@ package com.katorabian.editor.fragment.story_editor
 
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Rect
+import android.graphics.*
 import android.media.MediaMetadataRetriever
-import android.media.MediaMetadataRetriever.METADATA_KEY_DURATION
-import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT
-import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION
-import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH
-import android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC
+import android.media.MediaMetadataRetriever.*
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
@@ -28,25 +20,22 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
+import com.katorabian.editor.base.presentation.activity.SUFFIX_TEMP
+import com.katorabian.editor.base.presentation.extension.hideSoftKeyboard
 import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStoragePermission
 import com.katorabian.editor.common.utils.ui.collectResultNavigation
 import com.katorabian.editor.common.utils.ui.showToast
 import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
 import com.katorabian.editor.model.entity.StoryVideoEditorStickerMetaData
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
+import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
 import com.katorabian.editor.core.helpers.StoryVideoEditorRxFFmpegServiceManager
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
-import com.katorabian.editor.base.presentation.activity.SUFFIX_TEMP
-import com.katorabian.editor.base.presentation.extension.hideSoftKeyboard
-import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
+import com.katorabian.editor.fragment.story_editor.ImageEditorHelper
 import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.photoeditor.PlayerManager
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import com.katorabian.editor.core.helpers.toHexString
 import java.io.BufferedOutputStream
 import java.io.File
@@ -57,7 +46,7 @@ class VideoStoryEditorFragment : Fragment() {
     private val video by lazy { safeArgs.video }
 
     private var _binding: FragmentVideoStoryEditorBinding? = null
-    private val binding get() = _binding!!
+    private val binding get() = checkNotNull(_binding)
 
     private val playerManager by lazy { PlayerManager() }
 
@@ -196,7 +185,7 @@ class VideoStoryEditorFragment : Fragment() {
 
 
     private fun handleView(it: View, canvas: Canvas, paint: Paint) {
-        val tvContainer = it.parent.parent as ViewGroup
+        val tvContainer = it.parent?.parent as ViewGroup
 
         val bitmapView = Bitmap.createBitmap(
             tvContainer.width, tvContainer.height, Bitmap.Config.ARGB_8888

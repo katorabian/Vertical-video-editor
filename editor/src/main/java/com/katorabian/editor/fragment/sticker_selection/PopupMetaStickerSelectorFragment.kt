@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.annotation.Keep
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.katorabian.editor.R
+import com.katorabian.editor.common.utils.ui.popBackStack
 import com.katorabian.editor.common.utils.ui.saveResultCurrentNavigation
 import com.katorabian.editor.databinding.FragmentPopupMetaStickerSelectorBinding
 import com.katorabian.editor.databinding.ItemMetaStickerSelectorBinding
@@ -16,9 +17,10 @@ import kotlinx.parcelize.Parcelize
 class PopupMetaStickerSelectorFragment : BottomSheetDialogFragment() {
 
     private var _binding: FragmentPopupMetaStickerSelectorBinding? = null
-    private val binding get() = _binding!!
+    private val binding get() = checkNotNull(_binding)
 
-    private var result: ResultPopupMetaStickerSelectorFragment = ResultPopupMetaStickerSelectorFragment.CANCEL
+    private var result: ResultPopupMetaStickerSelectorFragment =
+        ResultPopupMetaStickerSelectorFragment.CANCEL
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,7 +76,7 @@ class PopupMetaStickerSelectorFragment : BottomSheetDialogFragment() {
         binding.emptyHolder.isClickable = true
         binding.emptyHolder.isFocusable = true
         this.result = result
-        dismiss()
+        popBackStack()
     }
 
     override fun onDestroy() {

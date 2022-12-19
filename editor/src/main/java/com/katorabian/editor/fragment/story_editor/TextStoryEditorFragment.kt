@@ -32,6 +32,7 @@ import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSo
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
 import com.katorabian.editor.core.helpers.UiHelper.toBitmap
+import com.katorabian.editor.fragment.story_editor.ImageEditorHelper
 import com.katorabian.editor.fragment.story_editor.PopupMetaStickerSelectorFragment.*
 import com.katorabian.photoeditor.PhotoEditorView
 import java.io.BufferedOutputStream
@@ -42,7 +43,7 @@ import java.io.FileOutputStream
 class TextStoryEditorFragment : Fragment() {
 
     private var _binding: FragmentTextStoryEditorBinding? = null
-    private val binding get() = _binding!!
+    private val binding get() = checkNotNull(_binding)
 
     private var selectedBackground: Int = 0
         set(value) {
@@ -201,7 +202,7 @@ class TextStoryEditorFragment : Fragment() {
     }
 
     private fun handleView(it: View, canvas: Canvas, paint: Paint) {
-        val tvContainer = it.parent.parent as ViewGroup
+        val tvContainer = it.parent?.parent as ViewGroup
 
         val bitmapView = Bitmap.createBitmap(
             tvContainer.width,

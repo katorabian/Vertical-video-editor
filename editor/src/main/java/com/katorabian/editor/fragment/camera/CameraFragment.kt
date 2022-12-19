@@ -19,15 +19,7 @@ import androidx.camera.core.ImageCapture.ERROR_FILE_IO
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.camera.video.FallbackStrategy
-import androidx.camera.video.FileOutputOptions
-import androidx.camera.video.MediaStoreOutputOptions
-import androidx.camera.video.Quality
-import androidx.camera.video.QualitySelector
-import androidx.camera.video.Recorder
-import androidx.camera.video.Recording
-import androidx.camera.video.VideoCapture
-import androidx.camera.video.VideoRecordEvent
+import androidx.camera.video.*
 import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker
 import androidx.fragment.app.Fragment
@@ -37,7 +29,6 @@ import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import com.google.android.material.tabs.TabLayoutMediator
 import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
-import com.katorabian.editor.base.presentation.activity.SUFFIX_TEMP
 import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestFullMediaPermission
 import com.katorabian.editor.common.utils.ui.showToast
 import com.katorabian.editor.databinding.FragmentCameraBinding
@@ -45,7 +36,8 @@ import com.katorabian.editor.model.entity.Folder
 import com.katorabian.editor.model.entity.PhotoMedia
 import com.katorabian.editor.model.entity.VideoMedia
 import com.katorabian.editor.core.helpers.PresentationHelpers.safeNavigate
-import java.io.File
+import com.katorabian.editor.fragment.story_editor.TimeIndicatorCallback
+import com.katorabian.editor.fragment.story_editor.adapter.CameraStoriesAdapter
 import java.text.SimpleDateFormat
 import java.util.*
 

@@ -9,22 +9,22 @@
     android:clipToPadding="false"
     tools:context="com.katorabian.editor.fragment.story_editor.VideoStoryEditorFragment">
 
-<!--    <TextureView-->
-<!--        android:id="@+id/texture_video"-->
-<!--        android:layout_width="match_parent"-->
-<!--        android:layout_height="match_parent"-->
-<!--        android:layout_gravity="center"-->
-<!--        android:clickable="false"-->
-<!--        android:focusable="false" />-->
+    <!--    <TextureView-->
+    <!--        android:id="@+id/texture_video"-->
+    <!--        android:layout_width="match_parent"-->
+    <!--        android:layout_height="match_parent"-->
+    <!--        android:layout_gravity="center"-->
+    <!--        android:clickable="false"-->
+    <!--        android:focusable="false" />-->
 
     <FrameLayout
         android:id="@+id/frame_editor_load_screen"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clickable="true"
-        android:focusable="true"
         android:background="?android:attr/colorPrimary"
+        android:clickable="true"
         android:elevation="12dp"
+        android:focusable="true"
         tools:visibility="gone">
 
         <ProgressBar
@@ -32,8 +32,8 @@
             style="@style/Theme.Editor.ProgressBarStyle"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:padding="4dp"
-            android:layout_gravity="center"/>
+            android:layout_gravity="center"
+            android:padding="4dp" />
     </FrameLayout>
 
     <ImageView
@@ -44,6 +44,7 @@
         android:layout_marginTop="16dp"
         android:background="@drawable/round_dark_colorless_ripple"
         android:contentDescription="@null"
+        android:elevation="6dp"
         android:padding="10dp"
         android:paddingStart="8dp"
         android:paddingEnd="12dp"
