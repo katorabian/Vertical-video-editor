@@ -123,6 +123,10 @@ internal class Text(
 //        builder.textUnselectCallback?.invoke()
         (view as? TextView)?.let {
             _onTextSelectCallback?.invoke(it)
+            val parent = view.parent as ViewGroup
+            val ed = parent.findViewById<EditText>(R.id.edPhotoEditorText)
+            ed?.requestFocus()
+            showKeyboard(ed)
         }
     }
 
