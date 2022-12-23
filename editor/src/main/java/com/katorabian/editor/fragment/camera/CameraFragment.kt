@@ -24,12 +24,12 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.fragment.navArgs
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import com.google.android.material.tabs.TabLayoutMediator
 import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
 import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestFullMediaPermission
+import com.katorabian.editor.common.utils.ui.safeNavigate
 import com.katorabian.editor.common.utils.ui.showToast
 import com.katorabian.editor.databinding.FragmentCameraBinding
 import com.katorabian.editor.model.entity.Folder
@@ -47,7 +47,7 @@ class CameraFragment : Fragment() {
     private var videoCapture: VideoCapture<Recorder>? = null
     private var recording: Recording? = null
 
-    private var folder = Folder.BASE_FOLDER
+    private val folder by lazy { Folder.BASE_FOLDER }
 
     private var modeCamera = CameraSelector.DEFAULT_BACK_CAMERA
 
@@ -66,13 +66,6 @@ class CameraFragment : Fragment() {
 
 
     private var onPageChangeCallback: OnPageChangeCallback? = null
-
-    private val args by navArgs<CameraFragmentArgs>()
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        folder = args.folder ?: Folder.BASE_FOLDER
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -105,7 +98,9 @@ class CameraFragment : Fragment() {
                 CameraSelector.DEFAULT_BACK_CAMERA
             startCamera(modeCamera)
         }
-        binding.ivGoGallery.setOnClickListener { findNavController().popBackStack() }
+        binding.ivGoGallery.setOnClickListener {
+            safeNavigate(CameraFragmentDirections.actionCameraFragmentToStorySelectionFragment())
+        }
         bindViewPager()
     }
 
@@ -260,7 +255,7 @@ class CameraFragment : Fragment() {
                             )
                         )
 
-                    val mediaContent = PhotoMedia(0L, output.savedUri ?: return, "", 0, "")
+                    val mediaContent = PhotoMedia(0L, output.savedUri ?: return, "", 0, "", "image/jpeg")
 
                     findNavController().safeNavigate(
                         CameraFragmentDirections.actionCameraFragmentToImageStoryEditorFragment(
@@ -321,7 +316,7 @@ class CameraFragment : Fragment() {
                             ) {
                                 val mediaContent = VideoMedia(
                                     0L, recordEvent.outputResults.outputUri,
-                                    "", 0, "", 0
+                                    "", 0, "", "video/mp4", 0
                                 )
 
                                 findNavController().safeNavigate(

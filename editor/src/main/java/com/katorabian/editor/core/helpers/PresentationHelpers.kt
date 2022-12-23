@@ -2,16 +2,27 @@ package com.katorabian.editor.core.helpers
 
 import android.content.ContentResolver
 import android.content.ContentUris
+import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
+import androidx.core.database.getStringOrNull
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.NavDirections
+import com.katorabian.editor.NavGraphDirections
+import com.katorabian.editor.R
+import com.katorabian.editor.common.utils.ui.safeNavigate
+import com.katorabian.editor.common.utils.ui.showToast
+import com.katorabian.editor.data.model.hashtags.HashTagInfoResponse
+import com.katorabian.editor.data.model.hashtags.HashTagsPostsModel
 import com.katorabian.editor.model.EMPTY_STRING
 import com.katorabian.editor.model.entity.Folder
 import com.katorabian.editor.model.entity.PhotoMedia
 import com.katorabian.editor.model.entity.VideoMedia
+import com.katorabian.editor.feature.saved.SearchViewModel
 
 object PresentationHelpers {
 
@@ -33,6 +44,8 @@ object PresentationHelpers {
         kotlin.runCatching {
             currentDestination?.getAction(direction.actionId)?.run {
                 navigate(direction)
+            } ?: run {
+                Log.e("safeNavigate", direction.toString())
             }
         }.getOrElse { Log.e("safeNavigate", Log.getStackTraceString(it)) }
     }
@@ -41,7 +54,9 @@ object PresentationHelpers {
         kotlin.runCatching {
             if (currentDestination?.id == currentDestinationId)
                 safeNavigate(direction)
-        }
+            else
+                Log.e("safeNavigate", direction.toString())
+        }.getOrElse { Log.e("safeNavigate", Log.getStackTraceString(it)) }
     }
 
     fun queryVideosFiles(
@@ -91,6 +106,7 @@ object PresentationHelpers {
                 cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DURATION)
             val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.SIZE)
             val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DATE_MODIFIED)
+            val mimeTypeColumn = cursor.getColumnIndex(MediaStore.Video.Media.MIME_TYPE)
 
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idColumn)
@@ -100,6 +116,7 @@ object PresentationHelpers {
                 val date = kotlin.runCatching { cursor.getString(dateColumn) }.getOrDefault(
                     EMPTY_STRING
                 )
+                val mimeType = cursor.getStringOrNull(mimeTypeColumn)?: "video/mp4"
 
                 val contentUri: Uri = ContentUris.withAppendedId(
                     MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
@@ -108,15 +125,11 @@ object PresentationHelpers {
 
                 if (name != null) {
                     val video = kotlin.runCatching {
-                        VideoMedia(id, contentUri, name, size, date, duration)
+                        VideoMedia(id, contentUri, name, size, date, mimeType, duration)
                     }.getOrDefault(
                         VideoMedia(
-                            id,
-                            contentUri,
-                            name,
-                            size,
-                            EMPTY_STRING,
-                            duration
+                            id, contentUri, name, size,
+                            EMPTY_STRING, mimeType, duration
                         )
                     )
                     videoList += video
@@ -141,6 +154,7 @@ object PresentationHelpers {
             MediaStore.Images.Media.DATE_MODIFIED,
             MediaStore.Images.Media.BUCKET_ID,
             MediaStore.Images.Media.BUCKET_DISPLAY_NAME,
+            MediaStore.Images.Media.MIME_TYPE,
         )
 
         val selection = if (folder.isBaseFolder()) {
@@ -171,6 +185,7 @@ object PresentationHelpers {
                 cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DISPLAY_NAME)
             val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.SIZE)
             val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_MODIFIED)
+            val mimeTypeColumn = cursor.getColumnIndex(MediaStore.Images.Media.MIME_TYPE)
 
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idColumn)
@@ -179,6 +194,7 @@ object PresentationHelpers {
                 val date = kotlin.runCatching { cursor.getString(dateColumn) }.getOrDefault(
                     EMPTY_STRING
                 )
+                val mimeType = cursor.getStringOrNull(mimeTypeColumn)?: "image/jpeg"
 
                 val contentUri: Uri = ContentUris.withAppendedId(
                     MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
@@ -187,8 +203,8 @@ object PresentationHelpers {
 
                 if (name != null) {
                     val image = kotlin.runCatching {
-                        PhotoMedia(id, contentUri, name, size, date)
-                    }.getOrDefault(PhotoMedia(id, contentUri, name, size, EMPTY_STRING))
+                        PhotoMedia(id, contentUri, name, size, date, mimeType)
+                    }.getOrDefault(PhotoMedia(id, contentUri, name, size, EMPTY_STRING, mimeType))
                     imageList += image
                 }
             }
@@ -297,5 +313,36 @@ object PresentationHelpers {
             }
         }
         return foldersSet
+    }
+
+    fun Fragment.handleHashtagLink(
+        searchViewModel: SearchViewModel,
+        hashtag: String,
+        callback: (HashTagInfoResponse) -> Unit
+    ) {
+        searchViewModel.searchUsersPostByTag(hashtag, 1, 6) { tagResult ->
+            if (tagResult == null) {
+                showToast(R.string.error_post_hashtag, hashtag)
+                return@searchUsersPostByTag
+            }
+            val hashTagData = HashTagInfoResponse(tagResult.id, tagResult.total, tagResult.tag)
+            callback.invoke(hashTagData)
+        }
+    }
+
+    fun Fragment.handleTagViaNickname(
+        searchViewModel: SearchViewModel,
+        nickName: String,
+        callback: (String) -> Unit
+    ) {
+        val nick = nickName.removePrefix("@")
+        searchViewModel.searchUsers(
+            nick, 1, 1, viewLifecycleOwner.lifecycleScope
+        ) {
+            val resultUser = it?.firstOrNull()
+            if (resultUser?.username == nick) {
+                callback.invoke(resultUser.userinfoId)
+            } else showToast(R.string.error_nickname_existing, nick)
+        }
     }
 }
