@@ -29,7 +29,11 @@ interface PhotoEditor {
      */
     fun addImage(desiredImage: Bitmap?)
     fun addVideo(playerManager: PlayerManager, videoUri: Uri)
-    fun addCustomSticker(view: View)
+    fun addCustomSticker(
+        view: View,
+        onClickListener: ((View) -> Unit)? = null,
+        onLongClickListener: (() -> Boolean)? = null
+    )
     fun getVideoView(): TextureView?
 
     /**

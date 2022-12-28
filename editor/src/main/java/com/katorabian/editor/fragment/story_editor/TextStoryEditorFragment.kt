@@ -130,9 +130,6 @@ class TextStoryEditorFragment : Fragment() {
             PopupMetaStickerSelectorFragment::class.java,
             imageEditorHelper!!::handleResultPopupMetaStickerSelectorFragment)
 
-        collectResultNavigation(
-            MetaLocationSelectorFragment::class.java,
-            imageEditorHelper!!::handleResultMetaLocationSelectorFragment)
     }
 
     private fun selectNextBackground() {

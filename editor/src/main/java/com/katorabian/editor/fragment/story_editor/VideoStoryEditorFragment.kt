@@ -256,9 +256,6 @@ class VideoStoryEditorFragment : Fragment() {
             PopupMetaStickerSelectorFragment::class.java,
             imageEditorHelper!!::handleResultPopupMetaStickerSelectorFragment)
 
-        collectResultNavigation(
-            MetaLocationSelectorFragment::class.java,
-            imageEditorHelper!!::handleResultMetaLocationSelectorFragment)
     }
 
     private fun prepareScreenAndEditor(context: Context) {

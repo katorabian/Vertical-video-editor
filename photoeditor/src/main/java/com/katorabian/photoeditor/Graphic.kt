@@ -97,6 +97,8 @@ abstract class Graphic {
         builder: PhotoEditor.Builder,
         viewState: PhotoEditorViewState,
         selectCallback: (TextView.() -> Unit)? = null,
+        onClickListener: ((View) -> Unit)? = null,
+        onLongClickListener: (() -> Boolean)? = null,
     ): OnGestureControl {
         return object : OnGestureControl {
             override fun onClick() {
@@ -119,9 +121,13 @@ abstract class Graphic {
                     unselectCallback?.invoke()
                     updateView(rootView)
                 }
+
+                onClickListener?.invoke(rootView)
             }
 
-            override fun onLongClick() {}
+            override fun onLongClick() {
+                onLongClickListener?.invoke()
+            }
 
             override fun onFling() {
                 if (viewState.currentSelectedView != rootView) {

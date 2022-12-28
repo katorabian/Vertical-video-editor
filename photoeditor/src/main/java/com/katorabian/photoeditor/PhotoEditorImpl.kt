@@ -75,11 +75,16 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
         addToEditor(sticker)
     }
 
-    override fun addCustomSticker(rootView: View) {
+    override fun addCustomSticker(
+        rootView: View,
+        onClickListener: ((View) -> Unit)?,
+        onLongClickListener: (() -> Boolean)?,
+    ) {
         val multiTouchListener = getMultiTouchListener(true)
 
         val sticker = CustomViewSticker(
-            rootView, builder, multiTouchListener, viewState, mGraphicManager, textUnselectCallback
+            rootView, builder, multiTouchListener, viewState, mGraphicManager, textUnselectCallback,
+            onClickListener, onLongClickListener
         )
         addToEditor(sticker)
     }
