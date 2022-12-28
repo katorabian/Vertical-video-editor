@@ -13,18 +13,17 @@ internal class CustomViewSticker(
     private val mMultiTouchListener: MultiTouchListener,
     private val mViewState: PhotoEditorViewState,
     graphicManager: GraphicManager?,
-    private val unselectCallback: (() -> Unit)? = null
+    mUnselectCallback: (() -> Unit)? = null
 ) : Graphic(
     context = builder.photoEditorView.context,
     graphicManager = graphicManager,
     viewType = ViewType.IMAGE,
-    rootView = rootView
+    rootView = rootView,
+    unselectCallback = mUnselectCallback
 ) {
 
     private fun setupGesture() {
-        val onGestureControl = buildGestureController(
-            builder, mViewState, null, unselectCallback
-        )
+        val onGestureControl = buildGestureController(builder, mViewState, null)
         mMultiTouchListener.setOnGestureControl(onGestureControl)
         rootView.setOnTouchListener(mMultiTouchListener)
     }

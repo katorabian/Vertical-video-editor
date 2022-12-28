@@ -26,7 +26,8 @@ internal class HashTag(
     context = builder.photoEditorView.context,
     graphicManager = mGraphicManager,
     viewType = ViewType.HASH_TAG,
-    layoutId = R.layout.item_story_hashtag_sticker
+    layoutId = R.layout.item_story_hashtag_sticker,
+    unselectCallback = null
 ) {
 
     constructor(
@@ -36,6 +37,7 @@ internal class HashTag(
         mDefaultTextTypeface: Typeface?,
         mGraphicManager: GraphicManager,
         onTextSelectCallback: (TextView.() -> Unit)? = null,
+        unselectCallback: (() -> Unit)? = null,
         textChangedCallback: ((String) -> Unit)? = null
     ): this(
         builder,
@@ -45,6 +47,7 @@ internal class HashTag(
         mGraphicManager
     ) {
         _onTextSelectCallback = onTextSelectCallback
+        super.unselectCallback = unselectCallback
         _textChangedCallback = textChangedCallback
     }
     private var _onTextSelectCallback: (TextView.() -> Unit)? = null
@@ -75,7 +78,7 @@ internal class HashTag(
                         if (backspacePressed) {
                             backspacePressed = false
                             val selectionPosition: Int = ed.selectionStart
-                            tv.setText(s)
+                            tv.text = s
                             ed.setText(s)
                             ed.requestLayout()
                             ed.setSelection(selectionPosition)
@@ -85,7 +88,7 @@ internal class HashTag(
 
                     override fun afterTextChanged(s: Editable) {
                         if (s.isBlank()) {
-                            tv.setText("#")
+                            tv.text = "#"
                             ed.setText("#")
                             ed.setSelection(1)
                         }
@@ -98,12 +101,15 @@ internal class HashTag(
             ed?.visibility = View.VISIBLE
             visibility = View.GONE
             ed?.requestFocus()
-            showKeyboard(ed)
+            ed.postDelayed({
+                showKeyboard(ed)
+            }, 250)
         }
     }
 
     private fun setupGesture() {
-        val onGestureControl = buildGestureController(builder, mViewState, _onTextSelectCallback)
+        val onGestureControl =
+            buildGestureController(builder, mViewState, _onTextSelectCallback)
         mMultiTouchListener.setOnGestureControl(onGestureControl)
         val rootView = rootView
         rootView.setOnTouchListener(mMultiTouchListener)
@@ -123,7 +129,10 @@ internal class HashTag(
                 tv.text = ed.text
                 ed.visibility = View.VISIBLE
                 tv.visibility = View.GONE
-                showKeyboard(ed)
+                ed?.requestFocus()
+                ed.postDelayed({
+                    showKeyboard(ed)
+                }, 250)
             }
         }
     }

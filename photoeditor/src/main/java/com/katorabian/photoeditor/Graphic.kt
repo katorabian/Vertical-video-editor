@@ -18,6 +18,7 @@ abstract class Graphic {
     val context: Context
     val viewType: ViewType
     val graphicManager: GraphicManager?
+    var unselectCallback: (() -> Unit)? = null
 
     open val rootView: View
 
@@ -25,11 +26,13 @@ abstract class Graphic {
         context: Context,
         layoutId: Int,
         viewType: ViewType,
-        graphicManager: GraphicManager?
+        graphicManager: GraphicManager?,
+        unselectCallback: (() -> Unit)?
     ) {
         this.context = context
         this.viewType = viewType
         this.graphicManager = graphicManager
+        this.unselectCallback = unselectCallback
 
         if (layoutId == 0) {
             throw UnsupportedOperationException("Layout id cannot be zero. Please define a layout")
@@ -43,12 +46,14 @@ abstract class Graphic {
         context: Context,
         rootView: View,
         viewType: ViewType,
-        graphicManager: GraphicManager?
+        graphicManager: GraphicManager?,
+        unselectCallback: (() -> Unit)?
     ) {
         this.context = context
         this.viewType = viewType
         this.graphicManager = graphicManager
         this.rootView = rootView
+        this.unselectCallback = unselectCallback
 
         setupView(rootView)
         setupRemoveView(rootView)
@@ -82,8 +87,9 @@ abstract class Graphic {
         }
 
         if (viewType == ViewType.TEXT || viewType == ViewType.TAG || viewType == ViewType.HASH_TAG) {
-            val text = rootView.findViewById<TextView>(R.id.tvPhotoEditorText)
-            text?.let { this@Graphic.onTextSelect(it) }
+            rootView.findViewById<TextView>(R.id.tvPhotoEditorText)?.let {
+                this@Graphic.onTextSelect(it)
+            }
         }
     }
 
@@ -91,10 +97,11 @@ abstract class Graphic {
         builder: PhotoEditor.Builder,
         viewState: PhotoEditorViewState,
         selectCallback: (TextView.() -> Unit)? = null,
-        unselectCallback: (() -> Unit)? = null
     ): OnGestureControl {
         return object : OnGestureControl {
             override fun onClick() {
+                unselectCallback?.invoke()
+
                 val tv = rootView.findViewById<TextView>(R.id.tvPhotoEditorText)
                 val ed = rootView.findViewById<EditText>(R.id.edPhotoEditorText)
 
@@ -118,6 +125,7 @@ abstract class Graphic {
 
             override fun onFling() {
                 if (viewState.currentSelectedView != rootView) {
+                    unselectCallback?.invoke()
                     val boxHelper = BoxHelper(builder, viewState)
                     boxHelper.clearHelperBox()
                     toggleSelection()
@@ -131,6 +139,7 @@ abstract class Graphic {
 
             override fun onScroll() {
                 if (viewState.currentSelectedView != rootView) {
+                    unselectCallback?.invoke()
                     val boxHelper = BoxHelper(builder, viewState)
                     boxHelper.clearHelperBox()
                     toggleSelection()

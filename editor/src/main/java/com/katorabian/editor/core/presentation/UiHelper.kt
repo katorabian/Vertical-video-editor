@@ -19,11 +19,9 @@ import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
 import android.util.Log
 import android.util.TypedValue
-import android.view.MotionEvent
-import android.view.View
-import android.view.ViewGroup
-import android.view.Window
+import android.view.*
 import android.view.inputmethod.InputMethodManager
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.AttrRes
@@ -32,6 +30,7 @@ import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
@@ -40,6 +39,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.RecyclerView
+import com.ahmadhamwi.tabsync.TabbedListMediator
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.DiskCacheStrategy
@@ -49,6 +49,10 @@ import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.CustomViewTarget
 import com.bumptech.glide.request.target.Target
 import com.bumptech.glide.request.transition.Transition
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.android.material.tabs.TabLayout
 import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.NavGraphDirections
 import com.katorabian.editor.R
@@ -59,6 +63,8 @@ import com.katorabian.editor.data.model.AttachmentModel
 import com.katorabian.editor.model.entity.enums.ShareType
 import com.katorabian.editor.core.helpers.PresentationHelpers.safeNavigate
 import com.katorabian.editor.base.presentation.viewModel.SystemViewModel
+import com.katorabian.editor.data.model.AnnounceItemModel
+import com.katorabian.editor.model.entity.enums.GeneralAppTheme
 import com.yandex.metrica.YandexMetrica
 import jp.wasabeef.blurry.Blurry
 import kotlinx.coroutines.launch
@@ -77,9 +83,11 @@ object UiHelper {
                 view.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             imm.hideSoftInputFromWindow(view.windowToken, 0)
         }
+        view.clearFocus()
     }
 
     fun showKeyboard(view: View) {
+        view.requestFocus()
         val imm: InputMethodManager =
             view.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.showSoftInput(view, InputMethodManager.SHOW_FORCED)
@@ -550,9 +558,10 @@ object UiHelper {
                     "#[А-ЯЁа-яёA-Za-z0-9(_)]{1,}[.']?[А-ЯЁа-яёA-Za-z0-9(_)]{0,}".toRegex()
                 ).forEach {
                     span.setSpan(
-                        object : com.katorabian.editor.common.presentation.component.spanHelper.TouchableSpan(
-                            normalTextColor, pressedTextColor, pressedBackgroundColor
-                        ) {
+                        object :
+                            com.katorabian.editor.common.presentation.component.spanHelper.TouchableSpan(
+                                normalTextColor, pressedTextColor, pressedBackgroundColor
+                            ) {
                             override fun onClick(v: View) {/* дефолтная реализация */
                             }
                         }, it.first, it.second + 1, Spanned.SPAN_INCLUSIVE_INCLUSIVE
@@ -564,9 +573,10 @@ object UiHelper {
                     "@[${EMOJI_RANGES}А-ЯЁа-яёA-Za-z0-9(_)]{1,}[.']?[${EMOJI_RANGES}А-ЯЁа-яёA-Za-z0-9(_)]{0,}".toRegex()
                 ).forEach {
                     span.setSpan(
-                        object : com.katorabian.editor.common.presentation.component.spanHelper.TouchableSpan(
-                            normalTextColor, pressedTextColor, pressedBackgroundColor
-                        ) {
+                        object :
+                            com.katorabian.editor.common.presentation.component.spanHelper.TouchableSpan(
+                                normalTextColor, pressedTextColor, pressedBackgroundColor
+                            ) {
                             override fun onClick(v: View) {/* дефолтная реализация */
                             }
                         }, it.first, it.second + 1, Spanned.SPAN_INCLUSIVE_INCLUSIVE
@@ -578,9 +588,10 @@ object UiHelper {
                     android.util.Patterns.WEB_URL.toRegex()
                 ).forEach {
                     span.setSpan(
-                        object : com.katorabian.editor.common.presentation.component.spanHelper.TouchableSpan(
-                            normalTextColor, pressedTextColor, pressedBackgroundColor
-                        ) {
+                        object :
+                            com.katorabian.editor.common.presentation.component.spanHelper.TouchableSpan(
+                                normalTextColor, pressedTextColor, pressedBackgroundColor
+                            ) {
                             override fun onClick(v: View) {/* дефолтная реализация */
                             }
                         }, it.first, it.second + 1, Spanned.SPAN_INCLUSIVE_INCLUSIVE
@@ -590,7 +601,9 @@ object UiHelper {
 
             text = span
             movementMethod =
-                com.katorabian.editor.common.presentation.component.spanHelper.LinkTouchMovementMethod(clickHandler)
+                com.katorabian.editor.common.presentation.component.spanHelper.LinkTouchMovementMethod(
+                    clickHandler
+                )
             callback?.invoke(span.toString())
         }
     }
@@ -653,6 +666,14 @@ object UiHelper {
             val bitmap: Bitmap = BitmapFactory.decodeFile(
                 PathUtil.getPath(context, imageUri)
             )
+            bitmap.getDominantColor()
+        }.getOrDefault(Color.WHITE)
+    }
+
+    @ColorInt
+    fun getDominantColorFromDrawable(imageDrawable: Drawable): Int {
+        return kotlin.runCatching {
+            val bitmap: Bitmap = imageDrawable.toBitmap() ?: return Color.WHITE
             bitmap.getDominantColor()
         }.getOrDefault(Color.WHITE)
     }
@@ -804,7 +825,75 @@ object UiHelper {
         }
     }
 
-    fun Window.getSoftInputMode() : Int {
+    fun Window.getSoftInputMode(): Int {
         return attributes.softInputMode
+    }
+
+    fun BottomSheetDialogFragment.disableBottomSheetDragging() {
+        this.dialog?.let {
+            val bottomSheet =
+                it.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) as FrameLayout
+            val behavior = BottomSheetBehavior.from(bottomSheet)
+            behavior.isDraggable = false
+        }
+    }
+
+    fun BottomSheetDialogFragment.expandDialogForFullHeight() {
+        val bottomSheetDialog = dialog as BottomSheetDialog
+        val parentLayout =
+            bottomSheetDialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+        parentLayout?.let { it ->
+            val behaviour = BottomSheetBehavior.from(it)
+            val layoutParams = it.layoutParams
+            layoutParams.height = WindowManager.LayoutParams.MATCH_PARENT
+            it.layoutParams = layoutParams
+            behaviour.state = BottomSheetBehavior.STATE_EXPANDED
+        }
+    }
+
+    fun TabLayout.bindTabWithRvAndTheme(
+        rv: RecyclerView,
+        data: List<Any>,
+        prevSelected: Int,
+        theme: GeneralAppTheme
+    ) {
+        this.removeAllTabs()
+        for (elements in data) {
+            val tab = this.newTab()
+            when (theme) {
+                GeneralAppTheme.DARK -> {
+                    ViewCompat.setBackground(
+                        tab.view,
+                        ResourcesCompat.getDrawable(
+                            context?.resources ?: return,
+                            R.drawable.ic_dot_tab_selector,
+                            null
+                        )
+                    )
+                }
+                GeneralAppTheme.LIGHT -> {
+                    ViewCompat.setBackground(
+                        tab.view,
+                        ResourcesCompat.getDrawable(
+                            context?.resources ?: return,
+                            R.drawable.ic_dot_tab_selector_light,
+                            null
+                        )
+                    )
+                }
+            }
+            this.addTab(tab)
+        }
+        if (data.isNotEmpty()) {
+            TabbedListMediator(
+                rv,
+                this,
+                data.indices.toList()
+            ).attach()
+        }
+        this.clearOnTabSelectedListeners()
+        this.simpleVisible(data.count() > 1)
+        if (prevSelected <= data.size)
+            this.selectTab(this.getTabAt(prevSelected))
     }
 }

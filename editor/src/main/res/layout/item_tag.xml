@@ -6,15 +6,16 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="8dp"
+    android:clickable="true"
+    android:focusable="true"
     app:cardElevation="4dp"
-    app:cardBackgroundColor="#88BBBBBB"
+    app:cardBackgroundColor="#AAFFFFFF"
     app:cardCornerRadius="12dp">
 
     <TextView
         android:id="@+id/txtTag"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="#80FFFFFF"
         android:paddingHorizontal="24dp"
         android:paddingVertical="12dp"
         android:textColor="#FFFFFF"

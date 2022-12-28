@@ -109,6 +109,7 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
                 mDefaultTextTypeface,
                 mGraphicManager,
                 textSelectCallback,
+                textUnselectCallback
             )
         textGraphic.buildView(text, styleBuilder)
         addToEditor(textGraphic)
@@ -139,6 +140,7 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
                 mDefaultTextTypeface,
                 mGraphicManager,
                 textSelectCallback,
+                textUnselectCallback,
                 textChangedCallback
             )
         textGraphic.buildView(text, styleBuilder)
@@ -170,6 +172,7 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
                 mDefaultTextTypeface,
                 mGraphicManager,
                 textSelectCallback,
+                textUnselectCallback,
                 textChangedCallback
             )
         textGraphic.buildView(text, styleBuilder)
@@ -211,7 +214,7 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
         drawingView?.enableDrawing(false)
         val multiTouchListener = getMultiTouchListener(true)
         val emoji =
-            Emoji(builder, multiTouchListener, viewState, mGraphicManager, mDefaultEmojiTypeface, textUnselectCallback)
+            Emoji(builder, multiTouchListener, viewState, mGraphicManager, mDefaultEmojiTypeface)
         emoji.buildView(emojiTypeface, emojiName)
         addToEditor(emoji)
     }

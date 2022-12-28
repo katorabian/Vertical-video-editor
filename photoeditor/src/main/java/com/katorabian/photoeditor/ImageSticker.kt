@@ -15,12 +15,13 @@ internal class ImageSticker(
     private val mMultiTouchListener: MultiTouchListener,
     private val mViewState: PhotoEditorViewState,
     graphicManager: GraphicManager?,
-    private val unselectCallback: (() -> Unit)? = null
+    mUnselectCallback: (() -> Unit)? = null
 ) : Graphic(
     context = builder.photoEditorView.context,
     graphicManager = graphicManager,
     viewType = ViewType.IMAGE,
-    layoutId = R.layout.view_photo_editor_image
+    layoutId = R.layout.view_photo_editor_image,
+    unselectCallback = mUnselectCallback
 ) {
     private var imageView: ImageView? = null
     fun buildView(desiredImage: Bitmap?) {
@@ -30,7 +31,7 @@ internal class ImageSticker(
 
     private fun setupGesture() {
         val onGestureControl = buildGestureController(
-            builder, mViewState, null, unselectCallback
+            builder, mViewState, null
         )
         mMultiTouchListener.setOnGestureControl(onGestureControl)
         rootView.setOnTouchListener(mMultiTouchListener)

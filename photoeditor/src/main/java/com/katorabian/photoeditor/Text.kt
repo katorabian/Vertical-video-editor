@@ -21,12 +21,14 @@ internal class Text(
     private val mMultiTouchListener: MultiTouchListener,
     private val mViewState: PhotoEditorViewState,
     private val mDefaultTextTypeface: Typeface?,
-    private val mGraphicManager: GraphicManager
+    private val mGraphicManager: GraphicManager,
+    private var mUnselectCallback: (() -> Unit)? = null
 ) : Graphic(
     context = builder.photoEditorView.context,
     graphicManager = mGraphicManager,
     viewType = ViewType.TEXT,
-    layoutId = R.layout.view_photo_editor_text
+    layoutId = R.layout.view_photo_editor_text,
+    unselectCallback = mUnselectCallback
 ) {
 
     constructor(
@@ -36,6 +38,7 @@ internal class Text(
         mDefaultTextTypeface: Typeface?,
         mGraphicManager: GraphicManager,
         onTextSelectCallback: (TextView.() -> Unit)? = null,
+        unselectCallback: (() -> Unit)? = null,
         textChangedCallback: ((String) -> Unit)? = null
     ): this(
         builder,
@@ -45,6 +48,7 @@ internal class Text(
         mGraphicManager
     ) {
         _onTextSelectCallback = onTextSelectCallback
+        mUnselectCallback = unselectCallback
         _textChangedCallback = textChangedCallback
     }
     private var _onTextSelectCallback: (TextView.() -> Unit)? = null
@@ -89,7 +93,9 @@ internal class Text(
             ed?.visibility = View.VISIBLE
             visibility = View.GONE
             ed?.requestFocus()
-            showKeyboard(ed)
+            ed.postDelayed({
+                showKeyboard(ed)
+            }, 250)
         }
     }
 
@@ -114,7 +120,9 @@ internal class Text(
                 tv.text = ed.text
                 ed.visibility = View.VISIBLE
                 tv.visibility = View.GONE
-                showKeyboard(ed)
+                ed.postDelayed({
+                    showKeyboard(ed)
+                }, 250)
             }
         }
     }

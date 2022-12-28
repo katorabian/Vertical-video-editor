@@ -15,13 +15,15 @@ internal class VideoSticker(
     private val mMultiTouchListener: MultiTouchListener,
     private val mViewState: PhotoEditorViewState,
     graphicManager: GraphicManager?,
-    private val unselectCallback: (() -> Unit)? = null
+    mUnselectCallback: (() -> Unit)? = null
 ) : Graphic(
     context = builder.photoEditorView.context,
     graphicManager = graphicManager,
     viewType = ViewType.VIDEO,
-    layoutId = R.layout.view_photo_editor_video
+    layoutId = R.layout.view_photo_editor_video,
+    unselectCallback = mUnselectCallback
 ) {
+
     private var textureView: TextureView? = null
     fun buildView(playerManager: PlayerManager, videoUri: Uri) {
         Log.d("Video", "buildView")
@@ -37,7 +39,7 @@ internal class VideoSticker(
 
     private fun setupGesture() {
         val onGestureControl = buildGestureController(
-            builder, mViewState, null, unselectCallback
+            builder, mViewState, null
         )
         mMultiTouchListener.setOnGestureControl(onGestureControl)
         rootView.setOnTouchListener(mMultiTouchListener)
