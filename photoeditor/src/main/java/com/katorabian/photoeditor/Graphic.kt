@@ -118,7 +118,6 @@ abstract class Graphic {
                     ed.setOnFocusChangeListener { view, focused -> if (!focused) hideKeyboard(view) }
                     viewState.currentSelectedView = rootView
                 }?: run {
-                    unselectCallback?.invoke()
                     updateView(rootView)
                 }
 
