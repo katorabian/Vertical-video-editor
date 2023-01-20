@@ -2,14 +2,26 @@ package com.katorabian.editor.fragment.story_editor
 
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.*
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
 import android.media.MediaMetadataRetriever
-import android.media.MediaMetadataRetriever.*
+import android.media.MediaMetadataRetriever.METADATA_KEY_DURATION
+import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT
+import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION
+import android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH
+import android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.util.Log
-import android.view.*
+import android.view.LayoutInflater
+import android.view.TextureView
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
@@ -18,7 +30,6 @@ import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
-import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
 import com.katorabian.editor.base.presentation.activity.SUFFIX_TEMP
 import com.katorabian.editor.base.presentation.extension.hideSoftKeyboard
@@ -26,7 +37,7 @@ import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestSto
 import com.katorabian.editor.common.utils.ui.collectResultNavigation
 import com.katorabian.editor.common.utils.ui.showToast
 import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
-import com.katorabian.editor.model.entity.StoryVideoEditorStickerMetaData
+import com.katorabian.editor.model.entity.StoryVideoEditorSticker
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
 import com.katorabian.editor.core.helpers.StoryVideoEditorRxFFmpegServiceManager
@@ -35,7 +46,11 @@ import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
 import com.katorabian.editor.fragment.story_editor.ImageEditorHelper
 import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.photoeditor.PlayerManager
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.katorabian.editor.core.helpers.toHexString
 import java.io.BufferedOutputStream
 import java.io.File
@@ -123,24 +138,20 @@ class VideoStoryEditorFragment : Fragment() {
             }
         }
 
-        val textStickersMetadata = mutableListOf<StoryVideoEditorStickerMetaData>()
+        val backgroundPath = Bitmap.createBitmap(
+            binding.imageEditor.photoEditorView.width,
+            binding.imageEditor.photoEditorView.height,
+            Bitmap.Config.ARGB_8888
+        ).also {
+            Canvas(it).drawColor(averageColor)
+        }.storePngImage("storyBackground.png").absolutePath
 
-        textStickersMetadata.add(
-            StoryVideoEditorStickerMetaData(
-                bitmapBackground.storeSticker(0).absolutePath, 0, 0, 0f, 0f
-            )
-        )
+        val foregroundTextStickerPath = bitmapBackground.storeSticker(0).absolutePath
 
         val context = context ?: return false
         videoSrcFile?.let { file ->
             val intent = StoryVideoEditorRxFFmpegServiceManager.newIntent(
-                Bitmap.createBitmap(
-                    binding.imageEditor.photoEditorView.width,
-                    binding.imageEditor.photoEditorView.height,
-                    Bitmap.Config.ARGB_8888
-                ).also {
-                    Canvas(it).drawColor(averageColor)
-                }.storePngImage("storyBackground.png").absolutePath,
+                backgroundPath,
                 file.absolutePath,
                 binding.imageEditor.photoEditorView.width,
                 binding.imageEditor.photoEditorView.height,
@@ -154,7 +165,7 @@ class VideoStoryEditorFragment : Fragment() {
                 videoAngle,
                 averageColor,
                 withAudio,
-                arrayListOf(),
+                foregroundTextStickerPath,
                 metafile?.absolutePath,
                 saveToStorage,
                 setUserTags,
@@ -224,9 +235,6 @@ class VideoStoryEditorFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        if (!BuildConfig.STORY_SECOND_PHASE)
-            _binding?.imageEditor?.llOptionsControllerContainer?.advVisible(null)
 
         imageEditorHelper?.setImageBinding(binding.imageEditor)
 
