@@ -121,11 +121,18 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
     }
 
     /** HashTag Text */
-    override fun addHashTag(text: String?, colorCodeTextView: Int) {
+    override fun addHashTag(
+        text: String?,
+        colorCodeTextView: Int
+    ) {
         addHashTag(null, text, colorCodeTextView)
     }
 
-    override fun addHashTag(textTypeface: Typeface?, text: String?, colorCodeTextView: Int) {
+    override fun addHashTag(
+        textTypeface: Typeface?,
+        text: String?,
+        colorCodeTextView: Int
+    ) {
         val styleBuilder = TextStyleBuilder()
         styleBuilder.withTextColor(colorCodeTextView)
         if (textTypeface != null) {
@@ -134,7 +141,11 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
         addHashTag(text, styleBuilder)
     }
 
-    override fun addHashTag(text: String?, styleBuilder: TextStyleBuilder?, textChangedCallback: ((String) -> Unit)?) {
+    override fun addHashTag(
+        text: String?,
+        styleBuilder: TextStyleBuilder?,
+        textChangedCallback: ((String) -> Unit)?
+    ) {
         drawingView?.enableDrawing(false)
         val multiTouchListener = getMultiTouchListener(isTextPinchScalable)
         val textGraphic =
@@ -153,11 +164,18 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
     }
 
     /** Tag Text */
-    override fun addTag(text: String?, colorCodeTextView: Int) {
+    override fun addTag(
+        text: String?,
+        colorCodeTextView: Int
+    ) {
         addTag(null, text, colorCodeTextView)
     }
 
-    override fun addTag(textTypeface: Typeface?, text: String?, colorCodeTextView: Int) {
+    override fun addTag(
+        textTypeface: Typeface?,
+        text: String?,
+        colorCodeTextView: Int
+    ) {
         val styleBuilder = TextStyleBuilder()
         styleBuilder.withTextColor(colorCodeTextView)
         if (textTypeface != null) {
@@ -166,7 +184,11 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
         addTag(text, styleBuilder)
     }
 
-    override fun addTag(text: String?, styleBuilder: TextStyleBuilder?, textChangedCallback: ((String) -> Unit)?) {
+    override fun addTag(
+        text: String?,
+        styleBuilder: TextStyleBuilder?,
+        textChangedCallback: ((String) -> Unit)?
+    ) {
         drawingView?.enableDrawing(false)
         val multiTouchListener = getMultiTouchListener(isTextPinchScalable)
         val textGraphic =

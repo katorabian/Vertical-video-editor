@@ -1,6 +1,7 @@
 package com.katorabian.photoeditor
 
 import android.content.Context
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.EditText
@@ -8,6 +9,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import com.katorabian.photoeditor.MultiTouchListener.OnGestureControl
 import com.katorabian.photoeditor.UiHelper.hideKeyboard
+import com.katorabian.photoeditor.UiHelper.showKeyboard
 
 /**
  * Created by Burhanuddin Rashid on 14/05/21.
@@ -87,8 +89,9 @@ abstract class Graphic {
         }
 
         if (viewType == ViewType.TEXT || viewType == ViewType.TAG || viewType == ViewType.HASH_TAG) {
-            rootView.findViewById<TextView>(R.id.tvPhotoEditorText)?.let {
-                this@Graphic.onTextSelect(it)
+            val textView = rootView.findViewById<TextView>(R.id.tvPhotoEditorText)
+            textView?.let {
+                onTextSelect(it)
             }
         }
     }
@@ -114,7 +117,9 @@ abstract class Graphic {
                     tv.visibility = View.GONE
                     ed.requestFocus()
                     ed.setSelection(tv.text.length)
-                    UiHelper.showKeyboard(ed)
+                    ed.postDelayed({
+                        showKeyboard(ed)
+                    }, 250)
                     ed.setOnFocusChangeListener { view, focused -> if (!focused) hideKeyboard(view) }
                     viewState.currentSelectedView = rootView
                 }?: run {
@@ -130,21 +135,22 @@ abstract class Graphic {
 
             override fun onFling() {
                 if (viewState.currentSelectedView != rootView) {
-                    unselectCallback?.invoke()
                     val boxHelper = BoxHelper(builder, viewState)
                     boxHelper.clearHelperBox()
                     toggleSelection()
                     // Change the in-focus view
                     viewState.currentSelectedView = rootView
                 }
-                rootView.findViewById<TextView>(R.id.tvPhotoEditorText)?.let {
+                val textView = rootView.findViewById<TextView>(R.id.tvPhotoEditorText)
+                Log.e("Graphic.class::onFling", "textView == null: ${textView == null}\n")
+                textView?.let {
+                    Log.e("Graphic.class::onFling", "selectCallback == null: ${selectCallback == null}\n")
                     selectCallback?.invoke(it)
                 }
             }
 
             override fun onScroll() {
                 if (viewState.currentSelectedView != rootView) {
-                    unselectCallback?.invoke()
                     val boxHelper = BoxHelper(builder, viewState)
                     boxHelper.clearHelperBox()
                     toggleSelection()

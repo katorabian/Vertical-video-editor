@@ -4,6 +4,7 @@ import android.graphics.Typeface
 import android.text.Editable
 import android.text.TextWatcher
 import android.text.style.UnderlineSpan
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -21,7 +22,8 @@ internal class Tag(
     private val mMultiTouchListener: MultiTouchListener,
     private val mViewState: PhotoEditorViewState,
     private val mDefaultTextTypeface: Typeface?,
-    private val mGraphicManager: GraphicManager
+    private val mGraphicManager: GraphicManager,
+    private val textSelectCallback: TextView.() -> Unit
 ) : Graphic(
     context = builder.photoEditorView.context,
     graphicManager = mGraphicManager,
@@ -36,7 +38,7 @@ internal class Tag(
         mViewState: PhotoEditorViewState,
         mDefaultTextTypeface: Typeface?,
         mGraphicManager: GraphicManager,
-        onTextSelectCallback: (TextView.() -> Unit)? = null,
+        onTextSelectCallback: TextView.() -> Unit,
         unselectCallback: (() -> Unit)? = null,
         textChangedCallback: ((String) -> Unit)? = null
     ): this(
@@ -44,13 +46,12 @@ internal class Tag(
         mMultiTouchListener,
         mViewState,
         mDefaultTextTypeface,
-        mGraphicManager
+        mGraphicManager,
+        textSelectCallback = onTextSelectCallback
     ) {
-        _onTextSelectCallback = onTextSelectCallback
         super.unselectCallback = unselectCallback
         _textChangedCallback = textChangedCallback
     }
-    private var _onTextSelectCallback: (TextView.() -> Unit)? = null
     private var _textChangedCallback: ((String) -> Unit)? = null
 
     private var mTextView: TextView? = null
@@ -109,7 +110,7 @@ internal class Tag(
 
     private fun setupGesture() {
         val onGestureControl =
-            buildGestureController(builder, mViewState, _onTextSelectCallback)
+            buildGestureController(builder, mViewState, textSelectCallback)
         mMultiTouchListener.setOnGestureControl(onGestureControl)
         val rootView = rootView
         rootView.setOnTouchListener(mMultiTouchListener)
@@ -121,9 +122,10 @@ internal class Tag(
             gravity = Gravity.CENTER
             typeface = mDefaultTextTypeface
         }
+        Log.e("Tag.class::setupView", "mTextView == null: ${mTextView == null}\n")
         rootView.post {
             mTextView?.let {
-                _onTextSelectCallback?.invoke(it)
+                textSelectCallback(it)
                 val tv = it
                 val ed = rootView.findViewById<EditText>(R.id.edPhotoEditorText)
                 tv.text = ed.text
@@ -139,8 +141,10 @@ internal class Tag(
 
     override fun onTextSelect(view: View?) {
 //        builder.textUnselectCallback?.invoke()
-        (view as? TextView)?.let {
-            _onTextSelectCallback?.invoke(it)
+        val mTextView = view as? TextView
+        Log.e("Tag.class::onTextSelect", "mTextView == null: ${mTextView == null}\n")
+        mTextView?.let {
+            textSelectCallback(it)
         }
     }
 

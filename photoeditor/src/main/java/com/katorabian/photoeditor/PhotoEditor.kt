@@ -46,9 +46,15 @@ interface PhotoEditor {
     @SuppressLint("ClickableViewAccessibility")
     fun addText(text: String?, colorCodeTextView: Int)
     @SuppressLint("ClickableViewAccessibility")
-    fun addHashTag(text: String?, colorCodeTextView: Int)
+    fun addHashTag(
+        text: String?,
+        colorCodeTextView: Int
+    )
     @SuppressLint("ClickableViewAccessibility")
-    fun addTag(text: String?, colorCodeTextView: Int)
+    fun addTag(
+        text: String?,
+        colorCodeTextView: Int
+    )
 
     /**
      * This add the text on the [PhotoEditorView] with provided parameters
@@ -61,9 +67,17 @@ interface PhotoEditor {
     @SuppressLint("ClickableViewAccessibility")
     fun addText(textTypeface: Typeface?, text: String?, colorCodeTextView: Int)
     @SuppressLint("ClickableViewAccessibility")
-    fun addHashTag(textTypeface: Typeface?, text: String?, colorCodeTextView: Int)
+    fun addHashTag(
+        textTypeface: Typeface?,
+        text: String?,
+        colorCodeTextView: Int
+    )
     @SuppressLint("ClickableViewAccessibility")
-    fun addTag(textTypeface: Typeface?, text: String?, colorCodeTextView: Int)
+    fun addTag(
+        textTypeface: Typeface?,
+        text: String?,
+        colorCodeTextView: Int
+    )
 
     /**
      * This add the text on the [PhotoEditorView] with provided parameters
@@ -76,10 +90,18 @@ interface PhotoEditor {
     fun addText(text: String?, styleBuilder: TextStyleBuilder?)
 
     @SuppressLint("ClickableViewAccessibility")
-    fun addHashTag(text: String?, styleBuilder: TextStyleBuilder?, textChangedCallback: ((String) -> Unit)? = null)
+    fun addHashTag(
+        text: String?,
+        styleBuilder: TextStyleBuilder?,
+        textChangedCallback: ((String) -> Unit)? = null
+    )
 
     @SuppressLint("ClickableViewAccessibility")
-    fun addTag(text: String?, styleBuilder: TextStyleBuilder?, textChangedCallback: ((String) -> Unit)? = null)
+    fun addTag(
+        text: String?,
+        styleBuilder: TextStyleBuilder?,
+        textChangedCallback: ((String) -> Unit)? = null
+    )
 
     /**
      * This will update text and color on provided view
