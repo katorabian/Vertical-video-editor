@@ -153,7 +153,7 @@ abstract class Graphic {
                 if (viewState.currentSelectedView != rootView) {
                     val boxHelper = BoxHelper(builder, viewState)
                     boxHelper.clearHelperBox()
-                    toggleSelection()
+//                    toggleSelection()
                     // Change the in-focus view
                     viewState.currentSelectedView = rootView
                 }
