@@ -40,6 +40,9 @@ object DateHelper {
         LocalDate.now().toDateString() ?: ""
     }
 
+    val simpleCurrentDay: String
+        get() = SimpleDateFormat(DateHelper.ISO_8601_24H_FULL_FORMAT, Locale.ROOT).format(Date())
+
     fun String.toDateString(): String? {
         return toDateTime()?.toLocalDate()?.toDateString()
     }

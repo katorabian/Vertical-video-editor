@@ -33,14 +33,14 @@ import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.R
 import com.katorabian.editor.base.presentation.activity.SUFFIX_TEMP
 import com.katorabian.editor.base.presentation.extension.hideSoftKeyboard
+import com.katorabian.editor.common.utils.other.Logger.loge
 import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStoragePermission
 import com.katorabian.editor.common.utils.ui.collectResultNavigation
 import com.katorabian.editor.common.utils.ui.showToast
 import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
-import com.katorabian.editor.model.entity.StoryVideoEditorSticker
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
-import com.katorabian.editor.core.helpers.StoryVideoEditorRxFFmpegServiceManager
+import com.katorabian.editor.fragment.story_editor.StoryVideoEditorRxFFmpegServiceManager
 import com.katorabian.editor.core.helpers.UiHelper.advVisible
 import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
 import com.katorabian.editor.fragment.story_editor.ImageEditorHelper
@@ -125,28 +125,17 @@ class VideoStoryEditorFragment : Fragment() {
             return false
         }
 
-        val canvas = Canvas(bitmapBackground)
-        val paint = Paint()
+        val nonClickStickerPath = collectNonClickableTextStickers(photoEditorView)
+            .storeSticker(clickable = false)
+            .absolutePath
 
-        for (n in 0..photoEditorView.childCount) {
-            photoEditorView.getChildAt(n)?.let { child ->
-                if (child.id == com.katorabian.photoeditor.R.id.view_photo_editor_text) {
-                    child.findViewById<TextView>(
-                        com.katorabian.photoeditor.R.id.tvPhotoEditorText
-                    )?.let { handleView(it, canvas, paint) }
-                }
-            }
-        }
+        val clickStickerPath = if (saveToStorage) {
+            collectClickableTextStickers(photoEditorView)
+                .storeSticker(clickable = true)
+                .absolutePath
+        } else null
 
-        val backgroundPath = Bitmap.createBitmap(
-            binding.imageEditor.photoEditorView.width,
-            binding.imageEditor.photoEditorView.height,
-            Bitmap.Config.ARGB_8888
-        ).also {
-            Canvas(it).drawColor(averageColor)
-        }.storePngImage("storyBackground.png").absolutePath
-
-        val foregroundTextStickerPath = bitmapBackground.storeSticker(0).absolutePath
+        val backgroundPath = collectBackground()
 
         val context = context ?: return false
         videoSrcFile?.let { file ->
@@ -165,7 +154,8 @@ class VideoStoryEditorFragment : Fragment() {
                 videoAngle,
                 averageColor,
                 withAudio,
-                foregroundTextStickerPath,
+                nonClickStickerPath,
+                clickStickerPath,
                 metafile?.absolutePath,
                 saveToStorage,
                 setUserTags,
@@ -184,6 +174,40 @@ class VideoStoryEditorFragment : Fragment() {
             }, 500)
         } ?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
         return true
+    }
+
+    private fun collectNonClickableTextStickers(
+        photoEditorView: PhotoEditorView
+    ): Bitmap {
+        val bitmap = Bitmap.createBitmap(
+            binding.imageEditor.photoEditorView.width,
+            binding.imageEditor.photoEditorView.height,
+            Bitmap.Config.ARGB_8888
+        )
+        photoEditorView.drawWithoutWidget(bitmap, Paint())
+        return bitmap
+    }
+
+    private fun collectClickableTextStickers(
+        photoEditorView: PhotoEditorView
+    ): Bitmap {
+        val bitmap = Bitmap.createBitmap(
+            binding.imageEditor.photoEditorView.width,
+            binding.imageEditor.photoEditorView.height,
+            Bitmap.Config.ARGB_8888
+        )
+        photoEditorView.drawWithWidget(bitmap, Paint())
+        return bitmap
+    }
+
+    private fun collectBackground(): String {
+        val backgroundPath = Bitmap.createBitmap(
+            binding.imageEditor.photoEditorView.width,
+            binding.imageEditor.photoEditorView.height,
+            Bitmap.Config.ARGB_8888
+        )
+        Canvas(backgroundPath).drawColor(averageColor)
+        return backgroundPath.storePngImage("storyBackground.png").absolutePath
     }
 
     fun <T> convert(arr: List<T>): ArrayList<T> {
@@ -358,8 +382,9 @@ class VideoStoryEditorFragment : Fragment() {
         retriever.release()
     }
 
-    private fun Bitmap.storeSticker(bitmapNumber: Int): File {
-        return storePngImage("sticker$bitmapNumber.png")
+    private fun Bitmap.storeSticker(clickable: Boolean): File {
+        val suffixClickable = if (clickable) "clickable" else "non_clickable"
+        return storePngImage("sticker_$suffixClickable.png")
     }
 
     private fun Bitmap.storePngImage(fileName: String): File {

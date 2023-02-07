@@ -43,6 +43,7 @@
         android:focusable="true"
         android:foreground="@drawable/rect_ripple"
         android:padding="10dp"
+        android:tag="Control Button"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -160,6 +161,7 @@
             android:focusable="true"
             android:foreground="@drawable/rect_ripple"
             android:padding="10dp"
+            android:tag="Control Button"
             app:srcCompat="@drawable/ic_sticker" />
 
         <ImageView
@@ -174,6 +176,7 @@
             android:focusable="true"
             android:foreground="@drawable/rect_ripple"
             android:padding="10dp"
+            android:tag="Control Button"
             app:srcCompat="@drawable/ic_save_story" />
     </LinearLayout>
 
@@ -191,6 +194,7 @@
         android:padding="10dp"
         android:paddingStart="8dp"
         android:paddingEnd="12dp"
+        android:tag="Control Button"
         app:layout_constraintBottom_toTopOf="@id/fl_post_container"
         app:layout_constraintEnd_toStartOf="@id/iv_undo"
         app:srcCompat="@drawable/ic_baseline_volume_up_24"
@@ -210,6 +214,7 @@
         android:padding="10dp"
         android:paddingStart="8dp"
         android:paddingEnd="12dp"
+        android:tag="Control Button"
         app:layout_constraintBottom_toTopOf="@id/fl_post_container"
         app:layout_constraintEnd_toStartOf="@id/iv_redo"
         app:srcCompat="@drawable/ic_baseline_undo_24"
@@ -227,6 +232,7 @@
         android:focusable="true"
         android:foreground="@drawable/rect_ripple"
         android:padding="10dp"
+        android:tag="Control Button"
         app:layout_constraintBottom_toTopOf="@id/fl_post_container"
         app:layout_constraintEnd_toEndOf="parent"
         app:srcCompat="@drawable/ic_baseline_redo_24"

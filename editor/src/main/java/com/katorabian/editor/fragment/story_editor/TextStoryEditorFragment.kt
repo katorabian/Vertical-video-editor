@@ -11,18 +11,14 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.widget.ImageView
-import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresPermission
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.children
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.R
 import com.katorabian.editor.base.presentation.activity.CreaterPost
-import com.katorabian.editor.base.presentation.activity.SUFFIX_TEMP
 import com.katorabian.editor.base.presentation.extension.hideSoftKeyboard
 import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStoragePermission
 import com.katorabian.editor.common.utils.ui.collectResultNavigation
@@ -35,9 +31,7 @@ import com.katorabian.editor.core.helpers.UiHelper.toBitmap
 import com.katorabian.editor.fragment.story_editor.ImageEditorHelper
 import com.katorabian.editor.fragment.story_editor.PopupMetaStickerSelectorFragment.*
 import com.katorabian.photoeditor.PhotoEditorView
-import java.io.BufferedOutputStream
 import java.io.File
-import java.io.FileOutputStream
 
 
 class TextStoryEditorFragment : Fragment() {
@@ -64,7 +58,13 @@ class TextStoryEditorFragment : Fragment() {
             binding.ivBackground.setImageResource(currentBgEnum.iconId)
         }
 
-    private lateinit var bitmapBackground: Bitmap
+    private val bitmapBackground: Bitmap by lazy {
+        Bitmap.createBitmap(
+            binding.imageEditor.photoEditorView.measuredWidth,
+            binding.imageEditor.photoEditorView.measuredHeight,
+            Bitmap.Config.ARGB_8888
+        )
+    }
     private var averageColor: Int = 0x000000
 
     private var imageEditorHelper: ImageEditorHelper? = ImageEditorHelper(this, ::done)
@@ -98,8 +98,6 @@ class TextStoryEditorFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        if (!BuildConfig.STORY_SECOND_PHASE)
-            _binding?.imageEditor?.llOptionsControllerContainer?.advVisible(null)
 
         imageEditorHelper?.setImageBinding(binding.imageEditor)
         binding.ivBackground.setOnClickListener { selectNextBackground() }
@@ -113,9 +111,6 @@ class TextStoryEditorFragment : Fragment() {
 
                 binding.imageEditor.photoEditorView.post {
                     _binding?.imageEditor?.photoEditorView?.apply {
-                        bitmapBackground = Bitmap.createBitmap(
-                            measuredWidth, measuredHeight, Bitmap.Config.ARGB_8888
-                        )
                         selectedBackground = 0
                         imageEditorHelper?.addTextSticker()
                     }
@@ -128,7 +123,8 @@ class TextStoryEditorFragment : Fragment() {
         )
         collectResultNavigation(
             PopupMetaStickerSelectorFragment::class.java,
-            imageEditorHelper!!::handleResultPopupMetaStickerSelectorFragment)
+            imageEditorHelper!!::handleResultPopupMetaStickerSelectorFragment
+        )
 
     }
 
@@ -144,90 +140,35 @@ class TextStoryEditorFragment : Fragment() {
         setUserTags: List<String>?,
         friends: Boolean = false
     ) {
-
         showStateLoading()
 
-        mainPaint(photoEditorView)
+        val paint = Paint()
 
-        val file = File(context?.filesDir?.path + SUFFIX_TEMP, "testResult.png").apply {
-            parentFile?.mkdirs()
-            deleteOnExit()
+        photoEditorView.drawWithoutWidget(bitmapBackground, paint)
+        val file = bitmapBackground.toFile(context ?: return, "testResult.png")
+
+        val bitmapCover = Bitmap.createBitmap(
+            binding.imageEditor.photoEditorView.measuredWidth,
+            binding.imageEditor.photoEditorView.measuredHeight,
+            Bitmap.Config.ARGB_8888
+        )
+        Canvas(bitmapCover).drawBitmap(bitmapBackground, 0f, 0f, paint)
+        photoEditorView.drawWithWidget(bitmapCover, paint)
+        val fileCover = bitmapCover.toFile(context ?: return, "coverResult.png")
+
+        (activity as? CreaterPost)?.apply {
+            if (saveToStorage) saveToStorage(fileCover.absolutePath)
+            createStory(
+                file.absolutePath,
+                metafile?.absolutePath,
+                setUserTags?.toList(),
+                friends = friends
+            )
         }
-
-        val fos = FileOutputStream(file)
-        val bos = BufferedOutputStream(fos)
-        bitmapBackground.compress(Bitmap.CompressFormat.PNG, 25, bos)
-        bos.flush()
-        bos.close()
-
-        (activity as? CreaterPost)?.createStory(
-            file.absolutePath,
-            metafile?.absolutePath,
-            saveToStorage,
-            friends = friends)
 
         showToast(getString(R.string.waiting_information_story_part1))
         showToast(getString(R.string.waiting_information_story_part2))
         findNavController().popBackStack(R.id.story_selection_graph, true)
-    }
-
-    private fun mainPaint(photoEditorView: PhotoEditorView) {
-//        bitmapBackground = Bitmap.createBitmap(
-//            binding.root.measuredWidth, binding.root.measuredHeight, Bitmap.Config.ARGB_8888
-//        )
-//        Canvas(bitmapBackground).drawColor(averageColor)
-
-        val canvas = Canvas(bitmapBackground)
-        val paint = Paint()
-
-        photoEditorView.findViewById<ImageView>(
-            com.katorabian.photoeditor.R.id.imgPhotoEditorImage
-        )?.let {
-            handleView(it, canvas, paint)
-        }
-
-        for (n in 0..photoEditorView.childCount) {
-            photoEditorView.getChildAt(n)?.let { child ->
-                if (child.id == com.katorabian.photoeditor.R.id.view_photo_editor_text) {
-                    child.findViewById<TextView>(com.katorabian.photoeditor.R.id.tvPhotoEditorText)
-                        ?.let {
-                            handleView(it, canvas, paint)
-                        }
-                }
-            }
-        }
-    }
-
-    private fun handleView(it: View, canvas: Canvas, paint: Paint) {
-        val tvContainer = it.parent?.parent as ViewGroup
-
-        val bitmapView = Bitmap.createBitmap(
-            tvContainer.width,
-            tvContainer.height,
-            Bitmap.Config.ARGB_8888
-        )
-        val canvasView = Canvas(bitmapView)
-        tvContainer.draw(canvasView)
-
-        canvas.save()
-
-        val x = tvContainer.x
-        val y = tvContainer.y
-
-        val offsetX = tvContainer.pivotX
-        val offsetY = tvContainer.pivotY
-
-        canvas.translate(x, y)
-
-        canvas.scale(tvContainer.scaleX, tvContainer.scaleY, offsetX, offsetY)
-        canvas.rotate(tvContainer.rotation, offsetX, offsetY)
-
-        canvas.drawBitmap(
-            bitmapView,
-            Rect(0, 0, tvContainer.width, tvContainer.height),
-            Rect(0, 0, tvContainer.width, tvContainer.height), paint
-        )
-        canvas.restore()
     }
 
     private fun showStateLoading() {
@@ -241,12 +182,6 @@ class TextStoryEditorFragment : Fragment() {
 
     private fun goBack() {
         findNavController().popBackStack()
-    }
-
-    private fun showMessageAndGoBack(message: String, inAddition: (() -> Unit)? = null) {
-        showToast(message)
-        goBack()
-        inAddition?.invoke()
     }
 
     override fun onDestroyView() {
