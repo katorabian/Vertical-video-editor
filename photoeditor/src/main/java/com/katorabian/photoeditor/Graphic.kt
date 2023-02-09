@@ -105,7 +105,9 @@ abstract class Graphic {
     ): OnGestureControl {
         return object : OnGestureControl {
             override fun onClick() {
-                unselectCallback?.invoke()
+                if (rootView != viewState.currentSelectedView) {
+                    unselectCallback?.invoke()
+                }
 
                 val tv = rootView.findViewById<TextView>(R.id.tvPhotoEditorText)
                 val ed = rootView.findViewById<EditText>(R.id.edPhotoEditorText)
