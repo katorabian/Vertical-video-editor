@@ -13,6 +13,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.Toast
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCapture.ERROR_FILE_IO
@@ -29,6 +30,9 @@ import com.google.android.material.tabs.TabLayoutMediator
 import com.katorabian.editor.common.extensions.safeNavigate
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.editor.R
+import com.katorabian.editor.common.utils.other.PermissionsExtensions
+import com.katorabian.editor.common.utils.other.PermissionsExtensions.createMaterialAlertDialogBuilderWithMoreOptions
+import com.katorabian.editor.common.utils.other.PermissionsExtensions.createMultiplePermissionsLauncher
 import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStorageAndVideoCameraPermission
 import com.katorabian.editor.core.helpers.PresentationHelpers.safeNavigate
 import com.katorabian.editor.databinding.FragmentCameraBinding
@@ -42,6 +46,7 @@ import java.util.*
 
 class CameraFragment : Fragment() {
 
+    private var goneToSettings: Boolean = false
     private var imageCapture: ImageCapture? = null
     private var videoCapture: VideoCapture<Recorder>? = null
     private var recording: Recording? = null
@@ -52,6 +57,12 @@ class CameraFragment : Fragment() {
 
     private var _binding: FragmentCameraBinding? = null
     private val binding get() = checkNotNull(_binding)
+
+    private val audioCallerLauncher = createMultiplePermissionsLauncher(
+        success = {},
+        failed = ::showAudioPermissionDialog,
+        unregisterOnLaunched = false
+    )
 
 
     private val videoTimerCallback by lazy { TimeIndicatorCallback(VIDEO_MAX_DURATION) }
@@ -92,13 +103,19 @@ class CameraFragment : Fragment() {
         binding.navigateUp.setOnClickListener { findNavController().popBackStack() }
 
         requestStorageAndVideoCameraPermission(
-            success = {
-                startCamera(modeCamera)
+            success = ::onPermissionReceived,
+            partial = {
+                context?.let {
+                    if (
+                        PermissionsExtensions.checkStoragePermissionGranted(it) &&
+                        PermissionsExtensions.checkPhotoCameraPermissionGranted(it)
+                    )
+                        onPermissionReceived()
+                    else
+                        showGeneralPermissionDialog()
+                }?: onPermissionDenied()
             },
-            failed = {
-                showToast(getString(R.string.error_permission))
-                findNavController().popBackStack()
-            }
+            failed = ::onPermissionDenied
         )
 
         binding.icModeCamera.setOnClickListener {
@@ -114,12 +131,57 @@ class CameraFragment : Fragment() {
         bindViewPager()
     }
 
+    private fun onPermissionReceived() = startCamera(modeCamera)
+    private fun onPermissionDenied() {
+        showToast(getString(R.string.error_permission))
+        findNavController().popBackStack()
+    }
+
+    private fun showGeneralPermissionDialog() {
+        createMaterialAlertDialogBuilderWithMoreOptions(
+            messageId = R.string.information_disable_storage_saving,
+            actionForNegative = {
+                showToast(getString(R.string.error_permission))
+                findNavController().popBackStack()
+            },
+            additionalForPositive = { goneToSettings = true }
+        )
+    }
+
+    private fun showAudioPermissionDialog() {
+        createMaterialAlertDialogBuilderWithMoreOptions(
+            messageId = R.string.information_disable_audiotracking,
+            actionForNegative = {},
+            additionalForPositive = { goneToSettings = true }
+        )
+    }
+
     override fun onResume() {
         super.onResume()
+        if (goneToSettings) {
+            goneToSettings = false
+
+            context?.let {
+                if (
+                    PermissionsExtensions.checkStoragePermissionGranted(it) &&
+                    PermissionsExtensions.checkPhotoCameraPermissionGranted(it)
+                )
+                    onPermissionReceived()
+                else
+                    showGeneralPermissionDialog()
+            }?: onPermissionDenied()
+        }
+
         if (onPageChangeCallback == null) onPageChangeCallback = object : OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
-                if (position != CameraStoriesAdapter.VIDEO_CAMERA) endRecording()
+                if (position == CameraStoriesAdapter.VIDEO_CAMERA) {
+                    context?.let {
+                        if (!PermissionsExtensions.checkVideoCameraPermissionGranted(it)) {
+                            audioCallerLauncher.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
+                        }
+                    }
+                } else endRecording()
             }
         }
         onPageChangeCallback?.let { binding.vpStoriesCamera.registerOnPageChangeCallback(it) }

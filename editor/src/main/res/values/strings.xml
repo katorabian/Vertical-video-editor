@@ -3,8 +3,14 @@
     <string name="logo_name" translatable="false">QR\'me</string>
     <string name="online" translatable="false">online</string>
     <string name="default_notification_channel_id" translatable="false">Default channel</string>
+    <string name="uploadNotifChannel_id">uploadNotifChannel_id</string>
+    <string name="uploadNotifChannel_name">Media upload</string>
     <string name="today">Today</string>
     <string name="hyphen" translatable="false">-</string>
+    <string name="completed">Completed</string>
+    <string name="cancelled">Cancelled</string>
+    <string name="png" translatable="false">png</string>
+    <string name="svg" translatable="false">svg</string>
 
 
     <!-- Login Activity -->
@@ -21,8 +27,6 @@
     <string name="to_sign_up">Sign up</string>
     <string name="sign_up">Sign up</string>
     <string name="password_recovery">Password\nrecovery</string>
-    <string name="password_recovery_part1">Password</string>
-    <string name="password_recovery_part2">recovery</string>
 
     <string name="forgot_login_details_ask">Forgot password?</string>
     <string name="forgot_login_details_ask_new">Forgot your login details?</string>
@@ -33,9 +37,13 @@
     <string name="enter_email">You may enter email</string>
     <string name="send_code">Send code</string>
     <string name="where_to_send_code">Choose where to send the code</string>
+    <string name="enter_verify_code">Enter the code</string>
     <string name="enter_verify_code_from_phone">Enter the last 4 digits of the number that will call you on the number</string>
     <string name="enter_verify_code_from_email">Enter the code we sent to you by mail</string>
     <string name="send_code_again">Send code again</string>
+    <string name="request_call_again">Request a call again</string>
+    <string name="send_again">Send again</string>
+    <string name="send_again_in_sms">Send again with sms</string>
     <string name="continue_">Continue</string>
     <string name="code_hidden_4_sym" translatable="false">****</string>
     <string name="phone_example" translatable="false">+7 913 456 78 90</string>
@@ -47,7 +55,7 @@
 
 
     <!-- Theme Chooser -->
-    <string name="custom_theme">Rainbow</string>
+    <string name="custom_theme">Color</string>
     <string name="dark_theme">Dark</string>
     <string name="light_theme">Light</string>
     <string name="system_theme">System</string>
@@ -60,7 +68,6 @@
     <string name="enter_full_name">Enter first name and last name</string>
     <string name="save_changes">Save changes</string>
     <string name="further">Further</string>
-    <string name="skip">Skip</string>
     <string name="edit_personal_info">Editing personal information</string>
     <string name="coming_soon">Coming soon</string>
     <string name="change_profile_picture">Change profile picture</string>
@@ -92,11 +99,12 @@
     <string name="safety">Safety</string>
     <string name="cache_and_mobile_data">Cache and mobile data</string>
     <string name="help">Help</string>
-    <string name="indicate_personal_info">Enter your personal information.\nThis information will not be shown on your public profile</string>
+    <string name="indicate_personal_info">Please enter your personal information.\nThis information will not be shown on your public profile.\n\nYour phone number and email address may be used by you to log into the application.</string>
+    <string name="indicate_phone">Enter your phone number, then confirm it by entering a 4-digit code</string>
+    <string name="indicate_email">Enter your postal address, then confirm it by entering a 4-digit code</string>
     <string name="report_a_bug">Report a bug</string>
     <string name="policy">Policy</string>
     <string name="options_info">Information</string>
-    <string name="back">Back</string>
     <string name="personal_info">Personal information</string>
     <string name="sex">Sex</string>
     <string name="sex_male">Male</string>
@@ -125,56 +133,7 @@
     <string name="saved">Saved</string>
     <string name="private_profile_message">This is a private profile. Subscribe to see publications and announcements</string>
 
-    <!-- Time Elapsed -->
-    <plurals name="years">
-        <item quantity="zero">less than a year ago</item>
-        <item quantity="one">%d year ago</item>
-        <item quantity="two">%d years ago</item>
-        <item quantity="few">%d years ago</item>
-        <item quantity="many">%d years ago</item>
-        <item quantity="other">%d years ago</item>
-    </plurals>
-    <plurals name="months">
-        <item quantity="zero">less than a month ago</item>
-        <item quantity="one">%d month ago</item>
-        <item quantity="two">%d months ago</item>
-        <item quantity="few">%d months ago</item>
-        <item quantity="many">%d months ago</item>
-        <item quantity="other">%d months ago</item>
-    </plurals>
-    <plurals name="days">
-        <item quantity="zero">less than a day ago</item>
-        <item quantity="one">%d day ago</item>
-        <item quantity="two">%d days ago</item>
-        <item quantity="few">%d days ago</item>
-        <item quantity="many">%d days ago</item>
-        <item quantity="other">%d days ago</item>
-    </plurals>
-    <plurals name="hours">
-        <item quantity="zero">less than a hour ago</item>
-        <item quantity="one">%d hour ago</item>
-        <item quantity="two">%d hours ago</item>
-        <item quantity="few">%d hours ago</item>
-        <item quantity="many">%d hours ago</item>
-        <item quantity="other">%d hours ago</item>
-    </plurals>
-    <plurals name="minutes">
-        <item quantity="zero">less than a minute ago</item>
-        <item quantity="one">%d minute ago</item>
-        <item quantity="two">%d minutes ago</item>
-        <item quantity="few">%d minutes ago</item>
-        <item quantity="many">%d minutes ago</item>
-        <item quantity="other">%d minutes ago</item>
-    </plurals>
-    <plurals name="seconds">
-        <item quantity="zero">just now</item>
-        <item quantity="one">%d second ago</item>
-        <item quantity="two">%d seconds ago</item>
-        <item quantity="few">%d seconds ago</item>
-        <item quantity="many">%d seconds ago</item>
-        <item quantity="other">%d seconds ago</item>
-    </plurals>
-    <string name="just_now">just now</string>
+
     <string name="share">Share</string>
     <string name="you_dont_have_any_posts">You don\'t have any publications yet</string>
     <string name="you_dont_have_any_announces">You don\'t have any announcements yet</string>
@@ -201,8 +160,6 @@
     <string name="report_bad">Didn\'t like it</string>
     <string name="report_fake">Fake information</string>
     <string name="report_other">Other</string>
-    <string name="report_ty">Thank you for letting us know</string>
-    <string name="report_close">Close</string>
 
 
     <!-- Messengers -->
@@ -220,6 +177,9 @@
     <string name="no_messages">It\'s empty here,\nyou need to fix it :)</string>
     <string name="your_story_shared">You shared a story</string>
     <string name="user_your_story_answer">User replied to your story</string>
+    <string name="send">Send</string>
+    <string name="camera">Camera</string>
+    <string name="photo_video">Photo/video</string>
 
     <!-- Search -->
     <string name="already_following">Following</string>
@@ -243,7 +203,7 @@
     <string name="picture_cancel">Cancel</string>
     <string name="picture_take_picture">Take</string>
     <string name="picture_rule">Cannot select a picture or a video at the same time</string>
-    <string name="picture_message_max_num">You can only select up to %1$s mediafiles</string>
+    <string name="medias_message_max_num">You can only select up to %1$s mediafiles</string>
     <string name="picture_min_video_num">The minimum selection of videos cannot be less than %1$s</string>
     <string name="picture_message_video_max_num">You can only select up to %1$s videos</string>
     <string name="picture_message_audio_max_num">You can only select up to %1$s audio</string>
@@ -297,7 +257,7 @@
     <string name="picture_go_setting">Go to settings</string>
     <string name="gallery">Library</string>
     <string name="photo">Photo</string>
-    <string name="video">video</string>
+    <string name="video">Video</string>
     <string name="press_to_record">Press and hold to record video. </string>
     <string name="alert_record">Video recording takes at least %d seconds. </string>
     <string name="camera_access">Enable camera access</string>
@@ -307,7 +267,6 @@
     <string name="camera_init">Camera initialization…</string>
     <string name="picture_know">I know</string>
     <string name="picture_data_null">This is empty…</string>
-    <string name="next">Continue</string>
     <string name="next2">Next</string>
     <string name="discard_edits">Discard edits?</string>
     <string name="discard_edits_alert">If you return now, the image edits will be cancelled. </string>
@@ -325,6 +284,7 @@
     <!--Item Announce-->
     <string name="item_edit">Edit</string>
     <string name="item_delete">Delete</string>
+    <string name="item_delete_hightlight_one">Delete story</string>
     <string name="item_delete_hightlight">Delete current</string>
     <string name="actions">Actions</string>
     <string name="likes_arg">Likes: %d</string>
@@ -349,7 +309,7 @@
         <item quantity="two">%s peoples</item>
         <item quantity="few">%s peoples</item>
         <item quantity="many">%s peoples</item>
-        <item quantity="other">peoples</item>
+        <item quantity="other">%s peoples</item>
     </plurals>
 
     <!--Journal (actions) -->
@@ -529,6 +489,7 @@
     <string name="error_save_photo_in_video_folder">You cannot save photos to folders intended for video files</string>
     <string name="views_arg">Views: %d</string>
     <string name="add_post_to_your_story">Add post to your story</string>
+    <string name="action_follow_story_sticker">Follow</string>
 
     <!-- Sticker -->
     <string name="add_location">Add location</string>
@@ -542,6 +503,14 @@
     <string name="editor_stop_game">Stop the game</string>
     <string name="save_photo_default_folder">The photo is saved in the catalog %1$s</string>
     <string name="enter_message">Enter message</string>
+    <string name="sent_message">Sent a message</string>
+    <string name="shared_post">Shared a post</string>
+    <string name="shared_event">Shared an event</string>
+    <string name="shared_contact">Shared a contact</string>
+    <string name="shared_story">Shared a story</string>
+    <string name="left_reaction_to_story">Left a reaction to the story</string>
+    <string name="left_reply_to_story">Left a reply to the story</string>
+
     <string name="license_agreement">License Agreement</string>
     <string name="community_rules">Community Rules</string>
 
@@ -576,6 +545,17 @@
 
     <!--Video Editor-->
     <string name="failed_to_access_media_file">Failed to access media file</string>
+    <string name="hide_my_stories">Hide my stories</string>
+    <string name="show_my_stories">Show my stories again</string>
+    <string name="your_stories_hidden">Your stories are hidden from this user</string>
+    <string name="your_stories_shown">Your stories are visible to this user again</string>
+    <string name="user_hidden_his_stories">The user has hidden his stories</string>
+    <string name="cant_post_without_media">Can\'t post a story without a main media file</string>
+    <string name="video_build_error">Video build error</string>
+    <string name="video_compilation_canceled">Video compilation canceled</string>
+    <string name="part_n_of_m">Part %d of %d</string>
+    <string name="video_manufacturing_process">Video manufacturing process</string>
+
     <string name="my_announces">My announces</string>
     <string name="retry_request">Retry request</string>
     <string name="edit">Edit</string>
@@ -584,11 +564,17 @@
     <string name="show_more_avatar_photos">Show Photo</string>
     <string name="show_more_avatar_stories">Stories</string>
     <string name="error_no_stories">Нет историй</string>
-    <string name="smile">😂</string>
-    <string name="noSmile">😔</string>
-    <string name="love">😍</string>
-    <string name="hearth">❤️</string>
-    <string name="fire">🔥</string>
+    <string name="smile" translatable="false">😂</string>
+    <string name="noSmile" translatable="false">😔</string>
+    <string name="love" translatable="false">😍</string>
+    <string name="hearth" translatable="false">❤️</string>
+    <string name="fire" translatable="false">🔥</string>
+    <string name="thumbsup" translatable="false">👍🏻</string>
+    <string name="sadFace" translatable="false">😭</string>
+    <string name="fear" translatable="false">😱</string>
+    <string name="party" translatable="false">🥳</string>
+    <string name="sunglass" translatable="false">😎</string>
+    <string name="sad" translatable="false">😔</string>
     <string name="go_stream">Go to Stream</string>
     <string name="message_send">The message has been sent</string>
     <string name="share_success">You have successfully shared the story</string>
@@ -598,7 +584,6 @@
     <string name="their_reaction_story">Reacted on your story</string>
     <string name="their_story_answer">Answered your story</string>
     <string name="video_story_publish_success">The story was successfully published</string>
-    <string name="clear">clear</string>
     <string name="preferences" translatable="false">editor_preferences</string>
     <string name="publish_edit_success">Publication successfully edited</string>
     <string name="waiting_information_story_part1">Preparing a video story will take a long time</string>
@@ -612,28 +597,31 @@
     <string name="success_save">The data has been saved successfully!</string>
     <string name="please_wait">Another video story is being processed, please wait until the end and start again</string>
     <string name="block_user">Block a user</string>
-    <string name="hide_my_stories">Hide my stories</string>
-    <string name="show_my_stories">Show my stories again</string>
-    <string name="your_stories_hidden">Your stories are hidden from this user</string>
-    <string name="your_stories_shown">Your stories are visible to this user again</string>
-    <string name="block_content">Block a content</string>
-    <string name="user_hidden_his_stories">The user has hidden his stories</string>
+    <string name="block_content">Block</string>
     <string name="report_user">Report a user</string>
     <string name="share_user">Share User Profile</string>
     <string name="select_photo">Select photo</string>
-    <string name="cant_post_without_media">Can\'t post a story without a main media file</string>
 
 
-    <string name="qr_edit_cod_title">Edit title</string>
-    <string name="qr_edit_image">Edit image</string>
+    <string name="qr_rename">Rename</string>
+    <string name="qr_edit_photo">Edit photo</string>
+    <string name="qr_detach_code">Detach QR-code</string>
+    <string name="qr_download_qr_code">Download QR-code</string>
+    <string name="edit_image">Edit image</string>
     <string name="message_success">The message has been sent</string>
     <string name="dialog_accept">Apply</string>
     <string name="dialog_cancel">Cancel</string>
+    <string name="open_camera">Open camera</string>
+    <string name="generate_qr_code">Generate QR-code</string>
+    <string name="cannot_create_more_than_3_qr_codes">You cannot create more than 3 QR codes\nDelete one of the existing codes to create a new one</string>
     <string name="qr_dialog_rename_code">Rename QR-code</string>
     <string name="qr_dialog_enter_code">Enter your QR-code name</string>
     <string name="information_disable_camera">Unfortunately, you will not be able to create media files using the camera, to change your decision, go to settings</string>
+    <string name="to_previous_screen">To previous screen</string>
 
-    <string name="information_disable_storage">Unfortunately, you will not be able to select media files from external data sources, to change your decision, go to settings</string>
+    <string name="information_disable_storage_picking">Unfortunately, you will not be able to select media files from external data sources, to change your decision, go to settings</string>
+    <string name="information_disable_storage_saving">Unfortunately, you will not be able to save media files into external data sources, to change your decision, go to settings</string>
+    <string name="information_disable_audiotracking">Microphone access denied. Unfortunately, you will not be able to record video with audio track</string>
 
     <string name="create_edit_information_part1">Unfortunately you won\'t be able to create covers using the camera</string>
     <string name="create_edit_information_part2">To change your decision, go to settings</string>
@@ -645,6 +633,9 @@
     <string name="qr_game_post_story_title">Post/History</string>
     <string name="qr_game_announce_title">Announce</string>
     <string name="qr_game_profile_title">Profile</string>
+    <string name="select_qr_code_download_format">Select QR code download format</string>
+    <string name="qr_code_saved">QR code saved successfully</string>
+    <string name="tap_to_view">Tap to view</string>
     <string name="error_another_username">The nickname is already occupied, please choose another one</string>
     <string name="error_actual_stories_least_one">Choose at least one story</string>
     <string name="actual_title">Title</string>
@@ -665,11 +656,11 @@
     <string name="recovery_description">To recover your account password, enter your phone number or e-mail</string>
     <string name="recovery_description_without_number">To recover your account password, enter your e-mail</string>
     <string name="password_recovery_description">A 4-digit code has been sent to your email %1$s, enter it below</string>
-    <string name="password_phone_recovery_description">A 4-digit code has been sent to your phone %1$s, enter it below</string>
+    <string name="password_phone_sms_recovery_description">A 4-digit code has been sent to your phone %1$s, enter it below</string>
     <string name="error_email">Email cannot be empty</string>
     <string name="error_invalid_email">Incorrect email</string>
     <string name="error_phone">The phone can\'t be empty</string>
-    <string name="post_for_everyone">Post for everyone</string>
+    <string name="post_for_everyone">For everyone</string>
     <string name="create_password_for_further_access">Create a password for further access to the application</string>
 
     <string name="video_capture_stopped">Video capture was stopped</string>
@@ -686,7 +677,7 @@
     <string name="create_announces_go_settings">Go to Settings</string>
     <string name="create_announces_continue">Continue without permissions</string>
     <string name="information_noall_permissions">All necessary permissions have not been obtained, further actions may result in an error</string>
-
+    <string name="disabled_permissions_contact_hint">Unfortunately, in the absence of a solution, you cannot sync contacts, to change your mind, you can go to settings</string>
 
     <string name="myqr_no_qr_title">You don\'t have accessories :)</string>
     <string name="myqr_no_qr_p1">QR accessories (clothes, stickers, etc.) will appear here, which can be purchased by going to the store.</string>
@@ -730,6 +721,22 @@
     <string name="info_myqr_bar_title">My QR Help</string>
     <string name="action_archive">Archive</string>
     <string name="mark_user">You have been marked</string>
+    <string name="reaction_on_comment_arg">%s leave reaction on your comment</string>
+    <string name="reaction_on_message_arg">%s leave reaction on your message</string>
+    <plurals name="you_sent_count_of_media_arg">
+        <item quantity="one">You have sent %d media file</item>
+        <item quantity="two">You have sent %d media files</item>
+        <item quantity="few">You have sent %d media files</item>
+        <item quantity="many">You have sent %d media files</item>
+        <item quantity="other">You have sent %d media files</item>
+    </plurals>
+    <plurals name="user_sent_count_of_media_arg">
+        <item quantity="one">%s sent you %d media file</item>
+        <item quantity="two">%s sent you %d media files</item>
+        <item quantity="few">%s sent you %d media files</item>
+        <item quantity="many">%s sent you %d media files</item>
+        <item quantity="other">%s sent you %d media files</item>
+    </plurals>
     <string name="save">Save</string>
 
     <string name="notification_dialog_description">At the moment, you have disabled notifications for the QR\'ME app. If you do not enable them, notifications about new messages, subscriptions, etc. will not be displayed to you. To enable notifications, click on the "Enable" button or go to Settings -> Notifications -> Settings -> editor and turn on notifications.</string>
@@ -756,4 +763,105 @@
 
     <string name="story_will_be_storaged">A copy of the story will be saved in the Gallery</string>
     <string name="story_wont_be_storaged">A copy of the story won\'t be saved in the Gallery</string>
+    <string name="close_friends">Close friends</string>
+    <string name="friendsHint">No one will receive a notification that you have edited the "Close Friends" list.\n\nYou can edit the list after the story is published. Users who haven\'t viewed your story won\'t be able to see it.</string>
+
+    <string name="dialog_ask_delete_account">Are you sure you want to delete your account?</string>
+    <string name="account_disable_success">Account deleted successfully</string>
+
+    <string name="msg_account_blocked">Account is blocked</string>
+    <string name="mark_user_message">You have been marked in history</string>
+    <string name="list_friends_changed">The list of "Close friends" has been changed</string>
+    <string name="select_all">Select_all</string>
+
+    <plurals name="count_possible_friends">
+        <item quantity="zero">%d contact</item>
+        <item quantity="one">%d contact</item>
+        <item quantity="few">%d contacts</item>
+        <item quantity="many">%d contacts</item>
+        <item quantity="other">%d contacts</item>
+    </plurals>
+    <plurals name="count_friends">
+        <item quantity="zero">%d friend</item>
+        <item quantity="one">%d friend</item>
+        <item quantity="few">%d friends</item>
+        <item quantity="many">%d friends</item>
+        <item quantity="other">%d friends</item>
+    </plurals>
+    <string name="saved_qa">saved</string>
+    <string name="comment_do_reaction">Leave a reaction</string>
+    <string name="comment_do_reply">Reply</string>
+    <string name="empty_placeholder_contacts">No contacts found in the phone</string>
+    <string name="answer">Answer</string>
+    <string name="copy">Copy</string>
+    <string name="select">Select</string>
+    <string name="chat_reaction_title">Tap and hold to react</string>
+    <string name="error_delete_message">An error occurred while deleting</string>
+    <string name="error_sms">You don\'t have an app assigned to send sms</string>
+    <string name="your_answer">"Your answer %1$s"</string>
+    <string name="chat_title_your_answer">Your answer</string>
+    <string name="post_for_friends">For close friends</string>
+
+    <plurals name="show_replies">
+        <item quantity="one"> Show %d replies</item>
+        <item quantity="few"> Show %d replies</item>
+        <item quantity="many"> Show %d replies</item>
+        <item quantity="other"> Show %d replies</item>
+    </plurals>
+    <string name="hide_replies">Hide replies</string>
+    <string name="reply_to">Reply to: %s</string>
+    <string name="new_name_hint">Enter a new name</string>
+    <string name="error_permissions_partial_location">Unfortunately, you have banned access to the exact location, there may be large errors in determining the location. You can change your mind in the settings</string>
+    <string name="error_permissions_location">Unfortunately, you have denied access to the determination of your location. You can change your mind in the settings</string>
+    <string name="wait_hint_search">Wait, a name search is being performed</string>
+    <string name="result_none">No results found</string>
+    <string name="copied">Copied</string>
+    <string name="phone_county_code_ru" translatable="false">+7</string>
+
+    <string name="tv_title_enter_name">Personal\nInformation</string>
+    <string name="nickname_description">Come up with a Nickname to make it easier to find or recognize you</string>
+    <string name="nickname_hint_header">Enter nickname</string>
+    <string name="nickname_hint" translatable="false">Ivan2004</string>
+    <string name="media_send_success">Media sent successfully</string>
+    <string name="error_message_no_load">The message has not been uploaded</string>
+    <string name="email_editing">Email editing</string>
+    <string name="phone_editing">Phone editing</string>
+    <string name="answer_story">Response to the story</string>
+    <string name="answer_media">Response to a media message</string>
+    <string name="answer_post">Response to the post</string>
+    <string name="answer_announce">Response to the announcement</string>
+    <string name="answer_user">Response to the user</string>
+
+    <string name="label_suggest_popular_accounts">Popular accounts</string>
+    <string name="label_suggest_familiar_accounts">Perhaps you know them</string>
+    <string name="invite_your_friends_suggest">invite your friends</string>
+    <!-- Insta transfer -->
+    <string name="insta_transfer_success_message">Posts and reels will be copied to the post archive for some time</string>
+    <string name="email_changed">Email successfully changed</string>
+    <string name="no_valid_email">Enter the correct email</string>
+    <string name="hint_enable_GPS">You have the location sensor turned off, if you want to specify a place near you, turn on the sensor and repeat</string>
+    <string name="phone_changed">Phone number successfully changed</string>
+
+    <string name="you_have_seen_all_publishments_event">You have looked at all user updates on which</string>
+    <string name="recommendation_content_below">Below is the recommended content.</string>
+    <string name="recommendation_content_p">Below is the recommended content.</string>
+    <string name="recommendation_content_t">Recommended content</string>
+    <string name="see_older_content">See older posts</string>
+    <string name="no_enable_gps">unable to switch on the gps</string>
+    <string name="qa">QA</string>
+    <string name="hide">hide</string>
+    <string name="error_reserved_email">This nickname was occupied by another user</string>
+    <string name="error_hapanned">An error has occurred</string>
+    <string name="retention_month_come">Came within a month</string>
+    <string name="statistics">Statistics</string>
+    <string name="retention_statistics_description">This is the user\'s projected income\n at the end of the current month in rubles</string>
+    <string name="retention_program">Retention program</string>
+    <string name="join_variant_2">Join</string>
+    <string name="retention_you_are_not_joined">You are not participating\nin the retention program yet</string>
+    <string name="retention_accept_license_program">By clicking on the button, you confirm that you have read \nthe license agreement and community rules</string>
+    <string name="enter_phone_for_payment">Enter the number for payment</string>
+    <string name="connected_sbp">connected to SPB</string>
+    <string name="you_are_not_connected_sbp">You must be connected to the SPB system</string>
+    <string name="retention_join_description">Место для текста...</string>
+    <string name="verify_data">Verify data</string>
 </resources>
