@@ -16,6 +16,8 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.RecyclerView
 import com.katorabian.editor.common.extensions.*
 import com.katorabian.editor.R
+import com.katorabian.editor.common.utils.other.PermissionsExtensions
+import com.katorabian.editor.common.utils.other.PermissionsExtensions.createMaterialAlertDialogBuilderWithMoreOptions
 import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStorageAndVideoCameraPermission
 import com.katorabian.photoeditor.player.PlayerManagerForPreviewLocal
 import com.katorabian.editor.databinding.FragmentFileSelectionBinding
@@ -28,6 +30,8 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class FileSelectionFragment : Fragment() {
     private val playerManager by lazy { PlayerManagerForPreviewLocal() }
+
+    private var goneToSettings: Boolean = false
 
     private val viewModel: FileSelectionViewModel by viewModel()
 
@@ -109,13 +113,19 @@ class FileSelectionFragment : Fragment() {
         binding.navigateUp.setOnClickListener { findNavController().popBackStack() }
 
         requestStorageAndVideoCameraPermission(
-            success = {
-                bindCameraCaller()
+            success = ::onPermissionReceived,
+            partial = {
+                context?.let {
+                    if (
+                        PermissionsExtensions.checkStoragePermissionGranted(it) &&
+                        PermissionsExtensions.checkPhotoCameraPermissionGranted(it)
+                    )
+                        onPermissionReceived()
+                    else
+                        showPermissionDialog()
+                }?: onPermissionDenied()
             },
-            failed = {
-                showToast(getString(R.string.error_permission))
-                findNavController().popBackStack()
-            }
+            failed = ::onPermissionDenied
         )
 
         binding.spinner.setOnClickListener {
@@ -130,6 +140,26 @@ class FileSelectionFragment : Fragment() {
             PopupFolderSelectFragment::class.java,
             viewModel::onPopupFolderSelectFragment
         )
+    }
+
+    private fun showPermissionDialog() {
+        createMaterialAlertDialogBuilderWithMoreOptions(
+            messageId = R.string.information_disable_storage_picking,
+            actionForNegative = {
+                showToast(getString(R.string.error_permission))
+                findNavController().popBackStack()
+            },
+            additionalForPositive = { goneToSettings = true }
+        )
+    }
+
+    private fun onPermissionDenied() {
+        showToast(getString(R.string.error_permission))
+        findNavController().popBackStack()
+    }
+
+    private fun onPermissionReceived() {
+        bindCameraCaller()
     }
 
     private fun showAllFolder() {
@@ -176,6 +206,24 @@ class FileSelectionFragment : Fragment() {
                 }
             }
         })
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (goneToSettings) {
+            goneToSettings = false
+
+            context?.let {
+                if (
+                    PermissionsExtensions.checkStoragePermissionGranted(it) &&
+                    PermissionsExtensions.checkPhotoCameraPermissionGranted(it)
+                )
+                    onPermissionReceived()
+                else
+                    showPermissionDialog()
+            }?: onPermissionDenied()
+        }
+
     }
 
     override fun onDestroyView() {
