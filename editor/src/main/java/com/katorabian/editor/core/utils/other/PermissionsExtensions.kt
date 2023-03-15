@@ -23,10 +23,16 @@ enum class PermissionGranted {
 
 object PermissionsExtensions {
 
-    fun checkCameraPermissionGranted(context: Context): Boolean = kotlin.runCatching {
+    fun checkPhotoCameraPermissionGranted(context: Context): Boolean = kotlin.runCatching {
         val cameraPermission = ActivityCompat.checkSelfPermission(
             context, Manifest.permission.CAMERA
         ) == PackageManager.PERMISSION_GRANTED
+
+        cameraPermission
+    }.getOrDefault(false)
+
+    fun checkVideoCameraPermissionGranted(context: Context): Boolean = kotlin.runCatching {
+        val cameraPermission = checkPhotoCameraPermissionGranted(context)
 
         val recordAudioPermission = ActivityCompat.checkSelfPermission(
             context, Manifest.permission.RECORD_AUDIO
@@ -61,25 +67,21 @@ object PermissionsExtensions {
         lowerThan33SdkStorage && moreThan28SdkStorage && moreThan33SdkStorage
     }.getOrDefault(false)
 
-
-    /** Known as "Full-Media permissions" */
-    fun getArrayPermissionsForCameraAndStorage(): Array<String> {
+    fun getArrayStorageAndPhotoCameraPermissions(): Array<String> {
         return mutableListOf<String>().apply {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
-                add(Manifest.permission.READ_EXTERNAL_STORAGE)
-            add(Manifest.permission.RECORD_AUDIO)
-            add(Manifest.permission.CAMERA)
-            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
-                add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                add(Manifest.permission.READ_MEDIA_IMAGES)
-                add(Manifest.permission.READ_MEDIA_VIDEO)
-            }
+            addAll(getPhotoCameraPermissions())
+            addAll(getArrayStoragePermissions())
         }.toTypedArray()
     }
 
-    fun getArrayPermissionsForStorage(): Array<String> {
+    fun getArrayStorageAndVideoCameraPermissions(): Array<String> {
+        return mutableListOf<String>().apply {
+            addAll(getVideoCameraPermissions())
+            addAll(getArrayStoragePermissions())
+        }.toTypedArray()
+    }
+
+    fun getArrayStoragePermissions(): Array<String> {
         return mutableListOf<String>().apply {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
                 add(Manifest.permission.READ_EXTERNAL_STORAGE)
@@ -92,35 +94,62 @@ object PermissionsExtensions {
         }.toTypedArray()
     }
 
+    fun getPhotoCameraPermissions(): Array<String> {
+        return arrayOf(Manifest.permission.CAMERA)
+    }
+
+    fun getVideoCameraPermissions(): Array<String> {
+        return arrayOf(
+            Manifest.permission.CAMERA,
+            Manifest.permission.RECORD_AUDIO
+        )
+    }
+
     fun getArrayPermissionLocation(): Array<String> {
-        return mutableListOf(
+        return arrayOf(
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.ACCESS_COARSE_LOCATION
-        ).toTypedArray()
+        )
     }
 
-    fun AppCompatActivity.requestFullMediaPermission(success: () -> Unit, failed: () -> Unit) {
-        val arrayPermissions = getArrayPermissionsForCameraAndStorage().toList()
-        requestMultiplePermissions(arrayPermissions, success, failed)
+    fun AppCompatActivity.requestStorageAndVideoCameraPermission(
+        success: () -> Unit,
+        partial: (result: Map<String, Boolean>) -> Unit = { failed() },
+        failed: () -> Unit
+    ) {
+        val arrayPermissions = getArrayStorageAndVideoCameraPermissions().toList()
+        requestMultiplePermissions(arrayPermissions, success, partial, failed)
     }
 
-    fun Fragment.requestFullMediaPermission(success: () -> Unit, failed: () -> Unit) {
-        val arrayPermissions = getArrayPermissionsForCameraAndStorage().toList()
-        requestMultiplePermissions(arrayPermissions, success, failed)
+    fun Fragment.requestStorageAndVideoCameraPermission(
+        success: () -> Unit,
+        partial: (result: Map<String, Boolean>) -> Unit = { failed() },
+        failed: () -> Unit
+    ) {
+        val arrayPermissions = getArrayStorageAndVideoCameraPermissions().toList()
+        requestMultiplePermissions(arrayPermissions, success, partial, failed)
     }
 
-    fun Fragment.requestStoragePermission(success: () -> Unit, failed: () -> Unit) {
-        val arrayPermissions = getArrayPermissionsForStorage().toList()
-        requestMultiplePermissions(arrayPermissions, success, failed)
+    fun Fragment.requestStoragePermission(
+        success: () -> Unit,
+        partial: (result: Map<String, Boolean>) -> Unit = { failed() },
+        failed: () -> Unit
+    ) {
+        val arrayPermissions = getArrayStoragePermissions().toList()
+        requestMultiplePermissions(arrayPermissions, success, partial, failed)
     }
 
-    fun Fragment.requestLocationPermission(success: () -> Unit, failed: () -> Unit) {
+    fun Fragment.requestLocationPermission(
+        success: () -> Unit,
+        partial: (result: Map<String, Boolean>) -> Unit = { failed() },
+        failed: () -> Unit
+    ) {
         val arrayPermissions = mutableListOf(
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.ACCESS_COARSE_LOCATION
         )
 
-        requestMultiplePermissions(arrayPermissions, success, failed)
+        requestMultiplePermissions(arrayPermissions, success, partial, failed)
     }
 
     fun ActivityResultCaller.createMultiplePermissionsLauncher(
@@ -151,11 +180,12 @@ object PermissionsExtensions {
 
     fun ActivityResultCaller.requestMultiplePermissions(
         permissions: List<String>,
-        success: () -> Unit, failed: () -> Unit
+        success: () -> Unit, partial: (result: Map<String, Boolean>) -> Unit = {}, failed: () -> Unit
     ) {
         var launcher: ActivityResultLauncher<Array<String>>? = null
         launcher = createMultiplePermissionsLauncher(
             success = success,
+            partial = partial,
             failed = failed
         )
         launcher.launch(permissions.toTypedArray())

@@ -26,16 +26,15 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import com.google.android.material.tabs.TabLayoutMediator
-import com.katorabian.editor.BuildConfig
+import com.katorabian.editor.common.extensions.safeNavigate
+import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.editor.R
-import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestFullMediaPermission
-import com.katorabian.editor.common.utils.ui.safeNavigate
-import com.katorabian.editor.common.utils.ui.showToast
-import com.katorabian.editor.databinding.FragmentCameraBinding
-import com.katorabian.editor.model.entity.Folder
-import com.katorabian.editor.model.entity.PhotoMedia
-import com.katorabian.editor.model.entity.VideoMedia
+import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStorageAndVideoCameraPermission
 import com.katorabian.editor.core.helpers.PresentationHelpers.safeNavigate
+import com.katorabian.editor.databinding.FragmentCameraBinding
+import com.katorabian.editor.model.model.Folder
+import com.katorabian.editor.model.model.PhotoMedia
+import com.katorabian.editor.model.model.VideoMedia
 import com.katorabian.editor.fragment.story_editor.TimeIndicatorCallback
 import com.katorabian.editor.fragment.story_editor.adapter.CameraStoriesAdapter
 import java.text.SimpleDateFormat
@@ -64,8 +63,19 @@ class CameraFragment : Fragment() {
         )
     }
 
-
     private var onPageChangeCallback: OnPageChangeCallback? = null
+
+    private val tabConfigurationStrategy by lazy {
+        TabLayoutMediator.TabConfigurationStrategy { tab, position ->
+            tab.text = when (position) {
+                CameraStoriesAdapter.PHOTO_CAMERA -> getString(R.string.photo)
+                CameraStoriesAdapter.TEXT_EDITOR -> getString(R.string.text_adjective)
+                else -> getString(R.string.video)
+            }
+        }
+    }
+
+    private var tabLayoutMediator: TabLayoutMediator? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -81,7 +91,7 @@ class CameraFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.navigateUp.setOnClickListener { findNavController().popBackStack() }
 
-        requestFullMediaPermission(
+        requestStorageAndVideoCameraPermission(
             success = {
                 startCamera(modeCamera)
             },
@@ -119,28 +129,12 @@ class CameraFragment : Fragment() {
         binding.apply {
             vpStoriesCamera.adapter = adapter
 
-            if (!BuildConfig.TEXT_STORIES)
-                binding.tlStoriesCamera.removeTab(binding.tlStoriesCamera.getTabAt(1) ?: return)
-
-            TabLayoutMediator(tlStoriesCamera, vpStoriesCamera) { tab, position ->
-                if (BuildConfig.TEXT_STORIES)
-                    when (position) {
-                        CameraStoriesAdapter.PHOTO_CAMERA -> tab.text = getString(R.string.photo)
-                        CameraStoriesAdapter.TEXT_EDITOR -> tab.text =
-                            getString(R.string.text_adjective)
-
-                        CameraStoriesAdapter.VIDEO_CAMERA -> tab.text = getString(R.string.video)
-                    }
-                else
-                    when (position) {
-                        CameraStoriesAdapter.PHOTO_CAMERA -> tab.text = getString(R.string.photo)
-                        CameraStoriesAdapter.VIDEO_CAMERA -> tab.text = getString(R.string.video)
-                    }
-            }.attach()
-            if (BuildConfig.TEXT_STORIES)
-                tlStoriesCamera.getTabAt(CameraStoriesAdapter.TEXT_EDITOR)?.view?.setOnClickListener {
-                    goTextStoryEditor()
-                }
+            tabLayoutMediator =
+                TabLayoutMediator(tlStoriesCamera, vpStoriesCamera, tabConfigurationStrategy)
+            tabLayoutMediator?.attach()
+            tlStoriesCamera.getTabAt(CameraStoriesAdapter.TEXT_EDITOR)?.view?.setOnClickListener {
+                goTextStoryEditor()
+            }
         }
     }
 
@@ -238,24 +232,24 @@ class CameraFragment : Fragment() {
             object : ImageCapture.OnImageSavedCallback {
                 override fun onError(exc: ImageCaptureException) {
                     if (exc.imageCaptureError == ERROR_FILE_IO) {
-                        showToast(getString(R.string.error_save_photo_in_video_folder))
+                        showToast(R.string.error_save_photo_in_video_folder)
                         if (!retry)
                             takePhoto(true)
                     } else {
-                        showToast(getString(R.string.error_save_photo))
+                        showToast(R.string.error_save_photo)
                     }
                 }
 
                 override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                    if (retry)
-                        showToast(
-                            getString(
-                                R.string.save_photo_default_folder,
-                                getString(R.string.app_name)
-                            )
-                        )
+                    val arg = context?.getString(R.string.app_name) ?: run {
+                        activity?.getString(R.string.app_name)
+                    } ?: return
 
-                    val mediaContent = PhotoMedia(0L, output.savedUri ?: return, "", 0, "", "image/jpeg")
+                    if (retry)
+                        showToast(R.string.save_photo_default_folder, arg)
+
+                    val mediaContent =
+                        PhotoMedia(0L, output.savedUri ?: return, "", 0, "", "image/jpeg")
 
                     findNavController().safeNavigate(
                         CameraFragmentDirections.actionCameraFragmentToImageStoryEditorFragment(
@@ -358,6 +352,9 @@ class CameraFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         videoTimerCallback.cancel()
+        tabLayoutMediator?.detach()
+        tabLayoutMediator = null
+        binding.vpStoriesCamera.adapter = null
         _binding = null
     }
 
