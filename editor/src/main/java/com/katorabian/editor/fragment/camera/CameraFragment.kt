@@ -13,7 +13,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.Toast
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCapture.ERROR_FILE_IO
@@ -104,18 +103,7 @@ class CameraFragment : Fragment() {
 
         requestStorageAndVideoCameraPermission(
             success = ::onPermissionReceived,
-            partial = {
-                context?.let {
-                    if (
-                        PermissionsExtensions.checkStoragePermissionGranted(it) &&
-                        PermissionsExtensions.checkPhotoCameraPermissionGranted(it)
-                    )
-                        onPermissionReceived()
-                    else
-                        showGeneralPermissionDialog()
-                }?: onPermissionDenied()
-            },
-            failed = ::onPermissionDenied
+            failed = ::checkOrRequestPermissionsAgain
         )
 
         binding.icModeCamera.setOnClickListener {
@@ -132,19 +120,43 @@ class CameraFragment : Fragment() {
     }
 
     private fun onPermissionReceived() = startCamera(modeCamera)
+    private fun checkOrRequestPermissionsAgain() {
+        context?.let {
+            val storageGranted = PermissionsExtensions.checkStoragePermissionGranted(it)
+            val cameraGranted = PermissionsExtensions.checkPhotoCameraPermissionGranted(it)
+            if (storageGranted && cameraGranted)
+                onPermissionReceived()
+            else {
+                showGeneralPermissionDialog(
+                    if (!cameraGranted && !storageGranted)
+                        PermissionsExtensions.RequiredPermission.STORAGE_AND_CAMERA
+                    else if (!cameraGranted)
+                        PermissionsExtensions.RequiredPermission.CAMERA
+                    else
+                        PermissionsExtensions.RequiredPermission.STORAGE
+                )
+            }
+        }?: onPermissionDenied()
+    }
     private fun onPermissionDenied() {
         showToast(getString(R.string.error_permission))
         findNavController().popBackStack()
     }
 
-    private fun showGeneralPermissionDialog() {
+    private fun showGeneralPermissionDialog(required: PermissionsExtensions.RequiredPermission) {
+        val messageId = when (required) {
+            PermissionsExtensions.RequiredPermission.CAMERA ->
+                R.string.information_disable_camera
+            PermissionsExtensions.RequiredPermission.STORAGE ->
+                R.string.information_disable_storage_picking
+            else ->
+                R.string.information_disable_storage_and_camera
+        }
         createMaterialAlertDialogBuilderWithMoreOptions(
-            messageId = R.string.information_disable_storage_saving,
-            actionForNegative = {
-                showToast(getString(R.string.error_permission))
-                findNavController().popBackStack()
-            },
-            additionalForPositive = { goneToSettings = true }
+            messageId = messageId,
+            actionForNegative = ::onPermissionDenied,
+            additionalForPositive = { goneToSettings = true },
+            negativeButtonText = getString(R.string.to_previous_screen)
         )
     }
 
@@ -160,16 +172,7 @@ class CameraFragment : Fragment() {
         super.onResume()
         if (goneToSettings) {
             goneToSettings = false
-
-            context?.let {
-                if (
-                    PermissionsExtensions.checkStoragePermissionGranted(it) &&
-                    PermissionsExtensions.checkPhotoCameraPermissionGranted(it)
-                )
-                    onPermissionReceived()
-                else
-                    showGeneralPermissionDialog()
-            }?: onPermissionDenied()
+            checkOrRequestPermissionsAgain()
         }
 
         if (onPageChangeCallback == null) onPageChangeCallback = object : OnPageChangeCallback() {

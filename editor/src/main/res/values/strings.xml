@@ -616,12 +616,13 @@
     <string name="cannot_create_more_than_3_qr_codes">You cannot create more than 3 QR codes\nDelete one of the existing codes to create a new one</string>
     <string name="qr_dialog_rename_code">Rename QR-code</string>
     <string name="qr_dialog_enter_code">Enter your QR-code name</string>
-    <string name="information_disable_camera">Unfortunately, you will not be able to create media files using the camera, to change your decision, go to settings</string>
     <string name="to_previous_screen">To previous screen</string>
 
-    <string name="information_disable_storage_picking">Unfortunately, you will not be able to select media files from external data sources, to change your decision, go to settings</string>
-    <string name="information_disable_storage_saving">Unfortunately, you will not be able to save media files into external data sources, to change your decision, go to settings</string>
-    <string name="information_disable_audiotracking">Microphone access denied. Unfortunately, you will not be able to record video with audio track</string>
+    <string name="information_disable_storage_and_camera">Access to storage and camera denied.\nUnfortunately, you will not be able to select and save media files, take photos and videos</string>
+    <string name="information_disable_storage_picking">Access to storage denied.\nUnfortunately, you will not be able to select media files from external data sources, to change your decision, go to settings</string>
+    <string name="information_disable_storage_saving">Access to storage denied.\nUnfortunately, you will not be able to save media files into external data sources, to change your decision, go to settings</string>
+    <string name="information_disable_camera">Camera access denied.\nUnfortunately, you will not be able to create media files using the camera, to change your decision, go to settings</string>
+    <string name="information_disable_audiotracking">Microphone access denied.\nUnfortunately, you will not be able to record video with audio track</string>
 
     <string name="create_edit_information_part1">Unfortunately you won\'t be able to create covers using the camera</string>
     <string name="create_edit_information_part2">To change your decision, go to settings</string>
@@ -835,8 +836,16 @@
     <string name="label_suggest_popular_accounts">Popular accounts</string>
     <string name="label_suggest_familiar_accounts">Perhaps you know them</string>
     <string name="invite_your_friends_suggest">invite your friends</string>
+
     <!-- Insta transfer -->
     <string name="insta_transfer_success_message">Posts and reels will be copied to the post archive for some time</string>
+    <string name="insta_transfer_safe_attention">It is safe</string>
+    <string name="insta_transfer_safe_description">Login and password are entered directly in Instagram. QR\'me does not get access to this information</string>
+    <string name="insta_transfer_hint">To transfer data, you may need to turn on VPN (after you can turn it off, it is needed only at the time of authorization).\n\nPosts will be transferred in the background, within 72 hours</string>
+    <string name="insta_transfer_disable_sync">You can turn off sync and delete all previously transferred posts from Instagram</string>
+    <string name="disable_or_remove">Disable/Remove</string>
+    <string name="connect">Connect</string>
+
     <string name="email_changed">Email successfully changed</string>
     <string name="no_valid_email">Enter the correct email</string>
     <string name="hint_enable_GPS">You have the location sensor turned off, if you want to specify a place near you, turn on the sensor and repeat</string>

@@ -447,4 +447,10 @@ object PermissionsExtensions {
         }
     }
 
+    enum class RequiredPermission {
+        CAMERA, MICROPHONE, STORAGE,
+        STORAGE_AND_CAMERA,
+        LOCATION
+    }
+
 }
