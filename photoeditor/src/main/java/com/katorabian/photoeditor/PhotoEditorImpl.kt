@@ -15,6 +15,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.IntRange
 import androidx.annotation.RequiresPermission
+import androidx.appcompat.widget.AppCompatTextView
 import com.katorabian.photoeditor.PhotoEditor.OnSaveListener
 import com.katorabian.photoeditor.PhotoEditorImageViewListener.OnSingleTapUpCallback
 import com.katorabian.photoeditor.shape.ShapeBuilder
@@ -76,14 +77,14 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
     }
 
     override fun addCustomSticker(
-        rootView: View,
+        view: View,
         onClickListener: ((View) -> Unit)?,
         onLongClickListener: (() -> Boolean)?,
     ) {
         val multiTouchListener = getMultiTouchListener(true)
 
         val sticker = CustomViewSticker(
-            rootView, builder, multiTouchListener, viewState, mGraphicManager, textUnselectCallback,
+            view, builder, multiTouchListener, viewState, mGraphicManager, textUnselectCallback,
             onClickListener, onLongClickListener
         )
         addToEditor(sticker)
@@ -222,10 +223,19 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
     }
 
     override fun editText(view: View, inputText: String?, styleBuilder: TextStyleBuilder?) {
-        val inputTextView = view.findViewById<TextView>(R.id.tvPhotoEditorText)
-        if (inputTextView != null && viewState.containsAddedView(view) && !TextUtils.isEmpty(
-                inputText
-            )
+        val inputTextView = view
+            //для большинства текстовых стикеров
+            .findViewById<TextView>(R.id.tvPhotoEditorText)
+            //для стикера локации
+            //найти его таким же образом нельзя - его макет лежит в app модуле
+            //по хорошему надо менять всю реализацию - убирать из app
+            // и переписывать создание стикера по образу других текстовых стикеров
+            // а не через addCustomSticker
+            ?: view as? AppCompatTextView
+        if (
+            inputTextView != null &&
+            viewState.containsAddedView(view) &&
+            !TextUtils.isEmpty(inputText)
         ) {
             inputTextView.text = inputText
             styleBuilder?.applyStyle(inputTextView)
