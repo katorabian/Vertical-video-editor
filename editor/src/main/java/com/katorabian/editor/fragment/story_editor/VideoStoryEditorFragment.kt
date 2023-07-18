@@ -26,6 +26,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.core.view.children
 import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
@@ -38,6 +39,7 @@ import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
 import com.katorabian.editor.core.presentation.UiHelper.advVisible
 import com.katorabian.editor.core.presentation.UiHelper.getDominantColor
+import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStoragePermission
 import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
 import com.katorabian.editor.fragment.story_editor.ImageEditorHelper
@@ -257,6 +259,8 @@ class VideoStoryEditorFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        appBarController()?.hideAppBar()
+        updatePaddingsForHost()
 
         imageEditorHelper?.setImageBinding(binding.imageEditor)
 
@@ -286,6 +290,13 @@ class VideoStoryEditorFragment : Fragment() {
             PopupMetaStickerSelectorFragment::class.java,
             imageEditorHelper!!::handleResultPopupMetaStickerSelectorFragment)
 
+    }
+
+    private fun updatePaddingsForHost() {
+        val paddingVertical = resources.getDimensionPixelOffset(CoreR.dimen.dp_16)
+        binding.root.updatePadding(top = paddingVertical, bottom = paddingVertical)
+        binding.root.clipChildren = false
+        binding.root.clipToPadding = false
     }
 
     private fun prepareScreenAndEditor(context: Context) {
