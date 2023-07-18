@@ -17,22 +17,22 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.children
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import com.katorabian.editor.common.extensions.collectResultNavigation
+import com.katorabian.editor.common.extensions.showToast
+import com.katorabian.editor.common.utils.hideSoftKeyboard
 import com.katorabian.editor.R
 import com.katorabian.editor.base.presentation.activity.CreaterPost
-import com.katorabian.editor.base.presentation.extension.hideSoftKeyboard
-import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStoragePermission
-import com.katorabian.editor.common.utils.ui.collectResultNavigation
-import com.katorabian.editor.common.utils.ui.showToast
-import com.katorabian.editor.databinding.FragmentTextStoryEditorBinding
 import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
-import com.katorabian.editor.core.helpers.UiHelper.advVisible
-import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
-import com.katorabian.editor.core.helpers.UiHelper.toBitmap
+import com.katorabian.editor.core.presentation.UiHelper.advVisible
+import com.katorabian.editor.core.presentation.UiHelper.getDominantColor
+import com.katorabian.editor.core.presentation.UiHelper.toBitmap
+import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStoragePermission
+import com.katorabian.editor.databinding.FragmentTextStoryEditorBinding
 import com.katorabian.editor.fragment.story_editor.ImageEditorHelper
 import com.katorabian.editor.fragment.story_editor.PopupMetaStickerSelectorFragment.*
 import com.katorabian.photoeditor.PhotoEditorView
 import java.io.File
-
+import com.katorabian.editor.core.R as CoreR
 
 class TextStoryEditorFragment : Fragment() {
 
@@ -117,7 +117,7 @@ class TextStoryEditorFragment : Fragment() {
                 }
             },
             failed = {
-                showToast(getString(R.string.error_permission))
+                showToast(CoreR.string.error_permission)
                 findNavController().popBackStack()
             }
         )
@@ -166,8 +166,8 @@ class TextStoryEditorFragment : Fragment() {
             )
         }
 
-        showToast(getString(R.string.waiting_information_story_part1))
-        showToast(getString(R.string.waiting_information_story_part2))
+        showToast(CoreR.string.waiting_information_story_part1)
+        showToast(CoreR.string.waiting_information_story_part2)
         findNavController().popBackStack(R.id.story_selection_graph, true)
     }
 
@@ -199,17 +199,53 @@ class TextStoryEditorFragment : Fragment() {
         @DrawableRes val iconId: Int,
         @DrawableRes val backgroundId: Int
     ) {
-        ZERO(R.drawable.ic_stories_background_0, R.drawable.stories_background_0),
-        ONE(R.drawable.ic_stories_background_1, R.drawable.stories_background_1),
-        TWO(R.drawable.ic_stories_background_2, R.drawable.stories_background_2),
-        THREE(R.drawable.ic_stories_background_3, R.drawable.stories_background_3),
-        FOUR(R.drawable.ic_stories_background_4, R.drawable.stories_background_4),
-        FIVE(R.drawable.ic_stories_background_5, R.drawable.stories_background_5),
-        SIX(R.drawable.ic_stories_background_6, R.drawable.stories_background_6),
-        SEVEN(R.drawable.ic_stories_background_7, R.drawable.stories_background_7),
-        EIGHT(R.drawable.ic_stories_background_8, R.drawable.stories_background_8),
-        NINE(R.drawable.ic_stories_background_9, R.drawable.stories_background_9),
-        TEN(R.drawable.ic_stories_background_10, R.drawable.stories_background_10),
-        ELEVEN(R.drawable.ic_stories_background_11, R.drawable.stories_background_11)
+        ZERO(
+            CoreR.drawable.ic_stories_background_0,
+            CoreR.drawable.stories_background_0
+        ),
+        ONE(
+            CoreR.drawable.ic_stories_background_1,
+            CoreR.drawable.stories_background_1
+        ),
+        TWO(
+            CoreR.drawable.ic_stories_background_2,
+            CoreR.drawable.stories_background_2
+        ),
+        THREE(
+            CoreR.drawable.ic_stories_background_3,
+            CoreR.drawable.stories_background_3
+        ),
+        FOUR(
+            CoreR.drawable.ic_stories_background_4,
+            CoreR.drawable.stories_background_4
+        ),
+        FIVE(
+            CoreR.drawable.ic_stories_background_5,
+            CoreR.drawable.stories_background_5
+        ),
+        SIX(
+            CoreR.drawable.ic_stories_background_6,
+            CoreR.drawable.stories_background_6
+        ),
+        SEVEN(
+            CoreR.drawable.ic_stories_background_7,
+            CoreR.drawable.stories_background_7
+        ),
+        EIGHT(
+            CoreR.drawable.ic_stories_background_8,
+            CoreR.drawable.stories_background_8
+        ),
+        NINE(
+            CoreR.drawable.ic_stories_background_9,
+            CoreR.drawable.stories_background_9
+        ),
+        TEN(
+            CoreR.drawable.ic_stories_background_10,
+            CoreR.drawable.stories_background_10
+        ),
+        ELEVEN(
+            CoreR.drawable.ic_stories_background_11,
+            CoreR.drawable.stories_background_11
+        )
     }
 }

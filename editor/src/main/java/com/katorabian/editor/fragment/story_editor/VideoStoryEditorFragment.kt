@@ -24,26 +24,24 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.TextView
 import androidx.core.view.children
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import com.katorabian.editor.common.extensions.collectResultNavigation
+import com.katorabian.editor.common.extensions.showToast
+import com.katorabian.editor.common.utils.hideSoftKeyboard
 import com.katorabian.editor.R
-import com.katorabian.editor.base.presentation.activity.SUFFIX_TEMP
-import com.katorabian.editor.base.presentation.extension.hideSoftKeyboard
-import com.katorabian.editor.common.utils.other.Logger.loge
-import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStoragePermission
-import com.katorabian.editor.common.utils.ui.collectResultNavigation
-import com.katorabian.editor.common.utils.ui.showToast
-import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
+import com.katorabian.editor.core.SUFFIX_TEMP
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
-import com.katorabian.editor.fragment.story_editor.StoryVideoEditorRxFFmpegServiceManager
-import com.katorabian.editor.core.helpers.UiHelper.advVisible
-import com.katorabian.editor.core.helpers.UiHelper.getDominantColor
+import com.katorabian.editor.core.presentation.UiHelper.advVisible
+import com.katorabian.editor.core.presentation.UiHelper.getDominantColor
+import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStoragePermission
+import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
 import com.katorabian.editor.fragment.story_editor.ImageEditorHelper
+import com.katorabian.editor.fragment.story_editor.StoryVideoEditorRxFFmpegServiceManager
 import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.photoeditor.PlayerManager
 import kotlinx.coroutines.CoroutineScope
@@ -55,7 +53,7 @@ import com.katorabian.editor.core.helpers.toHexString
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
-
+import com.katorabian.editor.core.R as CoreR
 class VideoStoryEditorFragment : Fragment() {
     private val safeArgs by navArgs<VideoStoryEditorFragmentArgs>()
     private val video by lazy { safeArgs.video }
@@ -121,7 +119,7 @@ class VideoStoryEditorFragment : Fragment() {
             videoXcoord = videoRect.exactCenterX()
             videoYcoord = videoRect.exactCenterY()
         } ?: run {
-            showToast(getString(R.string.cant_post_without_media))
+            showToast(CoreR.string.cant_post_without_media)
             return false
         }
 
@@ -165,14 +163,14 @@ class VideoStoryEditorFragment : Fragment() {
 
             StoryVideoEditorRxFFmpegServiceManager.enqueueJob(context, intent)
 
-            showToast(getString(R.string.waiting_information_story_part1))
-            showToast(getString(R.string.waiting_information_story_part2))
+            showToast(CoreR.string.waiting_information_story_part1)
+            showToast(CoreR.string.waiting_information_story_part2)
             _binding?.root?.postDelayed({
                 kotlin.runCatching {
                     findNavController().popBackStack(R.id.story_selection_graph, true)
                 }
             }, 500)
-        } ?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
+        } ?: showMessageAndGoBack(getString(CoreR.string.failed_to_access_media_file))
         return true
     }
 
@@ -273,14 +271,14 @@ class VideoStoryEditorFragment : Fragment() {
                                 resizeVideoView() //texture resizing
                             } ?: throw RuntimeException()
                         }.getOrElse {
-                            showToast(getString(R.string.failed_to_access_media_file))
+                            showToast(CoreR.string.failed_to_access_media_file)
                             findNavController().popBackStack()
                         }
                     }
                 }
                 setOnClickListeners()
             }, failed = {
-                showToast(getString(R.string.error_permission))
+                showToast(CoreR.string.error_permission)
                 findNavController().popBackStack()
             }
         )
@@ -308,7 +306,7 @@ class VideoStoryEditorFragment : Fragment() {
                 playerManager, video.uri
             )
             binding.frameEditorLoadScreen.advVisible(null)
-        } ?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
+        } ?: showMessageAndGoBack(getString(CoreR.string.failed_to_access_media_file))
     }
 
     private fun resizeVideoView() {
@@ -354,8 +352,8 @@ class VideoStoryEditorFragment : Fragment() {
         withAudio = !withAudio
         playerManager.switchAudio(withAudio)
         audioSwitcher.setImageResource(
-            if (withAudio) R.drawable.ic_baseline_volume_up_24
-            else R.drawable.ic_baseline_volume_mute_24
+            if (withAudio) CoreR.drawable.ic_baseline_volume_up_24
+            else CoreR.drawable.ic_baseline_volume_mute_24
         )
     }
 

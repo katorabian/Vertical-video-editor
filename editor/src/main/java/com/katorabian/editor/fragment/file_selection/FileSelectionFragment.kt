@@ -14,19 +14,23 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.RecyclerView
-import com.katorabian.editor.common.extensions.*
-import com.katorabian.editor.R
-import com.katorabian.editor.common.utils.other.PermissionsExtensions
-import com.katorabian.editor.common.utils.other.PermissionsExtensions.createMaterialAlertDialogBuilderWithMoreOptions
-import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStorageAndVideoCameraPermission
+import com.katorabian.editor.common.extensions.collectResultNavigation
+import com.katorabian.editor.common.extensions.collectUiState
+import com.katorabian.editor.common.extensions.popBackStack
+import com.katorabian.editor.common.extensions.safeNavigate
+import com.katorabian.editor.common.extensions.showToast
+import com.katorabian.editor.BuildConfig
+import com.katorabian.editor.core.R as CoreR
 import com.katorabian.photoeditor.player.PlayerManagerForPreviewLocal
+import com.katorabian.editor.core.utils.other.PermissionsExtensions
+import com.katorabian.editor.core.utils.other.PermissionsExtensions.createMaterialAlertDialogBuilderWithMoreOptions
+import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStorageAndVideoCameraPermission
 import com.katorabian.editor.databinding.FragmentFileSelectionBinding
 import com.katorabian.editor.model.model.ItemFileSelectionUi
 import com.katorabian.editor.model.model.PhotoMedia
 import com.katorabian.editor.model.model.VideoMedia
 import com.katorabian.editor.fragment.story_editor.PopupFolderSelectFragment
 import org.koin.androidx.viewmodel.ext.android.viewModel
-
 
 class FileSelectionFragment : Fragment() {
     private val playerManager by lazy { PlayerManagerForPreviewLocal() }
@@ -63,7 +67,7 @@ class FileSelectionFragment : Fragment() {
                     viewLifecycleOwner, cameraSelector, preview
                 )
             } catch (exc: Exception) {
-                showToast(R.string.error_camera)
+                showToast(CoreR.string.error_camera)
             }
 
         }, ContextCompat.getMainExecutor(context))
@@ -144,9 +148,10 @@ class FileSelectionFragment : Fragment() {
 
     private fun showPermissionDialog() {
         createMaterialAlertDialogBuilderWithMoreOptions(
-            messageId = R.string.information_disable_storage_picking,
+            appId = BuildConfig.APPLICATION_ID,
+            messageId = CoreR.string.information_disable_storage_picking,
             actionForNegative = {
-                showToast(getString(R.string.error_permission))
+                showToast(CoreR.string.error_permission)
                 findNavController().popBackStack()
             },
             additionalForPositive = { goneToSettings = true }
@@ -154,7 +159,7 @@ class FileSelectionFragment : Fragment() {
     }
 
     private fun onPermissionDenied() {
-        showToast(getString(R.string.error_permission))
+        showToast(CoreR.string.error_permission)
         findNavController().popBackStack()
     }
 
@@ -170,8 +175,8 @@ class FileSelectionFragment : Fragment() {
         binding.spinnerStorage.text = run {
             val context = requireContext()
             when {
-                viewState.folder.name == null -> context.getString(R.string.root)
-                viewState.folder.isBaseFolder() -> context.getString(R.string.gallery)
+                viewState.folder.name == null -> context.getString(CoreR.string.root)
+                viewState.folder.isBaseFolder() -> context.getString(CoreR.string.gallery)
                 else -> viewState.folder.name.toString()
             }
         }
@@ -188,6 +193,7 @@ class FileSelectionFragment : Fragment() {
 
     private fun bindCameraCaller() {
         binding.rvLocalMedia.adapter = adapter
+        binding.rvLocalMedia.setHasFixedSize(true)
         binding.rvLocalMedia.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             var stateScrolling = false
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {

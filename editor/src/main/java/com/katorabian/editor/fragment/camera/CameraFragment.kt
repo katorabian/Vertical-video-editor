@@ -28,12 +28,12 @@ import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import com.google.android.material.tabs.TabLayoutMediator
 import com.katorabian.editor.common.extensions.safeNavigate
 import com.katorabian.editor.common.extensions.showToast
-import com.katorabian.editor.R
-import com.katorabian.editor.common.utils.other.PermissionsExtensions
-import com.katorabian.editor.common.utils.other.PermissionsExtensions.createMaterialAlertDialogBuilderWithMoreOptions
-import com.katorabian.editor.common.utils.other.PermissionsExtensions.createMultiplePermissionsLauncher
-import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStorageAndVideoCameraPermission
+import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.core.helpers.PresentationHelpers.safeNavigate
+import com.katorabian.editor.core.utils.other.PermissionsExtensions
+import com.katorabian.editor.core.utils.other.PermissionsExtensions.createMaterialAlertDialogBuilderWithMoreOptions
+import com.katorabian.editor.core.utils.other.PermissionsExtensions.createMultiplePermissionsLauncher
+import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStorageAndVideoCameraPermission
 import com.katorabian.editor.databinding.FragmentCameraBinding
 import com.katorabian.editor.model.model.Folder
 import com.katorabian.editor.model.model.PhotoMedia
@@ -42,6 +42,7 @@ import com.katorabian.editor.fragment.story_editor.TimeIndicatorCallback
 import com.katorabian.editor.fragment.story_editor.adapter.CameraStoriesAdapter
 import java.text.SimpleDateFormat
 import java.util.*
+import com.katorabian.editor.core.R as CoreR
 
 class CameraFragment : Fragment() {
 
@@ -78,9 +79,9 @@ class CameraFragment : Fragment() {
     private val tabConfigurationStrategy by lazy {
         TabLayoutMediator.TabConfigurationStrategy { tab, position ->
             tab.text = when (position) {
-                CameraStoriesAdapter.PHOTO_CAMERA -> getString(R.string.photo)
-                CameraStoriesAdapter.TEXT_EDITOR -> getString(R.string.text_adjective)
-                else -> getString(R.string.video)
+                CameraStoriesAdapter.PHOTO_CAMERA -> getString(CoreR.string.photo)
+                CameraStoriesAdapter.TEXT_EDITOR -> getString(CoreR.string.text_adjective)
+                else -> getString(CoreR.string.video)
             }
         }
     }
@@ -99,6 +100,7 @@ class CameraFragment : Fragment() {
     @SuppressLint("ClickableViewAccessibility")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
         binding.navigateUp.setOnClickListener { findNavController().popBackStack() }
 
         requestStorageAndVideoCameraPermission(
@@ -139,30 +141,32 @@ class CameraFragment : Fragment() {
         }?: onPermissionDenied()
     }
     private fun onPermissionDenied() {
-        showToast(getString(R.string.error_permission))
+        showToast(CoreR.string.error_permission)
         findNavController().popBackStack()
     }
 
     private fun showGeneralPermissionDialog(required: PermissionsExtensions.RequiredPermission) {
         val messageId = when (required) {
             PermissionsExtensions.RequiredPermission.CAMERA ->
-                R.string.information_disable_camera
+                CoreR.string.information_disable_camera
             PermissionsExtensions.RequiredPermission.STORAGE ->
-                R.string.information_disable_storage_picking
+                CoreR.string.information_disable_storage_picking
             else ->
-                R.string.information_disable_storage_and_camera
+                CoreR.string.information_disable_storage_and_camera
         }
         createMaterialAlertDialogBuilderWithMoreOptions(
+            appId = BuildConfig.APPLICATION_ID,
             messageId = messageId,
             actionForNegative = ::onPermissionDenied,
             additionalForPositive = { goneToSettings = true },
-            negativeButtonText = getString(R.string.to_previous_screen)
+            negativeButtonText = getString(CoreR.string.to_previous_screen)
         )
     }
 
     private fun showAudioPermissionDialog() {
         createMaterialAlertDialogBuilderWithMoreOptions(
-            messageId = R.string.information_disable_audiotracking,
+            appId = BuildConfig.APPLICATION_ID,
+            messageId = CoreR.string.information_disable_audiotracking,
             actionForNegative = {},
             additionalForPositive = { goneToSettings = true }
         )
@@ -257,7 +261,7 @@ class CameraFragment : Fragment() {
                     viewLifecycleOwner, cameraSelector, preview, imageCapture, videoCapture
                 )
             } catch (exc: Exception) {
-                showToast(getString(R.string.error_camera))
+                showToast(CoreR.string.error_camera)
             }
 
         }, ContextCompat.getMainExecutor(requireActivity()))
@@ -278,7 +282,7 @@ class CameraFragment : Fragment() {
                 if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) {
                     put(
                         MediaStore.Images.Media.RELATIVE_PATH,
-                        "Pictures/${getString(R.string.app_name)}"
+                        "Pictures/${getString(CoreR.string.app_name)}"
                     )
                 }
             }
@@ -297,21 +301,21 @@ class CameraFragment : Fragment() {
             object : ImageCapture.OnImageSavedCallback {
                 override fun onError(exc: ImageCaptureException) {
                     if (exc.imageCaptureError == ERROR_FILE_IO) {
-                        showToast(R.string.error_save_photo_in_video_folder)
+                        showToast(CoreR.string.error_save_photo_in_video_folder)
                         if (!retry)
                             takePhoto(true)
                     } else {
-                        showToast(R.string.error_save_photo)
+                        showToast(CoreR.string.error_save_photo)
                     }
                 }
 
                 override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                    val arg = context?.getString(R.string.app_name) ?: run {
-                        activity?.getString(R.string.app_name)
+                    val arg = context?.getString(CoreR.string.app_name) ?: run {
+                        activity?.getString(CoreR.string.app_name)
                     } ?: return
 
                     if (retry)
-                        showToast(R.string.save_photo_default_folder, arg)
+                        showToast(CoreR.string.save_photo_default_folder, arg)
 
                     val mediaContent =
                         PhotoMedia(0L, output.savedUri ?: return, "", 0, "", "image/jpeg")
@@ -385,7 +389,7 @@ class CameraFragment : Fragment() {
                                 )
                             } else {
                                 videoTimerCallback.cancel()
-                                confusedStopRecording(R.string.video_capture_stopped)
+                                confusedStopRecording(CoreR.string.video_capture_stopped)
                             }
                         } else {
                             Log.e(
@@ -394,7 +398,7 @@ class CameraFragment : Fragment() {
                             )
                             videoTimerCallback.cancel()
                             confusedStopRecording(
-                                R.string.video_capture_end_with_error_arg,
+                                CoreR.string.video_capture_end_with_error_arg,
                                 recordEvent.let {
                                     it.cause?.message ?: it.error.toString()
                                 }

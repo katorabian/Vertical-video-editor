@@ -16,24 +16,25 @@ import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import com.katorabian.editor.common.extensions.collectResultNavigation
+import com.katorabian.editor.common.extensions.showToast
+import com.katorabian.editor.common.utils.hideSoftKeyboard
 import com.katorabian.editor.R
 import com.katorabian.editor.base.presentation.activity.CreaterPost
-import com.katorabian.editor.base.presentation.extension.hideSoftKeyboard
-import com.katorabian.editor.common.utils.other.PermissionsExtensions.requestStoragePermission
-import com.katorabian.editor.common.utils.ui.collectResultNavigation
-import com.katorabian.editor.common.utils.ui.showToast
-import com.katorabian.editor.databinding.FragmentImageStoryEditorBinding
 import com.katorabian.editor.core.helpers.BitmapHelper.rotate
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
-import com.katorabian.editor.core.helpers.UiHelper.advVisible
-import com.katorabian.editor.core.helpers.UiHelper.getDominantColorByUri
+import com.katorabian.editor.core.presentation.UiHelper.advVisible
+import com.katorabian.editor.core.presentation.UiHelper.getDominantColorByUri
+import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStoragePermission
+import com.katorabian.editor.databinding.FragmentImageStoryEditorBinding
 import com.katorabian.editor.fragment.story_editor.ImageEditorHelper
 import com.katorabian.editor.fragment.story_editor.PopupMetaStickerSelectorFragment.*
-import com.yalantis.ucrop.util.BitmapLoadUtils
 import com.katorabian.photoeditor.PhotoEditorView
+import com.katorabian.editor.ucrop.util.BitmapLoadUtils
 import com.katorabian.editor.core.helpers.toHexString
 import java.io.File
+import com.katorabian.editor.core.R as CoreR
 
 
 class ImageStoryEditorFragment : Fragment() {
@@ -103,13 +104,13 @@ class ImageStoryEditorFragment : Fragment() {
                             imageEditorHelper?.setPhotoEditorBackground(bitmapBackground)
                             val bitmap = decodeBitmapFile(file) ?: return@post
                             imageEditorHelper?.addImageSticker(bitmap)
-                        } ?: showMessageAndGoBack(getString(R.string.failed_to_access_media_file))
+                        } ?: showMessageAndGoBack(getString(CoreR.string.failed_to_access_media_file))
 //                        imageEditorHelper?.addTextView()
                     }
                 }
             },
             failed = {
-                showToast(getString(R.string.error_permission))
+                showToast(CoreR.string.error_permission)
                 findNavController().popBackStack()
             }
         )
@@ -169,8 +170,8 @@ class ImageStoryEditorFragment : Fragment() {
             )
         }
 
-        showToast(getString(R.string.waiting_information_story_part1))
-        showToast(getString(R.string.waiting_information_story_part2))
+        showToast(CoreR.string.waiting_information_story_part1)
+        showToast(CoreR.string.waiting_information_story_part2)
         findNavController().popBackStack(R.id.story_selection_graph, true)
     }
 
