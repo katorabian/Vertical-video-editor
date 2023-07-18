@@ -1,4 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="skip">Skip</string>
+    <string name="next">Continue</string>
+    <string name="clear">clear</string>
+    <string name="back">Back</string>
+    <string name="channel_id_default" translatable="false">editor</string>
+    <string name="channel_id_dialog" translatable="false">Сообщения</string>
+    <string name="channel_id_post" translatable="false">Публикации</string>
+    <string name="channel_id_profile" translatable="false">Профиль</string>
+    <string name="channel_id_event" translatable="false">События</string>
+    <string name="channel_id_story" translatable="false">Истории</string>
+    <string name="channel_id_comment" translatable="false">Комментарии</string>
+    <!-- Time Elapsed -->
+    <plurals name="years">
+        <item quantity="zero">less than a year ago</item>
+        <item quantity="one">%d year ago</item>
+        <item quantity="two">%d years ago</item>
+        <item quantity="few">%d years ago</item>
+        <item quantity="many">%d years ago</item>
+        <item quantity="other">%d years ago</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="zero">less than a month ago</item>
+        <item quantity="one">%d month ago</item>
+        <item quantity="two">%d months ago</item>
+        <item quantity="few">%d months ago</item>
+        <item quantity="many">%d months ago</item>
+        <item quantity="other">%d months ago</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="zero">less than a day ago</item>
+        <item quantity="one">%d day ago</item>
+        <item quantity="two">%d days ago</item>
+        <item quantity="few">%d days ago</item>
+        <item quantity="many">%d days ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="zero">less than a hour ago</item>
+        <item quantity="one">%d hour ago</item>
+        <item quantity="two">%d hours ago</item>
+        <item quantity="few">%d hours ago</item>
+        <item quantity="many">%d hours ago</item>
+        <item quantity="other">%d hours ago</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="zero">less than a minute ago</item>
+        <item quantity="one">%d minute ago</item>
+        <item quantity="two">%d minutes ago</item>
+        <item quantity="few">%d minutes ago</item>
+        <item quantity="many">%d minutes ago</item>
+        <item quantity="other">%d minutes ago</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="zero">just now</item>
+        <item quantity="one">%d second ago</item>
+        <item quantity="two">%d seconds ago</item>
+        <item quantity="few">%d seconds ago</item>
+        <item quantity="many">%d seconds ago</item>
+        <item quantity="other">%d seconds ago</item>
+    </plurals>
+    <string name="just_now">just now</string>
+
+    <string name="report_ty">Thank you for letting us know</string>
+    <string name="report_close">Close</string>
+
+    <string name="search">Search</string>
+    <string name="cancel">Cancel</string>
+
     <string name="app_name" translatable="false">editor</string>
     <string name="logo_name" translatable="false">QR\'me</string>
     <string name="online" translatable="false">online</string>
@@ -12,26 +81,26 @@
     <string name="png" translatable="false">png</string>
     <string name="svg" translatable="false">svg</string>
 
+    <string name="nav_feed">Feed</string>
+    <string name="nav_events">Events</string>
+    <string name="nav_my_qr">My QR</string>
+    <string name="nav_messages">Messages</string>
+    <string name="nav_profile">Profile</string>
+
 
     <!-- Login Activity -->
     <string name="phone_or_email">Phone number or email</string>
     <string name="phone">Phone</string>
-    <string name="phone_number">Phone number</string>
     <string name="email">E-mail</string>
     <string name="email_orig" translatable="false">E-mail</string>
     <string name="nickname">Nickname</string>
-    <string name="password">Password</string>
     <string name="repeat_password">Repeat password</string>
-    <string name="to_login">Login</string>
     <string name="to_logout">Logout</string>
     <string name="to_sign_up">Sign up</string>
-    <string name="sign_up">Sign up</string>
     <string name="password_recovery">Password\nrecovery</string>
 
     <string name="forgot_login_details_ask">Forgot password?</string>
-    <string name="forgot_login_details_ask_new">Forgot your login details?</string>
     <string name="no_account_ask">No account?</string>
-    <string name="have_an_account">Have an account?</string>
     <string name="theme_color">Theme color</string>
     <string name="enter_email_or_phone_or_both">You may enter email/phone or both</string>
     <string name="enter_email">You may enter email</string>
@@ -66,7 +135,7 @@
     <string name="first_name">First name</string>
     <string name="full_name">First name and Second name</string>
     <string name="enter_full_name">Enter first name and last name</string>
-    <string name="save_changes">Save changes</string>
+    <string name="update_changes">Update information</string>
     <string name="further">Further</string>
     <string name="edit_personal_info">Editing personal information</string>
     <string name="coming_soon">Coming soon</string>
@@ -77,6 +146,7 @@
     <string name="nav_life_label" translatable="false">Life</string>
     <string name="nav_post_label">Post</string>
     <string name="nav_chat_label">Chat</string>
+    <string name="create_new_dialog">Create new dialog</string>
     <string name="nav_profile_label">Profile</string>
     <string name="career">career</string>
     <string name="edit_profile">Edit profile</string>
@@ -89,10 +159,12 @@
     <string name="follow_message">You are followed</string>
     <string name="unfollow_message">Follow canceled</string>
     <string name="follow_request_message">Cancel request</string>
+    <string name="requested">Requested</string>
     <string name="settings">Settings</string>
     <string name="calendar">Calendar</string>
     <string name="qr_announce">Announce</string>
     <string name="zero_int" translatable="false">0</string>
+    <string name="zero_float_percent" translatable="false">0,0%</string>
     <string name="you_dont_have_any_anounse">You don\'t have any posts yet.\nMake your first announcement</string>
     <string name="account">Account</string>
     <string name="notifications">Notifications</string>
@@ -104,7 +176,7 @@
     <string name="indicate_email">Enter your postal address, then confirm it by entering a 4-digit code</string>
     <string name="report_a_bug">Report a bug</string>
     <string name="policy">Policy</string>
-    <string name="options_info">Information</string>
+    <string name="info">Information</string>
     <string name="personal_info">Personal information</string>
     <string name="sex">Sex</string>
     <string name="sex_male">Male</string>
@@ -116,8 +188,8 @@
     <string name="accept_follow">Accept follow request</string>
 
     <!-- Nav Home -->
-    <string name="search">Search</string>
     <string name="you">you</string>
+    <string name="your_story">Your story</string>
     <string name="more">More</string>
     <string name="report_a_violation">Report</string>
     <string name="repost">Repost</string>
@@ -125,7 +197,10 @@
     <string name="personal_data">Personal data</string>
     <string name="language">Language</string>
     <string name="closed_account">Closed account</string>
-    <string name="remove_account">Delete my account</string>
+    <string name="remove_account">Delete account</string>
+    <string name="hidedStories">Скрытые истории</string>
+    <string name="blockAccounts">Заблокированные аккаунты</string>
+    <string name="disabledMessages">Запрет сообщений</string>
     <string name="contact_sync">Contact sync</string>
     <string name="data_transfer_from_instagram">Data transfer from Instagram</string>
     <string name="decor">Decor</string>
@@ -142,6 +217,7 @@
     <string name="create">Create</string>
     <string name="post">Post</string>
     <string name="story">Story</string>
+    <string name="story_v2">Сторис</string>
     <string name="stories">Stories</string>
     <string name="announce">Announce</string>
     <string name="bind_to_qr_post">Bind to QR-post</string>
@@ -184,7 +260,7 @@
     <!-- Search -->
     <string name="already_following">Following</string>
     <string name="no_content">No content</string>
-    <string name="publishments">Publishments: %s</string>
+    <string name="publishments">%s Publishments</string>
 
     <!--Comments-->
     <string name="comments">Comments: %d</string>
@@ -298,6 +374,7 @@
     <string name="category_education">Education</string>
     <string name="category_food">Food</string>
     <string name="category_leisure_communication">Leisure/Communication</string>
+    <string name="category_leisure_and_communication">Leisure and Communication</string>
 
     <string name="btn_show">Show more</string>
     <string name="btn_hide">Hide</string>
@@ -313,20 +390,20 @@
     </plurals>
 
     <!--Journal (actions) -->
+    <string name="action_undefined">unknown event</string>
     <string name="action_like">liked your post</string>
     <string name="action_follow">started following you</string>
     <string name="action_comment">wrote a comment on the post:%s</string>
     <string name="action_follow_intent">Made a follow request</string>
     <string name="action_follow_announce">joined the announce</string>
     <string name="action_like_announce">liked your announce</string>
-    <string name="subscribe_in_response">Subscribe in response</string>
+    <string name="subscribe_in_response">Subscribe\nin response</string>
     <string name="block_event">The post was blocked</string>
 
     <!--search History-->
     <string name="clear_history">Clear</string>
     <string name="history">Search History</string>
 
-    <string name="cancel">Cancel</string>
     <string name="cancel2">Cancel</string>
 
     <!--Filters-->
@@ -374,6 +451,7 @@
     <string name="food">Food</string>
     <string name="sport">Sport</string>
     <string name="leisure_communication">Leisure /\ncommunication</string>
+    <string name="leisure_and_communication">Leisure and communication</string>
     <string name="games">Games</string>
     <string name="other">Other</string>
     <string name="time">Time</string>
@@ -389,6 +467,7 @@
     <string name="select_time_end">Selected Time End</string>
     <string name="nav_top">Top</string>
     <string name="announces_title">announces</string>
+    <string name="options">Options</string>
     <string name="profile">Profile</string>
     <string name="support_chat">Support Chat</string>
     <string name="advertising_cabinet">Advertising cabinet</string>
@@ -493,6 +572,8 @@
 
     <!-- Sticker -->
     <string name="add_location">Add location</string>
+    <string name="location_variant">Location</string>
+    <string name="hashtag">Hashtag</string>
     <string name="reference">Reference</string>
 
     <!-- Account popup -->
@@ -527,6 +608,7 @@
     <string name="personal_data_usage_policy">Privacy policy</string>
     <string name="rules_posting_announcements">Rules for posting announcements</string>
     <string name="rules_reviewing_user_applications">Rules for reviewing user applications</string>
+    <string name="rules_retensh">Rules retenshn</string>
     <string name="card_clients">Customer card</string>
     <string name="feature_future">To appear soon</string>
     <string name="share_intent_text_post">Hey, I found a great post, check it out :)\n%s</string>
@@ -597,6 +679,7 @@
     <string name="success_save">The data has been saved successfully!</string>
     <string name="please_wait">Another video story is being processed, please wait until the end and start again</string>
     <string name="block_user">Block a user</string>
+    <string name="unblock_user">Разблокировать пользователя</string>
     <string name="block_content">Block</string>
     <string name="report_user">Report a user</string>
     <string name="share_user">Share User Profile</string>
@@ -646,23 +729,56 @@
     <string name="text_adjective">Text</string>
     <string name="touch_to_enter">Touch to enter</string>
 
+    <!--Both auths-->
 
+    <!--Auth V1-->
     <string name="authorization">Authorization</string>
-    <string name="first_login_welcome">A social network for dating and emotions. Spend time with us!</string>
     <string name="first_login_app_name" translatable="false">QR’ME</string>
-    <string name="sign_in_title_username">Nickname or E-mail</string>
     <string name="license_hint">By clicking on the button, you confirm that you are familiar with the license agreement and the community rules</string>
-    <string name="register_send_code">Send the code</string>
     <string name="register_enter_e_mail">Enter your E-MAIL</string>
-    <string name="recovery_description">To recover your account password, enter your phone number or e-mail</string>
     <string name="recovery_description_without_number">To recover your account password, enter your e-mail</string>
-    <string name="password_recovery_description">A 4-digit code has been sent to your email %1$s, enter it below</string>
     <string name="password_phone_sms_recovery_description">A 4-digit code has been sent to your phone %1$s, enter it below</string>
     <string name="error_email">Email cannot be empty</string>
     <string name="error_invalid_email">Incorrect email</string>
     <string name="error_phone">The phone can\'t be empty</string>
     <string name="post_for_everyone">For everyone</string>
-    <string name="create_password_for_further_access">Create a password for further access to the application</string>
+    <!--Auth V2-->
+    <string name="_12" translatable="false">12</string>
+    <string name="number_auth_v2_placeholder" translatable="false">(***) ***-**-**</string>
+    <string name="continue_welcome_license">By continuing, you accept the terms of the user agreement and privacy policy</string>
+    <string name="continue_welcome_license_placeholder">By continuing, you confirm that you are familiar with the license agreement and the community rules</string>
+    <string name="welcome_text">QR code,\n<font color="#88FFFFFF">that works\nfor you!</font></string>
+    <string name="login_problem">Login problems?</string>
+    <string name="enter">Enter</string>
+    <string name="auth_header_sign_up_title">Friendship starts with\ngetting to know each other</string>
+    <string name="auth_header_sign_in_title">Welcome</string>
+    <string name="auth_header_restore_title">Let\'s get your access back!</string>
+    <string name="auth_header_sent_sms_title">Sent you an SMS</string>
+    <string name="auth_header_come_up_title">It remains to come up with a new password</string>
+    <string name="auth_header_password_up_title">Left just a little bit</string>
+    <string name="auth_header_sent_gender_and_age">Left just a little bit</string>
+    <string name="auth_enter_your_phone_number">Enter your phone number</string>
+    <string name="auth_enter_your_nickname">Enter your nickname</string>
+    <string name="auth_phone_err_smth_get_wrong">Something went wrong. Check if the number you entered is correct</string>
+    <string name="auth_nickname_err_smth_get_wrong">Something went wrong. Check if the nickname you entered is correct</string>
+    <string name="auth_phone_code_sent">We will send a 4-digit SMS code to your phone number for confirmation</string>
+    <string name="auth_enter_4_digit_code_from_sms_arg"><![CDATA[Enter the 4-digit code from the SMS sent to the number<br><font color="#FFFFFF">%s</font>]]></string>
+    <string name="auth_send_sms_again_in_time_arg"><![CDATA[Send SMS again <font color="#FFFFFF">in %s</font>]]></string>
+    <string name="auth_wrong_password">Неверный пароль. Проверьте правильность введенных данных</string>
+    <string name="auth_wrong_code_entered">Wrong code entered</string>
+    <string name="auth_send_code_again">Send code again</string>
+    <string name="auth_choose_your_gender">Choose your gender</string>
+    <string name="auth_enter_your_age">Enter your age</string>
+    <string name="auth_enter_your_age_from_12_to_99">Enter your age from 12 to 99</string>
+    <string name="auth_enter_password">Enter a password</string>
+    <string name="auth_enter_password_v2">Enter a password</string>
+    <string name="auth_password_arent_equals">Passwords do not match, please try again</string>
+    <string name="auth_oops">Oops!</string>
+    <string name="auth_not_correct_age">Not correct age. Age can be from 12 to 99 years old</string>
+    <string name="auth_login_with_nickname">Login with nickname</string>
+    <string name="auth_login_with_phone">Login with phone number</string>
+    <string name="auth_incorrect_phone_or_nickname">Phone number or nickname entered incorrectly</string>
+    <string name="auth_tag_nickname" translatable="false"><![CDATA[<font color="#FFFFFF">@%s</font>]]></string>
 
     <string name="video_capture_stopped">Video capture was stopped</string>
 
@@ -755,40 +871,24 @@
     <string name="user_locked">Your access is locked</string>
 
     <string name="people_short">ppl</string>
-    <string name="age_screen_description">Specify your real age. This information will not be shown in your public profile</string>
     <string name="error_enter_age">Enter the correct age, more than 12 years old</string>
-    <string name="enter_gender">Enter your gender. This information will not appear on your public profile.</string>
     <string name="age_hint">25 years old</string>
     <string name="post_description_more">&#032;more</string>
     <string name="ellipsis" translatable="false">…</string>
 
     <string name="story_will_be_storaged">A copy of the story will be saved in the Gallery</string>
     <string name="story_wont_be_storaged">A copy of the story won\'t be saved in the Gallery</string>
-    <string name="close_friends">Close friends</string>
-    <string name="friendsHint">No one will receive a notification that you have edited the "Close Friends" list.\n\nYou can edit the list after the story is published. Users who haven\'t viewed your story won\'t be able to see it.</string>
 
     <string name="dialog_ask_delete_account">Are you sure you want to delete your account?</string>
     <string name="account_disable_success">Account deleted successfully</string>
 
     <string name="msg_account_blocked">Account is blocked</string>
     <string name="mark_user_message">You have been marked in history</string>
-    <string name="list_friends_changed">The list of "Close friends" has been changed</string>
+    <string name="mention_in_story_from_member">You were mentioned in story</string>
+    <string name="mention_in_story_from_you">You mentioned in the story</string>
     <string name="select_all">Select_all</string>
+    <string name="clean_all">Clean all</string>
 
-    <plurals name="count_possible_friends">
-        <item quantity="zero">%d contact</item>
-        <item quantity="one">%d contact</item>
-        <item quantity="few">%d contacts</item>
-        <item quantity="many">%d contacts</item>
-        <item quantity="other">%d contacts</item>
-    </plurals>
-    <plurals name="count_friends">
-        <item quantity="zero">%d friend</item>
-        <item quantity="one">%d friend</item>
-        <item quantity="few">%d friends</item>
-        <item quantity="many">%d friends</item>
-        <item quantity="other">%d friends</item>
-    </plurals>
     <string name="saved_qa">saved</string>
     <string name="comment_do_reaction">Leave a reaction</string>
     <string name="comment_do_reply">Reply</string>
@@ -819,9 +919,6 @@
     <string name="copied">Copied</string>
     <string name="phone_county_code_ru" translatable="false">+7</string>
 
-    <string name="tv_title_enter_name">Personal\nInformation</string>
-    <string name="nickname_description">Come up with a Nickname to make it easier to find or recognize you</string>
-    <string name="nickname_hint_header">Enter nickname</string>
     <string name="nickname_hint" translatable="false">Ivan2004</string>
     <string name="media_send_success">Media sent successfully</string>
     <string name="error_message_no_load">The message has not been uploaded</string>
@@ -852,10 +949,13 @@
     <string name="phone_changed">Phone number successfully changed</string>
 
     <string name="you_have_seen_all_publishments_event">You have looked at all user updates on which</string>
+    <string name="you_have_seen_all_publishments_event_v2">You have looked at all user updates on which</string>
     <string name="recommendation_content_below">Below is the recommended content.</string>
     <string name="recommendation_content_p">Below is the recommended content.</string>
+    <string name="recommendation_content_p_v2">Below is the recommended content</string>
     <string name="recommendation_content_t">Recommended content</string>
     <string name="see_older_content">See older posts</string>
+    <string name="see_older_content_v2">See older posts</string>
     <string name="no_enable_gps">unable to switch on the gps</string>
     <string name="qa">QA</string>
     <string name="hide">hide</string>
@@ -863,14 +963,110 @@
     <string name="error_hapanned">An error has occurred</string>
     <string name="retention_month_come">Came within a month</string>
     <string name="statistics">Statistics</string>
-    <string name="retention_statistics_description">This is the user\'s projected income\n at the end of the current month in rubles</string>
+    <string name="retention_statistics_description">This is the user\'s projected income\nat the end of the current month in rubles</string>
     <string name="retention_program">Retention program</string>
     <string name="join_variant_2">Join</string>
     <string name="retention_you_are_not_joined">You are not participating\nin the retention program yet</string>
-    <string name="retention_accept_license_program">By clicking on the button, you confirm that you have read \nthe license agreement and community rules</string>
-    <string name="enter_phone_for_payment">Enter the number for payment</string>
+    <string name="retention_accept_license_program">By clicking on the button, <a href="https://localhost/info/monetization-rules">you confirm</a> that you have read \nthe license agreement and community rules</string>
+    <string name="enter_phone_for_payment">Enter the number to receive the payout</string>
     <string name="connected_sbp">connected to SPB</string>
     <string name="you_are_not_connected_sbp">You must be connected to the SPB system</string>
-    <string name="retention_join_description">Место для текста...</string>
+    <string name="retention_join_description">Phone screen text: Enter the phone number linked to the fast payment system to receive a monthly reward. If you don\'t know how to bind a number to the SBP, write to us in the chat support (the button is active), and we will definitely help you!</string>
     <string name="verify_data">Verify data</string>
+    <string name="retention_prejoin_desc">Monetization is a section that allows each user to earn for the activity shown inside QR\'ME! Gain followers, likes, post more interesting content and get on the leaderboard to get rewards at the end of the month!</string>
+    <string name="retention_program_option">Monetization</string>
+
+    <!--Alert message-->
+    <string name="message_alert_enter_phone">Soon, login to QR’ME by mail and through third-party services will stop. You can log in only by nickname and phone number.\n\nTherefore, please provide your phone number</string>
+    <string name="adding_phone">Add a number</string>
+    <string name="enter_later">Enter later</string>
+
+    <string name="retention_table_subscribers">Number of\nsubscribers</string>
+    <string name="retention_table_subscribers_ref">Number of\nsubscribers (ret.)</string>
+    <string name="retention_table_content_value">Value of\ncontent</string>
+    <string name="retention_table_reactions">Reactions</string>
+    <string name="equal_index">Equal index</string>
+    <string name="retention_coefficent">coeff.</string>
+
+    <!--Redesign refactor-->
+    <string name="maps">Maps</string>
+    <string name="contacts">Contacts</string>
+    <string name="add_a_comment">Add a comment…</string>
+    <string name="mute">Mute</string>
+    <string name="comment_of_username_and_text_arg" formatted="true" translatable="false"><![CDATA[<font color="#FFFFFF"><b>%s</b></font>: <font color="#E3E3E3">%s</font>]]></string>
+
+    <string name="name_event">Event name</string>
+    <string name="start_date_event">The beginning of the event</string>
+    <string name="start_time_event">Start time</string>
+    <string name="end_date_event">Completion date</string>
+    <string name="end_time_event">Completion time</string>
+    <string name="add_date_time_event">Add end date and time</string>
+    <string name="who_see_event">Who can see him?</string>
+    <string name="venue_event">Venue</string>
+    <string name="hint_enter_address">Enter the address</string>
+    <string name="description_event">Description of the event</string>
+    <string name="link_tickets">Link to tickets</string>
+    <string name="link_website">Link to the website</string>
+    <string name="create_event">Create Event</string>
+    <string name="select_category">Select category</string>
+
+
+    <string name="interested">Interested</string>
+    <string name="i_go">I\'ll go</string>
+    <string name="i_not_go">I won\'t go</string>
+    <string name="tickets">Tickets</string>
+    <string name="site">Site</string>
+    <string name="more_about_event">More about the event</string>
+    <string name="more_detailed">More detailed</string>
+    <string name="from">from</string>
+    <string name="to">to</string>
+    <string name="link_not_provided">Link not provided</string>
+    <string name="will_go">Will go</string>
+    <string name="interest_in">Interest in</string>
+    <string name="add_to_bookmarks">Add to bookmarks</string>
+    <string name="remove_to_bookmarks">Remove from bookmarks</string>
+    <string name="copy_link">Copy link</string>
+    <string name="spec_symbol_star" translatable="false">*</string>
+    <string name="link_copied">Link copied</string>
+
+    <string name="more_friends">Больше друзей</string>
+    <string name="more_friends_description">Включите синхронизацию контактов, чтобы улучшить рекомендации</string>
+
+    <string name="popupShowMoreUserDisableMessages">Запретить отправку сообщений</string>
+    <string name="popupShowMoreUserEnableMessages">Разрешить отправку сообщений?</string>
+
+    <string name="popupShowMoreUserHideStoriesSuccess">%1$s больше не будет видеть ваши истории</string>
+    <string name="popupShowMoreUserShowStoriesSuccess">%1$s теперь может видеть ваши истории</string>
+    <string name="popupShowMoreUserConfirmHideStories">Теперь %1$s не сможет видеть фото и видео, которые вы добавляете в свои истории</string>
+    <string name="popupShowMoreUserTitleConfirmHideStories">Скрыть истории от %1$s?</string>
+    <string name="popupShowMoreUserTitleConfirmDisableMessages">Запретить отправку сообщений для %1$s?</string>
+    <string name="popupShowMoreUserTitleConfirmBlock">Вы действительно хотите заблокировать %1$s?</string>
+    <string name="popupShowMoreUserConfirmDisableMessages">Этот пользователь не сможет отправлять вам личные сообщения</string>
+    <string name="popupShowMoreUserConfirmBlock">Этот пользователь не сможет отправлять вам личные сообщения и просматривать контент на вашей странице</string>
+    <string name="popupShowMoreUserConfirmEnableMessages">%1$s теперь может отправлять вам личные сообщения</string>
+    <string name="popupShowMoreUserSuccessBlocks">%1$s теперь не сможет отправлять вам личные сообщения и просматривать контент на вашей странице</string>
+    <string name="popupShowMoreUserSuccessUnblocks">%1$s теперь сможет отправлять вам личные сообщения и просматривать контент на вашей странице</string>
+    <string name="ban">Запретить</string>
+
+    <string name="popupShowMoreUserConfirmBlockMessages">Этот пользователь не сможет отправлять вам личные сообщения</string>
+    <string name="popupShowMoreUserConfirmUnblockMessages">%1$s теперь может отправлять вам личные сообщения</string>
+
+    <string name="event_button_interest">Interested</string>
+    <string name="event_button_join">I\'ll go</string>
+    <string name="item_event_join_and_interest_format_back_trouble">Will go %d</string>
+    <string name="event_item_date_format">from %s to %s</string>
+
+    <string name="calendrar_title">Your events</string>
+    <string name="actions_journal_title">Activity</string>
+
+
+    <string name="journal_selection_group_today">Today</string>
+    <string name="journal_selection_group_week">This week</string>
+    <string name="journal_selection_group_month">This month</string>
+    <string name="journal_selection_group_other">Later</string>
+
+    <string name="lang_russian">Russian</string>
+    <string name="lang_english">English</string>
+
+
 </resources>

@@ -7,9 +7,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.Keep
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.katorabian.editor.R
-import com.katorabian.editor.common.utils.ui.popBackStack
-import com.katorabian.editor.common.utils.ui.saveResultCurrentNavigation
+import com.katorabian.editor.common.extensions.popBackStack
+import com.katorabian.editor.common.extensions.saveResultCurrentNavigation
+import com.katorabian.editor.core.R as CoreR
 import com.katorabian.editor.databinding.FragmentPopupMetaStickerSelectorBinding
 import com.katorabian.editor.databinding.ItemMetaStickerSelectorBinding
 import kotlinx.parcelize.Parcelize
@@ -24,7 +24,10 @@ class PopupMetaStickerSelectorFragment : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setStyle(STYLE_NORMAL, R.style.Theme_editor_Dark_TransparentBottomSheetDialogTheme)
+        setStyle(
+            STYLE_NORMAL,
+            CoreR.style.Theme_editor_Dark_TransparentBottomSheetDialogTheme
+        )
     }
 
     override fun onCreateView(
@@ -45,28 +48,33 @@ class PopupMetaStickerSelectorFragment : BottomSheetDialogFragment() {
                 ResultPopupMetaStickerSelectorFragment.LOCATION -> ItemMetaStickerSelectorBinding.inflate(
                     inflater, binding.flexboxStickers, true
                 ).metaSelectorButton.apply {
-                    setText(R.string.add_location)
+                    setText(CoreR.string.location_variant)
                     setCompoundDrawablesWithIntrinsicBounds(
-                        R.drawable.ic_pin_story_loc, 0, 0, 0
+                        CoreR.drawable.ic_widget_location, 0, 0, 0
                     )
                 }
 
                 ResultPopupMetaStickerSelectorFragment.HASHTAG -> ItemMetaStickerSelectorBinding.inflate(
                     inflater, binding.flexboxStickers, true
                 ).metaSelectorButton.apply {
-                    text = "#"
-                    textSize = resources.getDimension(R.dimen.sp_10)
+                    setText(CoreR.string.hashtag)
+                    setCompoundDrawablesWithIntrinsicBounds(
+                        CoreR.drawable.ic_widget_hashtag, 0, 0, 0
+                    )
                 }
 
                 ResultPopupMetaStickerSelectorFragment.TAG -> ItemMetaStickerSelectorBinding.inflate(
                     inflater, binding.flexboxStickers, true
                 ).metaSelectorButton.apply {
-                    setText(R.string.reference)
+                    setText(CoreR.string.reference)
+                    setCompoundDrawablesWithIntrinsicBounds(
+                        CoreR.drawable.ic_widget_tag, 0, 0, 0
+                    )
                 }
 
                 ResultPopupMetaStickerSelectorFragment.CANCEL -> null
             }?.setOnClickListener {
-                it.setBackgroundResource(R.drawable.bt_app_gradient)
+                it.setBackgroundResource(CoreR.drawable.bt_app_gradient)
                 finishWith(result)
             }
         }
