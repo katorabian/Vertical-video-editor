@@ -22,6 +22,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.*
 import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
@@ -30,6 +31,7 @@ import com.katorabian.editor.common.extensions.safeNavigate
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.core.helpers.PresentationHelpers.safeNavigate
+import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.createMaterialAlertDialogBuilderWithMoreOptions
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.createMultiplePermissionsLauncher
@@ -100,6 +102,8 @@ class CameraFragment : Fragment() {
     @SuppressLint("ClickableViewAccessibility")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        appBarController()?.hideAppBar()
+        updatePaddingsForHost()
 
         binding.navigateUp.setOnClickListener { findNavController().popBackStack() }
 
@@ -119,6 +123,13 @@ class CameraFragment : Fragment() {
             safeNavigate(CameraFragmentDirections.actionCameraFragmentToStorySelectionFragment())
         }
         bindViewPager()
+    }
+
+    private fun updatePaddingsForHost() {
+        val paddingVertical = resources.getDimensionPixelOffset(CoreR.dimen.dp_16)
+        binding.root.updatePadding(top = paddingVertical, bottom = paddingVertical)
+        binding.root.clipChildren = false
+        binding.root.clipToPadding = false
     }
 
     private fun onPermissionReceived() = startCamera(modeCamera)
