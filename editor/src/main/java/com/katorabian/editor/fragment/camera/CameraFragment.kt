@@ -9,10 +9,12 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Log
+import android.util.Size
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.camera.core.AspectRatio
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCapture.ERROR_FILE_IO
@@ -243,6 +245,12 @@ class CameraFragment : Fragment() {
         }
     }
 
+    private fun getPreviewDimension(): Pair<Int, Int> {
+        val height = binding.run { viewFinder.measuredHeight - cameraBottomPanel.measuredHeight }
+        val width = binding.viewFinder.measuredWidth
+        return width to height
+    }
+
     private fun startCamera(cameraSelector: CameraSelector) {
         val cameraProviderFuture = ProcessCameraProvider.getInstance(requireActivity())
 
@@ -254,7 +262,12 @@ class CameraFragment : Fragment() {
                     it.setSurfaceProvider(binding.viewFinder.surfaceProvider)
                 }
 
-            imageCapture = ImageCapture.Builder().build()
+            val (width, height) = getPreviewDimension()
+            imageCapture = ImageCapture.Builder()
+                .setTargetResolution(
+                    Size(width, height)
+                )
+                .build()
 
             val recorder = Recorder.Builder()
                 .setQualitySelector(

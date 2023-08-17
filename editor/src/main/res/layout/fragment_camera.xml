@@ -2,7 +2,9 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:context=".feature.story_editor.fragment.CameraFragment">
 
     <androidx.camera.view.PreviewView
         android:id="@+id/viewFinder"
@@ -20,7 +22,7 @@
         android:layout_height="40dp"
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
-        android:background="@drawable/round_dark_colorless_ripple"
+        android:background="@drawable/round_redesign_ripple"
         android:contentDescription="@null"
         android:padding="10dp"
         android:paddingStart="8dp"
@@ -31,10 +33,11 @@
         app:tint="@color/white" />
 
     <LinearLayout
+        android:id="@+id/camera_bottom_panel"
         android:layout_width="match_parent"
         android:layout_height="?android:attr/actionBarSize"
         app:layout_constraintBottom_toBottomOf="parent"
-        android:background="?android:attr/colorBackground"
+        android:background="@color/redesign_primary_background"
         android:orientation="horizontal"
         android:clipChildren="false" >
 
@@ -42,7 +45,7 @@
             android:id="@+id/iv_go_gallery"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:background="@drawable/round_dark_colorless_ripple"
+            android:background="@drawable/round_redesign_ripple"
             android:contentDescription="@null"
             android:padding="8dp"
             android:layout_gravity="center"
@@ -57,12 +60,12 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:backgroundTint="?android:attr/colorBackground"
+            android:backgroundTint="@color/redesign_primary_background"
             android:backgroundTintMode="multiply"
             app:tabMode="fixed"
-            app:tabSelectedTextColor="?android:attr/textColor"
+            app:tabSelectedTextColor="?attr/bivariantTextColorPrimary"
             app:tabTextAppearance="@style/TextAppearance.AppCompat.Small"
-            app:tabTextColor="?android:attr/textColorHint"
+            app:tabTextColor="?attr/bivariantTextColorSecondary"
             app:tabIndicatorFullWidth="false"
             android:clipChildren="false"
             android:clipToPadding="false" >
@@ -75,6 +78,7 @@
             <com.google.android.material.tabs.TabItem
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"
+                android:visibility="gone"
                 android:text="@string/text_adjective" />
 
             <com.google.android.material.tabs.TabItem
@@ -87,14 +91,14 @@
             android:id="@+id/ic_mode_camera"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:background="@drawable/round_dark_colorless_ripple"
+            android:background="@drawable/round_redesign_ripple"
             android:contentDescription="@null"
-            android:padding="8dp"
+            android:padding="10dp"
             android:layout_gravity="center"
             android:layout_marginEnd="12dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_story_camera_mod"
+            app:srcCompat="@drawable/ic_camera_revert"
             app:tint="@color/white" />
     </LinearLayout>
 
