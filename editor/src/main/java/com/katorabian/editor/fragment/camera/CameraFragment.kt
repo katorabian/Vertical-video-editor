@@ -263,6 +263,7 @@ class CameraFragment : Fragment() {
                 }
 
             val (width, height) = getPreviewDimension()
+            //TODO нужно взять изначальный размер и изменить одну из его сторон, завместо использования величин экрана
             imageCapture = ImageCapture.Builder()
                 .setTargetResolution(
                     Size(width, height)
