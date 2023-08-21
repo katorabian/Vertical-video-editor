@@ -3,8 +3,12 @@ package com.katorabian.editor.fragment.story_editor
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ContentValues
+import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.ImageFormat
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
@@ -14,7 +18,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import androidx.camera.core.AspectRatio
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCapture.ERROR_FILE_IO
@@ -31,6 +34,8 @@ import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import com.google.android.material.tabs.TabLayoutMediator
 import com.katorabian.editor.common.extensions.safeNavigate
 import com.katorabian.editor.common.extensions.showToast
+import com.katorabian.base.EMPTY_STRING
+import com.katorabian.base.ZERO
 import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.core.helpers.PresentationHelpers.safeNavigate
 import com.katorabian.editor.core.presentation.appbar.appBarController
@@ -46,6 +51,8 @@ import com.katorabian.editor.fragment.story_editor.TimeIndicatorCallback
 import com.katorabian.editor.fragment.story_editor.adapter.CameraStoriesAdapter
 import java.text.SimpleDateFormat
 import java.util.*
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 import com.katorabian.editor.core.R as CoreR
 
 class CameraFragment : Fragment() {
@@ -151,8 +158,9 @@ class CameraFragment : Fragment() {
                         PermissionsExtensions.RequiredPermission.STORAGE
                 )
             }
-        }?: onPermissionDenied()
+        } ?: onPermissionDenied()
     }
+
     private fun onPermissionDenied() {
         showToast(CoreR.string.error_permission)
         findNavController().popBackStack()
@@ -162,8 +170,10 @@ class CameraFragment : Fragment() {
         val messageId = when (required) {
             PermissionsExtensions.RequiredPermission.CAMERA ->
                 CoreR.string.information_disable_camera
+
             PermissionsExtensions.RequiredPermission.STORAGE ->
                 CoreR.string.information_disable_storage_picking
+
             else ->
                 CoreR.string.information_disable_storage_and_camera
         }
@@ -251,6 +261,7 @@ class CameraFragment : Fragment() {
         return width to height
     }
 
+    @SuppressLint("RestrictedApi")
     private fun startCamera(cameraSelector: CameraSelector) {
         val cameraProviderFuture = ProcessCameraProvider.getInstance(requireActivity())
 
@@ -262,12 +273,22 @@ class CameraFragment : Fragment() {
                     it.setSurfaceProvider(binding.viewFinder.surfaceProvider)
                 }
 
-            val (width, height) = getPreviewDimension()
-            //TODO нужно взять изначальный размер и изменить одну из его сторон, завместо использования величин экрана
+            val (previewWidth, previewHeight) = getPreviewDimension()
             imageCapture = ImageCapture.Builder()
-                .setTargetResolution(
-                    Size(width, height)
-                )
+                .also { builder ->
+                    val cameraManager = activity
+                        ?.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+
+                    val maxHeight = getCaptureMaxPossibleHeight(cameraManager, modeCamera)
+                    val correctHeight = maxHeight?: previewHeight
+
+                    val calcWidth = correctHeight.toFloat() / previewHeight * previewWidth
+                    val correctWidth = ceil(calcWidth).toInt()
+
+                    builder.setTargetResolution(
+                        Size(correctWidth, correctHeight)
+                    )
+                }
                 .build()
 
             val recorder = Recorder.Builder()
@@ -290,6 +311,56 @@ class CameraFragment : Fragment() {
             }
 
         }, ContextCompat.getMainExecutor(requireActivity()))
+    }
+
+    private fun getCaptureMaxPossibleHeight(
+        cameraManager: CameraManager,
+        modeCamera: CameraSelector
+    ): Int? {
+        return when (modeCamera) {
+            CameraSelector.DEFAULT_BACK_CAMERA -> {
+                val cameraId = cameraManager.cameraIdList[0]
+                val characteristics = cameraManager.getCameraCharacteristics(cameraId)
+
+                val configMap = characteristics
+                    .get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
+
+                val jpegSizes: Array<Size>? = configMap
+                    ?.getOutputSizes(ImageFormat.JPEG)
+
+                val maxQualitySize = jpegSizes?.maxByOrNull { it.width * it.height }
+                val result = maxQualitySize?.height
+
+                result
+            }
+
+            CameraSelector.DEFAULT_FRONT_CAMERA -> {
+                val cameraIds = cameraManager.cameraIdList
+                var maxHeight: Int = 0
+                for (cameraId in cameraIds) {
+                    val characteristics = cameraManager.getCameraCharacteristics(cameraId)
+
+                    val facing = characteristics.get(CameraCharacteristics.LENS_FACING)
+                    if (facing == CameraCharacteristics.LENS_FACING_FRONT) {
+                        val configMap = characteristics
+                            .get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
+
+                        val sizes: Array<Size>? = configMap
+                            ?.getOutputSizes(ImageFormat.JPEG)
+
+                        val maxQualitySize = sizes?.maxByOrNull { it.width * it.height }
+                        val newHeight = maxQualitySize?.height ?: continue
+
+                        if (newHeight > maxHeight) {
+                            maxHeight = newHeight
+                        }
+                    }
+                }
+                maxHeight
+            }
+
+            else -> null
+        }
     }
 
     private fun takePhoto(retry: Boolean = false) {
@@ -335,15 +406,19 @@ class CameraFragment : Fragment() {
                 }
 
                 override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                    val arg = context?.getString(CoreR.string.app_name) ?: run {
-                        activity?.getString(CoreR.string.app_name)
-                    } ?: return
+                    val arg = context?.getString(CoreR.string.app_name)
+                        ?: run { activity?.getString(CoreR.string.app_name) }
+                        ?: return
 
-                    if (retry)
+                    if (retry) {
                         showToast(CoreR.string.save_photo_default_folder, arg)
+                    }
 
-                    val mediaContent =
-                        PhotoMedia(0L, output.savedUri ?: return, "", 0, "", "image/jpeg")
+                    val mediaContent = PhotoMedia(
+                        0L, output.savedUri ?: return,
+                        EMPTY_STRING, ZERO, EMPTY_STRING,
+                        "image/jpeg"
+                    )
 
                     findNavController().safeNavigate(
                         CameraFragmentDirections.actionCameraFragmentToImageStoryEditorFragment(
