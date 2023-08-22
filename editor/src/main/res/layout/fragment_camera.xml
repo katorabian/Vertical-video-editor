@@ -35,7 +35,7 @@
     <LinearLayout
         android:id="@+id/camera_bottom_panel"
         android:layout_width="match_parent"
-        android:layout_height="?android:attr/actionBarSize"
+        android:layout_height="@dimen/story_editor_bottom_panel"
         app:layout_constraintBottom_toBottomOf="parent"
         android:background="@color/redesign_primary_background"
         android:orientation="horizontal"

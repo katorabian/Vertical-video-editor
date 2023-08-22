@@ -4,7 +4,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
     tools:context="com.katorabian.editor.fragment.story_editor.ImageStoryEditorFragment">
 
     <com.katorabian.photoeditor.PhotoEditorView
@@ -315,7 +314,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <com.katorabian.editor.common.presentation.component.vertical_seek_bar.VerticalSeekBar
+    <com.katorabian.editor.core.presentation.component.vertical_seek_bar.VerticalSeekBar
         android:id="@+id/textSizeSeekbar"
         android:layout_width="wrap_content"
         android:layout_height="200dp"
@@ -347,8 +346,8 @@
     <FrameLayout
         android:id="@+id/fl_post_container"
         android:layout_width="match_parent"
-        android:layout_height="58dp"
-        android:background="@color/background_primary_dark"
+        android:layout_height="@dimen/story_editor_bottom_panel"
+        android:background="@color/redesign_primary_background"
         app:layout_constraintBottom_toBottomOf="parent">
 
         <androidx.appcompat.widget.AppCompatButton
@@ -380,5 +379,12 @@
             android:textSize="14sp" />
     </FrameLayout>
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:background="@drawable/inner_corner_for_story_editor"
+        android:layout_marginTop="-1dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/fl_post_container" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
