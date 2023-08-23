@@ -35,6 +35,7 @@ import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.editor.common.utils.hideSoftKeyboard
 import com.katorabian.editor.R
 import com.katorabian.editor.core.SUFFIX_TEMP
+import com.katorabian.editor.core.annotations.Temp
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
 import com.katorabian.photoeditor.player.models.ScaleType
@@ -61,7 +62,10 @@ import com.katorabian.editor.core.R as CoreR
 class VideoStoryEditorFragment : Fragment() {
     private val safeArgs by navArgs<VideoStoryEditorFragmentArgs>()
     private val video by lazy { safeArgs.video }
+
+    @Temp("Только на время разработки!!! Не забыть стереть, перед PR")
     private val fromCamera by lazy { safeArgs.fromCamera }
+//    private val fromCamera = true
 
     private var _binding: FragmentVideoStoryEditorBinding? = null
     private val binding get() = checkNotNull(_binding)
