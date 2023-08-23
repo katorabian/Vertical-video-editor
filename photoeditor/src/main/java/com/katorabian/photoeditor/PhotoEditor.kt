@@ -13,6 +13,7 @@ import android.widget.TextView
 import androidx.annotation.IntRange
 import androidx.annotation.RequiresPermission
 import androidx.annotation.UiThread
+import com.katorabian.photoeditor.player.models.ScaleType
 import com.katorabian.photoeditor.shape.ShapeBuilder
 
 /**
@@ -31,8 +32,7 @@ interface PhotoEditor {
     fun addVideo(
         playerManager: PlayerManagerForStoryEditor,
         videoUri: Uri,
-        predefinedWidth: Int,
-        predefinedHeight: Int
+        scaleType: ScaleType
     )
     fun addCustomSticker(
         view: View,

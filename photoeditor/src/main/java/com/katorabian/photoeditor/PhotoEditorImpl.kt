@@ -16,6 +16,7 @@ import android.widget.TextView
 import androidx.annotation.IntRange
 import androidx.annotation.RequiresPermission
 import androidx.appcompat.widget.AppCompatTextView
+import com.katorabian.photoeditor.player.models.ScaleType
 import com.katorabian.photoeditor.shape.ShapeBuilder
 
 /**
@@ -69,13 +70,12 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
     override fun addVideo(
         playerManager: PlayerManagerForStoryEditor,
         videoUri: Uri,
-        predefinedWidth: Int,
-        predefinedHeight: Int
+        scaleType: ScaleType
     ) {
         Log.d("Video", "addVideo")
         val multiTouchListener = getMultiTouchListener(true)
         val sticker = VideoSticker(builder, multiTouchListener, viewState, mGraphicManager, textUnselectCallback)
-        sticker.buildView(playerManager, videoUri, predefinedWidth, predefinedHeight)
+        sticker.buildView(playerManager, videoUri, scaleType)
         addToEditor(sticker)
     }
 

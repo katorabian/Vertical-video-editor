@@ -37,6 +37,7 @@ import com.katorabian.editor.R
 import com.katorabian.editor.core.SUFFIX_TEMP
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
+import com.katorabian.photoeditor.player.models.ScaleType
 import com.katorabian.editor.core.presentation.UiHelper.advVisible
 import com.katorabian.editor.core.presentation.UiHelper.getDominantColor
 import com.katorabian.editor.core.presentation.appbar.appBarController
@@ -319,8 +320,14 @@ class VideoStoryEditorFragment : Fragment() {
             imageEditorHelper?.setPhotoEditorBackground(bitmapBackground)
             binding.root.setBackgroundColor(averageColor)
             Log.d("Video", "onViewCreated")
+            val scaleType = if (fromCamera) {
+                ScaleType.CustomCrop(editorWidth, editorHeight)
+            } else {
+                ScaleType.NoScale
+            }
+
             imageEditorHelper?.mPhotoEditor?.addVideo(
-                playerManager, video.uri, editorWidth, editorHeight
+                playerManager, video.uri, scaleType
             )
             binding.frameEditorLoadScreen.advVisible(null)
         } ?: showMessageAndGoBack(getString(CoreR.string.failed_to_access_media_file))

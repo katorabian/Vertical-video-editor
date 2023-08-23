@@ -13,6 +13,8 @@ import android.view.View
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.katorabian.photoeditor.player.PlayerManager
+import com.katorabian.photoeditor.player.VideoHelper
+import com.katorabian.photoeditor.player.models.ScaleType
 
 class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
     private val countMaxPlayer: Int = 1
@@ -48,23 +50,23 @@ class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
     }
 
     override fun bindTextureViewWithVideo(tv: TextureView, url: String) {
-        tv.surfaceTextureListener = getSurfaceTextureListener(tv, Uri.parse(url))
+        tv.surfaceTextureListener = getSurfaceTextureListener(tv, Uri.parse(url), ScaleType.NoScale)
         tv.visibility = View.VISIBLE
     }
 
     fun bindTextureViewWithVideo(
         tv: TextureView,
         uri: Uri,
-        aspectRate: Float? = null
+        scaleType: ScaleType
     ) {
-        tv.surfaceTextureListener = getSurfaceTextureListener(tv, uri, aspectRate)
+        tv.surfaceTextureListener = getSurfaceTextureListener(tv, uri, scaleType)
         tv.visibility = View.VISIBLE
     }
 
     private fun getSurfaceTextureListener(
         tv: TextureView,
         uri: Uri,
-        aspectRate: Float? = null
+        scaleType: ScaleType
     ) = object : TextureView.SurfaceTextureListener {
         override fun onSurfaceTextureAvailable(
             surface: SurfaceTexture,
@@ -83,12 +85,12 @@ class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
                     }
                     setOnPreparedListener {
                         Log.d("Video", "setOnPreparedListener")
-                        val matrix = getMatrix(
+                        val matrix = VideoHelper.getMatrix(
                             width,
                             height,
                             videoWidth,
                             videoHeight,
-                            aspectRate
+                            scaleType
                         )
                         tv.setTransform(matrix)
                         start()
@@ -138,26 +140,6 @@ class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
     override fun onDestroy(owner: LifecycleOwner) {
         players.forEach { it.release() }
         players = mutableListOf()
-    }
-
-    private fun getMatrix(
-        viewWidth: Int,
-        viewHeight: Int,
-        videoWidth: Int,
-        videoHeight: Int,
-        aspectRate: Float?
-    ): Matrix {
-        if (aspectRate == null) return Matrix()
-
-        val viewRatio = viewWidth / viewHeight.toFloat()
-        val videoRatio = videoWidth / videoHeight.toFloat()
-
-        val scaleY = if (viewRatio > videoRatio) viewRatio / videoRatio else 1.0f //экран шире
-        val scaleX = if (viewRatio <= videoRatio) videoRatio / viewRatio else 1.0f //видос шире
-
-        val matrix = Matrix()
-        matrix.setScale(scaleX, scaleY, viewWidth / 2f, viewHeight / 2f)
-        return matrix
     }
 
     override fun recycle() {

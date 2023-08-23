@@ -1,11 +1,13 @@
 package com.katorabian.photoeditor
 
+import android.icu.number.Scale
 import android.net.Uri
 import android.util.Log
 import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.updateLayoutParams
+import com.katorabian.photoeditor.player.models.ScaleType
 import com.katorabian.editor.core.R as CoreR
 
 /**
@@ -31,14 +33,14 @@ internal class VideoSticker(
     fun buildView(
         playerManager: PlayerManagerForStoryEditor,
         videoUri: Uri,
-        predefinedWidth: Int,
-        predefinedHeight: Int
+        scaleType: ScaleType
     ) {
         Log.d("Video", "buildView")
-        if (predefinedWidth != 0) {
+        val customScale = scaleType as? ScaleType.CustomCrop
+        if (customScale != null) {
             textureView?.updateLayoutParams<ViewGroup.LayoutParams> {
-                width = predefinedWidth
-                height = predefinedHeight
+                width = customScale.width
+                height = customScale.height
                 textureView?.setTag(CoreR.id.video_sticker_measured_from_camera, true)
             }
         }
@@ -47,11 +49,7 @@ internal class VideoSticker(
             playerManager.bindTextureViewWithVideo(
                 it,
                 videoUri,
-                if (predefinedWidth != 0) {
-                    predefinedWidth.toFloat() / predefinedHeight
-                } else {
-                    null
-                }
+                scaleType
             )
         }
     }
