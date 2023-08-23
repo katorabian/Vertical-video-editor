@@ -62,10 +62,7 @@ import com.katorabian.editor.core.R as CoreR
 class VideoStoryEditorFragment : Fragment() {
     private val safeArgs by navArgs<VideoStoryEditorFragmentArgs>()
     private val video by lazy { safeArgs.video }
-
-    @Temp("Только на время разработки!!! Не забыть стереть, перед PR")
     private val fromCamera by lazy { safeArgs.fromCamera }
-//    private val fromCamera = true
 
     private var _binding: FragmentVideoStoryEditorBinding? = null
     private val binding get() = checkNotNull(_binding)
