@@ -4,6 +4,9 @@ import android.net.Uri
 import android.util.Log
 import android.view.TextureView
 import android.view.View
+import android.view.ViewGroup
+import androidx.core.view.updateLayoutParams
+import com.katorabian.editor.core.R as CoreR
 
 /**
  * Created by Burhanuddin Rashid on 14/05/21.
@@ -25,14 +28,30 @@ internal class VideoSticker(
 ) {
 
     private var textureView: TextureView? = null
-    fun buildView(playerManager: PlayerManager, videoUri: Uri) {
+    fun buildView(
+        playerManager: PlayerManagerForStoryEditor,
+        videoUri: Uri,
+        predefinedWidth: Int,
+        predefinedHeight: Int
+    ) {
         Log.d("Video", "buildView")
+        if (predefinedWidth != 0) {
+            textureView?.updateLayoutParams<ViewGroup.LayoutParams> {
+                width = predefinedWidth
+                height = predefinedHeight
+                textureView?.setTag(CoreR.id.video_sticker_measured_from_camera, true)
+            }
+        }
+
         textureView?.let {
             playerManager.bindTextureViewWithVideo(
                 it,
                 videoUri,
-                false,
-                PlayerManager.ScaleType.WITHOUT_TRANSFORM
+                if (predefinedWidth != 0) {
+                    predefinedWidth.toFloat() / predefinedHeight
+                } else {
+                    null
+                }
             )
         }
     }

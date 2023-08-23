@@ -483,9 +483,10 @@ class CameraFragment : Fragment() {
                                 )
 
                                 findNavController().safeNavigate(
-                                    CameraFragmentDirections.actionCameraFragmentToVideoStoryEditorFragment(
-                                        mediaContent
-                                    )
+                                    CameraFragmentDirections
+                                        .actionCameraFragmentToVideoStoryEditorFragment(
+                                            mediaContent, fromCamera = true
+                                        )
                                 )
                             } else {
                                 videoTimerCallback.cancel()

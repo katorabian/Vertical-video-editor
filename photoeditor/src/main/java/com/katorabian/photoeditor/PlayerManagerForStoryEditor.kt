@@ -12,8 +12,10 @@ import android.view.TextureView
 import android.view.View
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import com.katorabian.photoeditor.player.PlayerManager
 
-class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
+class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
+    private val countMaxPlayer: Int = 1
 
     private var players: MutableList<MediaPlayer> =
         (0 until countMaxPlayer).map { MediaPlayer() }.toMutableList()
@@ -36,7 +38,7 @@ class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
         else players.forEach { it.setVolume(0F, 0F) }
     }
 
-    fun free(tv: TextureView) {
+    override fun free(tv: TextureView) {
         val index = bindTextureView.indexOf(tv)
         if (index == -1)
             return
@@ -45,21 +47,24 @@ class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
         players[index].reset()
     }
 
+    override fun bindTextureViewWithVideo(tv: TextureView, url: String) {
+        tv.surfaceTextureListener = getSurfaceTextureListener(tv, Uri.parse(url))
+        tv.visibility = View.VISIBLE
+    }
+
     fun bindTextureViewWithVideo(
         tv: TextureView,
         uri: Uri,
-        cover: Boolean = true,
-        scaleType: ScaleType = ScaleType.CENTER_CROP
+        aspectRate: Float? = null
     ) {
-        tv.surfaceTextureListener = getSurfaceTextureListener(tv, uri, cover, scaleType)
+        tv.surfaceTextureListener = getSurfaceTextureListener(tv, uri, aspectRate)
         tv.visibility = View.VISIBLE
     }
 
     private fun getSurfaceTextureListener(
         tv: TextureView,
         uri: Uri,
-        cover: Boolean = true,
-        scaleType: ScaleType
+        aspectRate: Float? = null
     ) = object : TextureView.SurfaceTextureListener {
         override fun onSurfaceTextureAvailable(
             surface: SurfaceTexture,
@@ -69,11 +74,7 @@ class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
             try {
                 Log.d("Video", "onSurfaceTextureAvailable")
                 getFreePlayer(tv).apply {
-                    if (cover) {
-                        setDataSource("${uri}_cover")
-                    } else {
-                        setDataSource(tv.context, uri)
-                    }
+                    setDataSource(tv.context, uri)
                     setSurface(Surface(surface))
                     isLooping = true
                     setVolume(1F, 1F)
@@ -87,7 +88,7 @@ class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
                             height,
                             videoWidth,
                             videoHeight,
-                            scaleType
+                            aspectRate
                         )
                         tv.setTransform(matrix)
                         start()
@@ -139,56 +140,31 @@ class PlayerManager(countMaxPlayer: Int = 1) : DefaultLifecycleObserver {
         players = mutableListOf()
     }
 
-    //TODO Temp
-    fun destroy() {
-        players.forEach { it.release() }
-        players = mutableListOf()
-    }
-
     private fun getMatrix(
         viewWidth: Int,
         viewHeight: Int,
         videoWidth: Int,
         videoHeight: Int,
-        scaleType: ScaleType
+        aspectRate: Float?
     ): Matrix {
-        val viewRatio: Float
-        val videoRatio: Float
-        val scaleY: Float
-        val scaleX: Float
+        if (aspectRate == null) return Matrix()
 
-        when (scaleType) {
-            ScaleType.CENTER_CROP -> {
-                viewRatio = viewWidth / viewHeight.toFloat()
-                videoRatio = videoWidth / videoHeight.toFloat()
+        val viewRatio = viewWidth / viewHeight.toFloat()
+        val videoRatio = videoWidth / videoHeight.toFloat()
 
-                scaleY = if (viewRatio > videoRatio) viewRatio / videoRatio else 1.0f //экран шире
-                scaleX = if (viewRatio <= videoRatio) videoRatio / viewRatio else 1.0f //видос шире
-            }
-            ScaleType.FIT_CENTER -> {
-                viewRatio = viewWidth / viewHeight.toFloat()
-                videoRatio = videoWidth / videoHeight.toFloat()
-
-                if (viewRatio > videoRatio) {
-                    scaleY = 1F
-                    scaleX = 1F / viewRatio * videoRatio
-                } else {
-                    scaleY = 1F / videoRatio * viewRatio
-                    scaleX = 1F
-                }
-            }
-            ScaleType.WITHOUT_TRANSFORM -> return Matrix()
-        }
+        val scaleY = if (viewRatio > videoRatio) viewRatio / videoRatio else 1.0f //экран шире
+        val scaleX = if (viewRatio <= videoRatio) videoRatio / viewRatio else 1.0f //видос шире
 
         val matrix = Matrix()
         matrix.setScale(scaleX, scaleY, viewWidth / 2f, viewHeight / 2f)
         return matrix
     }
 
-    enum class ScaleType {
-        CENTER_CROP,
-        FIT_CENTER,
-        WITHOUT_TRANSFORM
+    override fun recycle() {
+        players.forEach {
+            it.release()
+        }
+        players = mutableListOf()
     }
 
 }

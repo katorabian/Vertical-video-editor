@@ -28,7 +28,12 @@ interface PhotoEditor {
      * @param desiredImage bitmap image you want to add
      */
     fun addImage(desiredImage: Bitmap?)
-    fun addVideo(playerManager: PlayerManager, videoUri: Uri)
+    fun addVideo(
+        playerManager: PlayerManagerForStoryEditor,
+        videoUri: Uri,
+        predefinedWidth: Int,
+        predefinedHeight: Int
+    )
     fun addCustomSticker(
         view: View,
         onClickListener: ((View) -> Unit)? = null,

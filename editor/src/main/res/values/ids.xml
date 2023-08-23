@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="video_sticker_measured_from_camera" type="id" />
-    <item name="mapsDialogFragment" type="id" />
 </resources>

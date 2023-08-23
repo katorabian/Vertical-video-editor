@@ -16,8 +16,6 @@ import android.widget.TextView
 import androidx.annotation.IntRange
 import androidx.annotation.RequiresPermission
 import androidx.appcompat.widget.AppCompatTextView
-import com.katorabian.photoeditor.PhotoEditor.OnSaveListener
-import com.katorabian.photoeditor.PhotoEditorImageViewListener.OnSingleTapUpCallback
 import com.katorabian.photoeditor.shape.ShapeBuilder
 
 /**
@@ -59,7 +57,7 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
     private var onDeleteToBin: (View) -> Unit = builder.onDeleteToBin
     private val context: Context = builder.context
 
-    override fun getVideoView(): TextureView? = photoEditorView.findViewById<TextureView>(R.id.texturePhotoEditorVideo)
+    override fun getVideoView(): TextureView? = photoEditorView.findViewById(R.id.texturePhotoEditorVideo)
 
     override fun addImage(desiredImage: Bitmap?) {
         val multiTouchListener = getMultiTouchListener(true)
@@ -68,11 +66,16 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
         addToEditor(sticker)
     }
 
-    override fun addVideo(playerManager: PlayerManager, videoUri: Uri) {
+    override fun addVideo(
+        playerManager: PlayerManagerForStoryEditor,
+        videoUri: Uri,
+        predefinedWidth: Int,
+        predefinedHeight: Int
+    ) {
         Log.d("Video", "addVideo")
         val multiTouchListener = getMultiTouchListener(true)
         val sticker = VideoSticker(builder, multiTouchListener, viewState, mGraphicManager, textUnselectCallback)
-        sticker.buildView(playerManager, videoUri)
+        sticker.buildView(playerManager, videoUri, predefinedWidth, predefinedHeight)
         addToEditor(sticker)
     }
 
@@ -342,7 +345,7 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
     }
 
     @RequiresPermission(allOf = [Manifest.permission.WRITE_EXTERNAL_STORAGE])
-    override fun saveAsFile(imagePath: String, onSaveListener: OnSaveListener) {
+    override fun saveAsFile(imagePath: String, onSaveListener: PhotoEditor.OnSaveListener) {
         saveAsFile(imagePath, SaveSettings.Builder().build(), onSaveListener)
     }
 
@@ -350,7 +353,7 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
     override fun saveAsFile(
         imagePath: String,
         saveSettings: SaveSettings,
-        onSaveListener: OnSaveListener
+        onSaveListener: PhotoEditor.OnSaveListener
     ) {
         Log.d(TAG, "Image Path: $imagePath")
         photoEditorView.saveFilter(object : OnSaveBitmap {
@@ -416,7 +419,7 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
             context,
             PhotoEditorImageViewListener(
                 viewState,
-                object : OnSingleTapUpCallback {
+                object : PhotoEditorImageViewListener.OnSingleTapUpCallback {
                     override fun onSingleTapUp() {
                         clearHelperBox()
                     }

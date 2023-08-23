@@ -45,7 +45,7 @@ import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
 import com.katorabian.editor.fragment.story_editor.ImageEditorHelper
 import com.katorabian.editor.fragment.story_editor.StoryVideoEditorRxFFmpegServiceManager
 import com.katorabian.photoeditor.PhotoEditorView
-import com.katorabian.photoeditor.PlayerManager
+import com.katorabian.photoeditor.PlayerManagerForStoryEditor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -56,14 +56,16 @@ import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import com.katorabian.editor.core.R as CoreR
+
 class VideoStoryEditorFragment : Fragment() {
     private val safeArgs by navArgs<VideoStoryEditorFragmentArgs>()
     private val video by lazy { safeArgs.video }
+    private val fromCamera by lazy { safeArgs.fromCamera }
 
     private var _binding: FragmentVideoStoryEditorBinding? = null
     private val binding get() = checkNotNull(_binding)
 
-    private val playerManager by lazy { PlayerManager() }
+    private val playerManager by lazy { PlayerManagerForStoryEditor() }
 
     var videoSrcPath: String? = null
     var videoSrcFile: File? = null
@@ -304,9 +306,13 @@ class VideoStoryEditorFragment : Fragment() {
             retrieveMediaData(it, binding.root.context)
             videoSrcPath = it.absolutePath
             videoSrcFile = it
+
+            val editorWidth = binding.imageEditor.photoEditorView.measuredWidth
+            val editorHeight = binding.imageEditor.photoEditorView.measuredHeight
+
             bitmapBackground = Bitmap.createBitmap(
-                binding.imageEditor.photoEditorView.measuredWidth,
-                binding.imageEditor.photoEditorView.measuredHeight,
+                editorWidth,
+                editorHeight,
                 Bitmap.Config.ARGB_8888
             )
             Canvas(bitmapBackground).drawColor(Color.TRANSPARENT)
@@ -314,10 +320,15 @@ class VideoStoryEditorFragment : Fragment() {
             binding.root.setBackgroundColor(averageColor)
             Log.d("Video", "onViewCreated")
             imageEditorHelper?.mPhotoEditor?.addVideo(
-                playerManager, video.uri
+                playerManager, video.uri, editorWidth, editorHeight
             )
             binding.frameEditorLoadScreen.advVisible(null)
         } ?: showMessageAndGoBack(getString(CoreR.string.failed_to_access_media_file))
+    }
+
+    private fun TextureView?.alreadyMeasured(): Boolean {
+        return this
+            ?.getTag(CoreR.id.video_sticker_measured_from_camera) == true
     }
 
     private fun resizeVideoView() {
@@ -328,6 +339,9 @@ class VideoStoryEditorFragment : Fragment() {
                     videoView = getVideoView()
                     if (videoView != null && mediaHeight != 0) {
                         videoView!!.updateLayoutParams<FrameLayout.LayoutParams> {
+                            if (videoView.alreadyMeasured())
+                                return@updateLayoutParams
+
                             val viewRatio =
                                 videoView!!.measuredWidth.toFloat() / videoView!!.measuredHeight.toFloat()
                             val videoRatio = mediaWidth.toFloat() / mediaHeight.toFloat()
@@ -348,6 +362,22 @@ class VideoStoryEditorFragment : Fragment() {
                 }
             } while (videoView == null)
         }
+    }
+
+    private fun recalculateVideoView(videoView: TextureView) {
+        val layPar = videoView.layoutParams as? FrameLayout.LayoutParams
+
+        val viewRatio =
+            videoView.measuredWidth.toFloat() / videoView.measuredHeight.toFloat()
+        val videoRatio = mediaWidth.toFloat() / mediaHeight.toFloat()
+
+        val scaleX = if (viewRatio > videoRatio) viewRatio / videoRatio
+        else 1.0f //экран шире
+        val scaleY = if (viewRatio <= videoRatio) videoRatio / viewRatio
+        else 1.0f //видос шире
+
+        layPar?.width = (videoView.measuredWidth.toFloat() / scaleX).toInt()
+        layPar?.height = (videoView.measuredHeight.toFloat() / scaleY).toInt()
     }
 
     private fun getVideoView(): TextureView? = imageEditorHelper?.mPhotoEditor?.getVideoView()
