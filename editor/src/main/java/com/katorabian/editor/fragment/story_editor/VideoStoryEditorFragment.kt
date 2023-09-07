@@ -35,7 +35,6 @@ import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.editor.common.utils.hideSoftKeyboard
 import com.katorabian.editor.R
 import com.katorabian.editor.core.SUFFIX_TEMP
-import com.katorabian.editor.core.annotations.Temp
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
 import com.katorabian.photoeditor.player.models.ScaleType
@@ -44,7 +43,7 @@ import com.katorabian.editor.core.presentation.UiHelper.getDominantColor
 import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStoragePermission
 import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
-import com.katorabian.editor.fragment.story_editor.ImageEditorHelper
+import com.katorabian.editor.fragment.story_editor.helper.ImageEditorHelper
 import com.katorabian.editor.fragment.story_editor.StoryVideoEditorRxFFmpegServiceManager
 import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.photoeditor.PlayerManagerForStoryEditor
@@ -341,7 +340,7 @@ class VideoStoryEditorFragment : Fragment() {
 
     private fun resizeVideoView() {
         var videoView: TextureView?
-        CoroutineScope(Dispatchers.Default).launch {
+        CoroutineScope(Dispatchers.IO).launch {
             do {
                 withContext(Dispatchers.Main) {
                     videoView = getVideoView()

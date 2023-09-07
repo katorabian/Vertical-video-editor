@@ -30,7 +30,7 @@ import com.katorabian.editor.core.presentation.UiHelper.getDominantColorByUri
 import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStoragePermission
 import com.katorabian.editor.databinding.FragmentImageStoryEditorBinding
-import com.katorabian.editor.fragment.story_editor.ImageEditorHelper
+import com.katorabian.editor.fragment.story_editor.helper.ImageEditorHelper
 import com.katorabian.editor.fragment.story_editor.PopupMetaStickerSelectorFragment.*
 import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.editor.ucrop.util.BitmapLoadUtils

@@ -47,12 +47,11 @@ import com.katorabian.editor.databinding.FragmentCameraBinding
 import com.katorabian.editor.model.model.Folder
 import com.katorabian.editor.model.model.PhotoMedia
 import com.katorabian.editor.model.model.VideoMedia
-import com.katorabian.editor.fragment.story_editor.TimeIndicatorCallback
+import com.katorabian.editor.fragment.story_editor.helper.TimeIndicatorCallback
 import com.katorabian.editor.fragment.story_editor.adapter.CameraStoriesAdapter
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.math.ceil
-import kotlin.math.roundToInt
 import com.katorabian.editor.core.R as CoreR
 
 class CameraFragment : Fragment() {
