@@ -44,7 +44,7 @@ import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStoragePermission
 import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
 import com.katorabian.editor.fragment.story_editor.helper.ImageEditorHelper
-import com.katorabian.editor.fragment.story_editor.StoryVideoEditorRxFFmpegServiceManager
+import com.katorabian.editor.fragment.story_editor.FFmpegStoryCreatorServiceManager
 import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.photoeditor.PlayerManagerForStoryEditor
 import kotlinx.coroutines.CoroutineScope
@@ -142,7 +142,7 @@ class VideoStoryEditorFragment : Fragment() {
 
         val context = context ?: return false
         videoSrcFile?.let { file ->
-            val intent = StoryVideoEditorRxFFmpegServiceManager.newIntent(
+            val intent = FFmpegStoryCreatorServiceManager.newIntent(
                 backgroundPath,
                 file.absolutePath,
                 binding.imageEditor.photoEditorView.width,
@@ -166,7 +166,7 @@ class VideoStoryEditorFragment : Fragment() {
                 friends = friends
             )
 
-            StoryVideoEditorRxFFmpegServiceManager.enqueueJob(context, intent)
+            FFmpegStoryCreatorServiceManager.enqueueJob(context, intent)
 
             showToast(CoreR.string.waiting_information_story_part1)
             showToast(CoreR.string.waiting_information_story_part2)

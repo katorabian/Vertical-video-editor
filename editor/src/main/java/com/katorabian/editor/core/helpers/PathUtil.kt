@@ -4,21 +4,27 @@ import android.annotation.SuppressLint
 import android.content.ContentUris
 import android.content.Context
 import android.database.Cursor
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Environment
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.provider.MediaStore
+import android.util.Log
 import androidx.fragment.app.Fragment
-import com.katorabian.editor.presentation.activity.SUFFIX_TEMP
-import ly.img.android.pesdk.backend.exif.IOUtils
+import com.katorabian.base.DOT
+import com.katorabian.editor.core.SUFFIX_TEMP
+import com.katorabian.editor.core.presentation.helpers.IOUtils
+import com.katorabian.editor.core.utils.other.Logger.loge
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.InputStream
+import java.net.HttpURLConnection
 import java.net.URISyntaxException
 import java.net.URL
-import java.util.UUID
+import java.util.*
+
 
 object PathUtil {
     /**
@@ -123,37 +129,150 @@ object PathUtil {
             UUID.randomUUID().toString() + ending
         }
     ): File? {
-        if (uri == null) return null
-        return context?.let { context ->
-            var parcelFileDescriptor: ParcelFileDescriptor? = null
-            try {
-                parcelFileDescriptor =
-                    context.contentResolver.openFileDescriptor(uri, "r", null)
+        val uri = uri ?: return null
+        val context = context ?: return null
 
-                parcelFileDescriptor?.let {
-                    val inputStream = FileInputStream(parcelFileDescriptor.fileDescriptor)
-                    val srcFile = File(context.filesDir.path + SUFFIX_TEMP, fileName)
-                    srcFile.parentFile?.mkdirs()
-                    val outputStream = FileOutputStream(srcFile)
-                    IOUtils.copy(inputStream, outputStream)
-                    srcFile.apply { deleteOnExit() }
-                }
-            } catch (E: java.lang.Exception) {
-                null
-            } finally {
-                parcelFileDescriptor?.close()
-            }
+        var parcelFileDescriptor: ParcelFileDescriptor? = null
+        return try {
+            parcelFileDescriptor =
+                context.contentResolver.openFileDescriptor(uri, "r", null) ?: return null
+
+            val resultName = correctFileNameWithExt(context, uri, fileName)
+
+            val inputStream = FileInputStream(parcelFileDescriptor.fileDescriptor)
+            val srcFile = File(context.filesDir.path + SUFFIX_TEMP, resultName)
+            srcFile.parentFile?.mkdirs()
+            val outputStream = FileOutputStream(srcFile)
+            IOUtils.copy(inputStream, outputStream)
+            srcFile.apply { deleteOnExit() }
+        } catch (E: java.lang.Exception) {
+            null
+        } finally {
+            parcelFileDescriptor?.close()
         }
     }
 
-    private val TRASH_META_PARTS = arrayOf("meta", "storyBackground", "sticker", "testResult", "sourceFileCopy")
+    fun extractMimeTypeFromUrl(link: String): String? {
+        return kotlin.runCatching {
+            val url = URL(link)
+            val connection = url.openConnection() as HttpURLConnection
+            connection.requestMethod = "HEAD"
+            connection.connect()
+
+            // Получаем MIME-тип файла из HTTP-заголовков
+            connection.contentType
+        }.getOrElse {
+            loge(Log.getStackTraceString(it))
+            null
+        }
+    }
+
+    fun extractMimeType(file: File): String? {
+        // Ручной перебор
+        val manualSortedMimeType: String? = tryExtractMimeTypeManually(file)
+        if (manualSortedMimeType != null)
+            return manualSortedMimeType
+
+        // При помощи ретривера
+        val retrievedMimeType = kotlin.runCatching {
+            val retriever = MediaMetadataRetriever()
+            val inputStream = FileInputStream(file.absolutePath)
+            retriever.setDataSource(inputStream.fd)
+            val mimeType =
+                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_MIMETYPE)
+            inputStream.close()
+            mimeType
+        }.getOrNull()
+        return retrievedMimeType
+    }
+
+    fun extractMimeType(context: Context, uri: Uri): String? {
+        // Ручной перебор
+        uri.path?.let {
+            val manualSortedMimeType: String? = tryExtractMimeTypeManually(File(it))
+            if (manualSortedMimeType != null)
+                return manualSortedMimeType
+        }
+
+        // При помощи ретривера
+        return kotlin.runCatching {
+            val retriever = MediaMetadataRetriever()
+            retriever.setDataSource(context, uri)
+            retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_MIMETYPE)
+        }.getOrNull()
+    }
+
+    private fun tryExtractMimeTypeManually(file: File): String? {
+        val path = file.absolutePath
+        val initialSuffix = path
+            .substringAfterLast('.')
+            .lowercase()
+        val isDefSuffixSafe = initialSuffix.length != path.length
+
+        val manualSortedMimeType: String? = if (isDefSuffixSafe) {
+            when (initialSuffix) {
+                "mkv" -> "video/x-matroska"
+                "mp4", "mpeg4" -> "video/mp4"
+                "avi" -> "video/avi"
+                "mov" -> "video/mov"
+                "jpg", "jpeg" -> "image/jpg"
+                "png" -> "image/png"
+                "svg" -> "image/svg+xml"
+                "gif" -> "image/gif"
+                "heic" -> "image/heic"
+                else -> null
+            }
+        } else null
+        return manualSortedMimeType
+    }
+
+    fun correctFileNameWithExt(mimeType: String?, expectedFileName: String): String {
+        return kotlin.runCatching {
+            val nameWithNoSuffix = expectedFileName.split(DOT).let {
+                if (it.count() > 1 && it.last().length <= 5)
+                    it.minus(it.last()).joinToString(DOT)
+                else expectedFileName
+            }
+
+            val nameChanged = mimeType?.let {
+                when (it.lowercase()) {
+                    "video/x-matroska", "video/mkv" -> "$nameWithNoSuffix.mkv"
+                    "video/mp4", "video/mpeg4" -> "$nameWithNoSuffix.mp4"
+                    "video/avi" -> "$nameWithNoSuffix.avi"
+                    "video/mov" -> "$nameWithNoSuffix.mov"
+                    "image/jpg", "image/jpeg" -> "$nameWithNoSuffix.jpg"
+                    "image/png" -> "$nameWithNoSuffix.png"
+                    "image/svg+xml", "image/svg" -> "$nameWithNoSuffix.svg"
+                    "image/gif" -> "$nameWithNoSuffix.gif"
+                    "image/heic" -> "$nameWithNoSuffix.heic"
+                    else -> expectedFileName
+                }
+            }
+            nameChanged
+        }.getOrDefault(expectedFileName) ?: expectedFileName
+    }
+    fun correctFileNameWithExt(context: Context, uri: Uri, expectedFileName: String): String {
+        val mimeType = extractMimeType(context, uri)
+        return correctFileNameWithExt(mimeType, expectedFileName)
+    }
+
+    private val TRASH_META_PARTS = arrayOf(
+        "meta",
+        "storyBackground",
+        "sticker",
+        "testResult",
+        "sourceFileCopy",
+        "storyCopy",
+        "external"
+    ).map { it.lowercase() }
+
     fun File.deleteManuallySavedMediaTrash(): Boolean {
-//        val partsJoined = "(meta|storyBackground|sticker|testResult|sourceFileCopy)"
         val partsJoined = TRASH_META_PARTS.joinToString("|")
         return walkBottomUp().fold(true) { res, it ->
-            if (it.path.contains(Regex("($partsJoined)")))
+            if (it.path.lowercase().contains(Regex("($partsJoined)")))
                 (it.delete() || !it.exists()) && res
-            else false
+            else
+                false
         }
     }
 
