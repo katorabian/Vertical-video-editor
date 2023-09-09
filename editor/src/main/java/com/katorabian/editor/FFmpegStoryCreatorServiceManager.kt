@@ -257,22 +257,26 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         if (operation !in arrayOf(FFmpegOperation.STICKER, FFmpegOperation.SAVE_TO_STORAGE))
             commandPrefix.append(C_MAX_QUEUE_SIZE).append(' ')
 
-        val commandSuffix = StringBuilder(C_MAIN_SUFFIX).append( // output
-            when (operation) {
-                FFmpegOperation.STICKER -> initAndGetBuildDir()?.absolutePath
-                FFmpegOperation.SAVE_TO_STORAGE -> initAndGetStoreDir()?.absolutePath
-                else -> srcFilePath
-            }
-        )
+        val outputPath = when (operation) {
+            FFmpegOperation.STICKER -> initAndGetBuildDir()?.absolutePath
+            FFmpegOperation.SAVE_TO_STORAGE -> initAndGetStoreDir()?.absolutePath
+            else -> srcFilePath
+        }
+        val commandSuffix = StringBuilder(C_MAIN_SUFFIX)
+            .append(C_BIT_SPEED_LIMIT).append(' ')
+            .append(outputPath)
 
         val command = StringBuilder()
         when (operation) {
             FFmpegOperation.QUALITY -> command
                 /** QUALITY */
-                .append(C_QUALITY_AND_BITRATE)
+                .append(C_VIDEO_CODEC).append(' ')
+                .append(C_COLOR_SPACE_FORMAT).append(' ')
+                .append(C_FRAMERATE_LIMIT).append(' ')
                 /** SOUND */
                 .append(if (!audioFlag) C_MUTE else EMPTY_STRING)
-                .append(' ').append(C_VIDEO_FILTER).append(' ')
+                .append(C_VIDEO_FILTER).append(' ')
+                .append(C_SAVE_LENGTH).append(',')
                 /** CROP CAMERA RATIO */
                 .logPreCropData()
                 .append(C_CROP)
@@ -517,12 +521,16 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         internal const val FIRST_PART = 1
 
         /** Commands patterns */
+        private const val C_FRAMERATE_LIMIT = "-r:v 24"
         private const val C_MAIN_PREFIX = "ffmpeg -y -i "
-        private const val C_MAIN_SUFFIX = " -preset superfast -crf 10 "
+        private const val C_MAIN_SUFFIX = " -preset superfast -crf 23 " //compress rate from 1 to 51 //1 == no compress
         private const val C_INPUT = "-i"
         private const val C_VIDEO_FILTER = "-vf"
         private const val C_FILTER_COMPLEX = "-filter_complex"
-        private const val C_QUALITY_AND_BITRATE = "-vcodec mpeg4 -q:v 20 -r:v 24"
+        private const val C_BIT_SPEED_LIMIT = "-b:v 5M -strict -2"
+        private const val C_VIDEO_CODEC = "-c:v libx264"
+        private const val C_COLOR_SPACE_FORMAT = "-pix_fmt yuv420p"
+        private const val C_SAVE_LENGTH = "setpts=PTS"
         private const val C_SCALE = "scale="
         private const val C_MUTE = " -an"
         private const val C_PAD = "pad="
