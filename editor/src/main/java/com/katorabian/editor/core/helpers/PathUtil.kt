@@ -11,16 +11,22 @@ import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.util.Log
+import androidx.core.net.toFile
 import androidx.fragment.app.Fragment
+import com.bumptech.glide.load.model.DirectResourceLoader
 import com.katorabian.base.DOT
+import com.katorabian.base.NOT_FOUND
 import com.katorabian.editor.core.SUFFIX_TEMP
 import com.katorabian.editor.core.presentation.helpers.IOUtils
 import com.katorabian.editor.core.utils.other.Logger.loge
 import java.io.File
 import java.io.FileInputStream
+import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.InputStream
+import java.io.OutputStream
 import java.net.HttpURLConnection
+import java.net.URI
 import java.net.URISyntaxException
 import java.net.URL
 import java.util.*
@@ -145,8 +151,32 @@ object PathUtil {
             val outputStream = FileOutputStream(srcFile)
             IOUtils.copy(inputStream, outputStream)
             srcFile.apply { deleteOnExit() }
-        } catch (E: java.lang.Exception) {
-            null
+        } catch (e: java.lang.Exception) {
+            var inputStream: InputStream? = null
+            var outputStream: OutputStream? = null
+            try {
+                if (e is FileNotFoundException) {
+                    inputStream = uri.toFile().inputStream()
+
+                    val outputFile = File(context.filesDir.path + SUFFIX_TEMP, fileName)
+                    if (!outputFile.exists()) {
+                        outputFile.parentFile?.mkdirs()
+                    }
+                    outputStream = FileOutputStream(outputFile)
+
+                    val buffer = ByteArray(4096)
+                    var count: Int
+                    while (inputStream.read(buffer).also { count = it } != NOT_FOUND) {
+                        outputStream.write(buffer, 0, count)
+                    }
+                    return outputFile
+                } else null
+            } catch (e: java.lang.Exception) {
+                null
+            } finally {
+                inputStream?.close()
+                outputStream?.close()
+            }
         } finally {
             parcelFileDescriptor?.close()
         }

@@ -232,8 +232,6 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     private fun getPartsCount(): Int {
         val lastPartLongEnough = fullLength % MAX_DURATION_MILLIS > MIN_DURATION_MILLIS
         val fullPartsCount = fullLength / MAX_DURATION_MILLIS
-        loge("fullPartsCount: $fullPartsCount")
-        loge("lastPartLongEnough: $lastPartLongEnough")
 
         return if (lastPartLongEnough)
             fullPartsCount + 1
@@ -498,7 +496,6 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     }
 
     companion object {
-        private const val TAG = "STORY_VIDEO_EDITOR_SERVICE_TAG"
         private const val STORY_COPY_SUFFIX = "storyCopy.mp4"
         private val STORY_BUILD_RESULT_SUFFIX
             get() = "storyVideo${Date().time}.mp4"
@@ -612,8 +609,14 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
             }
         }
 
-        private fun loge(message: String) = Logger.loge("vidx", "StoryEditorFFmpegService: $message")
-        private fun logd(message: String) = Logger.loge("vidx", "StoryEditorFFmpegService: $message")
+        private fun loge(message: String) = Logger.loge(
+            "vidx",
+            "${FFmpegStoryCreatorServiceManager::class.java.simpleName}: $message"
+        )
+        private fun logd(message: String) = Logger.logd(
+            "vidx",
+            "${FFmpegStoryCreatorServiceManager::class.java.simpleName}: $message"
+        )
     }
 
 }

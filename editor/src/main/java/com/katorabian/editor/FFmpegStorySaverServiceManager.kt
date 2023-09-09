@@ -43,6 +43,7 @@ import kotlin.coroutines.suspendCoroutine
 
 class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
     private enum class FFmpegOperation {
+        IMAGE_TO_VIDEO,
         QUALITY,
         STICKER,
         SAVE_TO_STORAGE
@@ -72,6 +73,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
     }
 
     private fun completeCurrentAndGoNext() {
+        buildDir = null
         scope.launch {
             loge("completeCurrentAndGoNext")
             if (jobParams != null) {
@@ -137,17 +139,29 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
 
     private fun runSaveVideoWithStickers(intent: Intent) {
         val url = srcFilePath
+
+        //переопределяем сырец на хранилище для редактора
+        val regularSrcFileName = "downloadStory${System.currentTimeMillis()}.mp4"
+        val regularSrcFile = File(context.filesDir.path + SUFFIX_TEMP, regularSrcFileName)
+        srcFilePath = regularSrcFile.absolutePath
+        if (!regularSrcFile.exists()) {
+            regularSrcFile.parentFile?.mkdirs()
+        }
+
+        //определяем тип сырца. вдруг это картинка а не видео
         val mimeType = extractMimeTypeFromUrl(url)
-        val resultName = "downladFile${System.currentTimeMillis()}.${mimeType?.split('/')?.last()?: "mp4"}"
         srcMimeType = mimeType
 
-        val destination = File(context.filesDir.path + SUFFIX_TEMP, resultName)
-        if (!destination.exists()) {
-            destination.parentFile?.mkdirs()
+        //хранилище для сырца
+        val tempDestinationExt = mimeType?.split('/')?.last()?: "mp4"
+        val tempDestinationName = "tempDownloadStory.$tempDestinationExt"
+        val tempDestination = File(context.filesDir.path + SUFFIX_TEMP, tempDestinationName)
+        if (!tempDestination.exists()) {
+            tempDestination.parentFile?.mkdirs()
         }
 
         val inputStream = URL(url).openStream()
-        val outputStream = FileOutputStream(destination)
+        val outputStream = FileOutputStream(tempDestination)
 
         val buffer = ByteArray(4096)
         var count: Int
@@ -156,14 +170,13 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         }
         inputStream.close()
         outputStream.close()
-        srcFilePath = destination.absolutePath
 
         val retriever = MediaMetadataRetriever()
         var mediaWidth: Int?
         var mediaHeight: Int?
 
         try {
-            retriever.setDataSource(destination.absolutePath)
+            retriever.setDataSource(tempDestination.absolutePath)
             mediaWidth = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toInt()
             mediaHeight = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toInt()
         } catch (e: Exception) {
@@ -173,37 +186,28 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
             retriever.release()
         }
 
-        val resultIntent = Intent(intent).apply {
+        //инициализируем калькулятор
+        Intent(intent).apply {
             putExtra(MEDIA_WIDTH, mediaWidth)
             putExtra(MEDIA_HEIGHT, mediaHeight)
+            calcs.extractValues(this)
         }
-        calcs.extractValues(resultIntent)
 
-        runEditorWithCallbacks()
-    }
-
-    private suspend fun runFFmpegEditProcess(
-        arrayOfCommands: Array<String>,
-        videoEditPhase: Int = FIRST_PART,
-        phasesCount: Int = FIRST_PART,
-    ): FFmpegSubscriber.FFmpegResult {
-        return suspendCoroutine { continuation -> //coroutine callback trigger
-            val subscriber = FFmpegSubscriber(
-                manager = this@FFmpegStorySaverServiceManager,
-                continuation = continuation,
-                videoEditPhase = videoEditPhase,
-                phasesCount = phasesCount,
-            )
-            ffmpegSubscriber = subscriber
-            RxFFmpegInvoke.getInstance().runCommand(arrayOfCommands, subscriber)
+        if (mimeType?.split('/')?.first() == "image") {
+            runEditorWithCallbacks(FFmpegOperation.IMAGE_TO_VIDEO, tempDestination)
+        } else {
+            runEditorWithCallbacks(FFmpegOperation.QUALITY, tempDestination)
         }
     }
 
-    private fun runEditorWithCallbacks(operation: FFmpegOperation = FFmpegOperation.QUALITY) {
+    private fun runEditorWithCallbacks(
+        operation: FFmpegOperation,
+        initialFile: File? = null
+    ) {
         logd("runEditorWithCallbacks::${operation.name}")
         /** Инициализировать каждый раз! Не исправлять!*/
         val readFrom: File = sourceFileCopy(
-            context, File(srcFilePath).toUri(), STORY_COPY_SUFFIX
+            context, File(initialFile?.absolutePath?: srcFilePath).toUri(), STORY_COPY_SUFFIX
         ) ?: run {
             jobFinished(jobParams, false)
             return
@@ -217,11 +221,19 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         if (operation !in arrayOf(FFmpegOperation.STICKER, FFmpegOperation.SAVE_TO_STORAGE))
             commandPrefix.append(C_MAX_QUEUE_SIZE).append(' ')
 
-        val outputFile = (buildDir?: initAndGetBuildDir())?.absolutePath
+        val outputFile = when (operation) {
+            FFmpegOperation.IMAGE_TO_VIDEO, FFmpegOperation.QUALITY -> srcFilePath
+            FFmpegOperation.STICKER, FFmpegOperation.SAVE_TO_STORAGE -> (buildDir?: initAndGetBuildDir())?.absolutePath
+        }
         val commandSuffix = StringBuilder(C_MAIN_SUFFIX).append(outputFile)
 
         val command = StringBuilder()
         when (operation) {
+            FFmpegOperation.IMAGE_TO_VIDEO -> {
+                commandPrefix.clear()
+                commandSuffix.clear()
+                command.append("ffmpeg -loop 1 -framerate 24 -t 15 -i $initialFile -c:v libx264 -pix_fmt yuv420p $srcFilePath")
+            }
             FFmpegOperation.QUALITY -> command
                 /** QUALITY */
                 .append(C_QUALITY_AND_BITRATE)
@@ -230,17 +242,11 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
                 .append(C_SCALE)
                 .append(calcs.scaledWidth.toInt()).append(':')
                 .append(calcs.scaledHeight.toInt())
-            FFmpegOperation.STICKER -> command.apply {
-                if (foregroundClickStickerPath != null) {
-                    append(C_INPUT).append(' ').append(foregroundClickStickerPath).append(' ')
-                    append(C_FILTER_COMPLEX).append(' ').append(C_OVERLAY)
-                    append(COORD_AXIS_MIN).append(':')
-                    append(COORD_AXIS_MIN)
-                } else {
-                    onVideoStoreComplete()
-                    return
-                }
-            }
+            FFmpegOperation.STICKER -> command
+                .append(C_INPUT).append(' ').append(foregroundClickStickerPath).append(' ')
+                .append(C_FILTER_COMPLEX).append(' ').append(C_OVERLAY)
+                .append(COORD_AXIS_MIN).append(':')
+                .append(COORD_AXIS_MIN)
             FFmpegOperation.SAVE_TO_STORAGE -> {
                 onVideoStoreComplete()
                 return
@@ -277,14 +283,34 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         }
     }
 
-    /**
-     * Переключает состояния основного процесса для одного (15-тисекундного) отрезка видео
-     * */
-    private fun toggleServiceStageFrom(operation: FFmpegOperation) {
-        when (operation) {
-            FFmpegOperation.QUALITY -> runEditorWithCallbacks(FFmpegOperation.STICKER)
+    private suspend fun runFFmpegEditProcess(
+        arrayOfCommands: Array<String>,
+        videoEditPhase: Int = FIRST_PART,
+        phasesCount: Int = FIRST_PART,
+    ): FFmpegSubscriber.FFmpegResult {
+        return suspendCoroutine { continuation -> //coroutine callback trigger
+            val subscriber = FFmpegSubscriber(
+                manager = this@FFmpegStorySaverServiceManager,
+                continuation = continuation,
+                videoEditPhase = videoEditPhase,
+                phasesCount = phasesCount,
+            )
+            ffmpegSubscriber = subscriber
+            RxFFmpegInvoke.getInstance().runCommand(arrayOfCommands, subscriber)
+        }
+    }
+
+    private fun toggleServiceStageFrom(currOperation: FFmpegOperation) {
+        when (currOperation) {
+            FFmpegOperation.IMAGE_TO_VIDEO -> runEditorWithCallbacks(FFmpegOperation.QUALITY)
+            FFmpegOperation.QUALITY -> runEditorWithCallbacks(
+                if (foregroundClickStickerPath != null)
+                    FFmpegOperation.STICKER
+                else
+                    FFmpegOperation.SAVE_TO_STORAGE
+            )
             FFmpegOperation.STICKER -> runEditorWithCallbacks(FFmpegOperation.SAVE_TO_STORAGE)
-            FFmpegOperation.SAVE_TO_STORAGE -> { /* work completed. this code wont be called */ }
+            FFmpegOperation.SAVE_TO_STORAGE -> completeCurrentAndGoNext()
         }
     }
 
@@ -293,6 +319,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         intent.putExtra(MainActivity.PARAM_COVER_RESULT, buildDir?.absolutePath)
         intent.putExtra(MainActivity.SAVE_TO_STORAGE, true)
         sendBroadcast(intent)
+
         completeCurrentAndGoNext()
     }
 
@@ -327,13 +354,11 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
     }
 
     companion object {
-        private const val TAG = "STORY_VIDEO_EDITOR_SERVICE_TAG"
         private const val STORY_COPY_SUFFIX = "storyCopy.mp4"
         private val STORY_BUILD_RESULT_SUFFIX
             get() = "storyVideo${Date().time}.mp4"
 
         internal const val ZERO_INT = 0
-        internal const val ZERO_FLOAT = 0F
         internal const val COORD_AXIS_MIN = 0
         internal const val SINGLE_PART = 1 //video less then 15 sec => no need to cut
         private const val ITER = 1
@@ -384,8 +409,13 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
             }
         }
 
-        private fun loge(message: String) = Logger.loge("vidx", "StoryEditorFFmpegService: $message")
-        private fun logd(message: String) = Logger.loge("vidx", "StoryEditorFFmpegService: $message")
+        private fun loge(message: String) = Logger.loge(
+            "vidx",
+            "${FFmpegStorySaverServiceManager::class.java.simpleName}: $message"
+        )
+        private fun logd(message: String) = Logger.logd(
+            "vidx",
+            "${FFmpegStorySaverServiceManager::class.java.simpleName}: $message"
+        )
     }
-
 }
