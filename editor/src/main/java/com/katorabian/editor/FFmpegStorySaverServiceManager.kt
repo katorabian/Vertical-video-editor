@@ -225,20 +225,31 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
             FFmpegOperation.IMAGE_TO_VIDEO, FFmpegOperation.QUALITY -> srcFilePath
             FFmpegOperation.STICKER, FFmpegOperation.SAVE_TO_STORAGE -> (buildDir?: initAndGetBuildDir())?.absolutePath
         }
-        val commandSuffix = StringBuilder(C_MAIN_SUFFIX).append(outputFile)
+        val commandSuffix = StringBuilder(C_MAIN_SUFFIX)
+            .append(C_BIT_SPEED_LIMIT).append(' ')
+            .append(outputFile)
 
         val command = StringBuilder()
         when (operation) {
-            FFmpegOperation.IMAGE_TO_VIDEO -> {
+            FFmpegOperation.IMAGE_TO_VIDEO -> { command
+                .append(C_START_COMMAND).append(' ')
+                .append(C_LOOP).append(' ')
+                .append(C_TIME_LIMIT).append(' ')
+                .append(C_INPUT).append(' ').append(initialFile).append(' ')
+                .append(C_VIDEO_CODEC).append(' ')
+                .append(C_COLOR_SPACE_FORMAT).append(' ').append(srcFilePath)
+
                 commandPrefix.clear()
                 commandSuffix.clear()
-                command.append("ffmpeg -loop 1 -framerate 24 -t 15 -i $initialFile -c:v libx264 -pix_fmt yuv420p $srcFilePath")
             }
             FFmpegOperation.QUALITY -> command
                 /** QUALITY */
-                .append(C_QUALITY_AND_BITRATE)
-                .append(' ').append(C_VIDEO_FILTER).append(' ')
+                .append(C_VIDEO_CODEC).append(' ')
+                .append(C_COLOR_SPACE_FORMAT).append(' ')
+                .append(C_FRAMERATE_LIMIT).append(' ')
                 /** SCALE */
+                .append(C_VIDEO_FILTER).append(' ')
+                .append(C_SAVE_LENGTH).append(',')
                 .append(C_SCALE)
                 .append(calcs.scaledWidth.toInt()).append(':')
                 .append(calcs.scaledHeight.toInt())
@@ -365,12 +376,19 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         internal const val FIRST_PART = 1
 
         /** Commands patterns */
+        private const val C_START_COMMAND = "ffmpeg"
+        private const val C_FRAMERATE_LIMIT = "-r:v 24"
         private const val C_MAIN_PREFIX = "ffmpeg -y -i "
-        private const val C_MAIN_SUFFIX = " -preset superfast -crf 10 "
+        private const val C_MAIN_SUFFIX = " -preset superfast -crf 23 "
         private const val C_INPUT = "-i"
         private const val C_VIDEO_FILTER = "-vf"
         private const val C_FILTER_COMPLEX = "-filter_complex"
-        private const val C_QUALITY_AND_BITRATE = "-vcodec mpeg4 -q:v 20 -r:v 24"
+        private const val C_TIME_LIMIT = "-t 15"
+        private const val C_BIT_SPEED_LIMIT = "-b:v 5M -strict -2"
+        private const val C_VIDEO_CODEC = "-c:v libx264"
+        private const val C_COLOR_SPACE_FORMAT = "-pix_fmt yuv420p"
+        private const val C_SAVE_LENGTH = "setpts=PTS" //abort bad consequences from framerate limit
+        private const val C_LOOP = "-loop 1" //for image
         private const val C_SCALE = "scale="
         private const val C_OVERLAY = "overlay="
         private const val C_MAX_QUEUE_SIZE = "-max_muxing_queue_size 9999"
