@@ -33,6 +33,7 @@ import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.common.extensions.collectResultNavigation
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.editor.common.utils.hideSoftKeyboard
+import com.katorabian.base.IMAGE_PNG_EXT
 import com.katorabian.editor.R
 import com.katorabian.editor.core.SUFFIX_TEMP
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
@@ -430,7 +431,7 @@ class VideoStoryEditorFragment : Fragment() {
 
     private fun Bitmap.storeSticker(clickable: Boolean): File {
         val suffixClickable = if (clickable) "clickable" else "non_clickable"
-        return storePngImage("sticker_$suffixClickable.png")
+        return storePngImage("sticker_${suffixClickable}_${System.currentTimeMillis()}.$IMAGE_PNG_EXT")
     }
 
     private fun Bitmap.storePngImage(fileName: String): File {
