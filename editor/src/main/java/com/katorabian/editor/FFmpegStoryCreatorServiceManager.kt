@@ -7,6 +7,7 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.core.net.toUri
 import com.katorabian.base.EMPTY_STRING
+import com.katorabian.base.SPACE
 import com.katorabian.editor.base.presentation.activity.MainActivity
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.utils.other.Logger
@@ -118,7 +119,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
 
     private var buildDir: File? = null
     private fun initAndGetBuildDir() = sourceFileCopy(
-        context, File(srcFilePath).toUri(), STORY_BUILD_RESULT_SUFFIX
+        context, File(srcFilePath).toUri(), BUILD_RESULT_STORY_NAME
     )?.also {
         buildDir = it
         if (!it.exists()) {
@@ -129,7 +130,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
 
     private var storeDir: File? = null
     private fun initAndGetStoreDir() = sourceFileCopy(
-        context, File(srcFilePath).toUri(), STORY_STORE_RESULT_SUFFIX
+        context, File(srcFilePath).toUri(), STORE_RESULT_STORY_NAME
     )?.also {
         storeDir = it
         if (!it.exists()) {
@@ -160,11 +161,11 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
             .append(C_MAIN_PREFIX).append(srcFilePath)
             .append(' ').append(C_MAX_QUEUE_SIZE)
             .append(' ').append(C_VIDEO_AUDIO_COPY)
-            .append(" -ss ").append(fromSeconds)
-            .append(" -to ").append(toSeconds)
+            .append(C_FROM_SECONDS).append(fromSeconds)
+            .append(C_TO_SECONDS).append(toSeconds)
             .append(' ').append(writeTo)
 
-        val arrayOfCommands = commands.split(" ").toTypedArray()
+        val arrayOfCommands = commands.split(SPACE).toTypedArray()
 
         scope.launch {
             val ffmpegResult = runFFmpegEditProcess(arrayOfCommands)
@@ -172,7 +173,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
             when (ffmpegResult) {
                 FFmpegSubscriber.FFmpegResult.Success -> { //run service next iteration
                     val intent: Intent = Intent(currentWorkItem!!.intent).also {
-                        it.putExtra(SRC_FILE_PATH, writeTo.absolutePath)
+                        it.putExtra(SRC_FILE_PATH_KEY, writeTo.absolutePath)
                         it.putExtra(PART_NUMBER, currentPart)
                     }
                     enqueueJob(context, intent)
@@ -243,7 +244,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         logd("runEditorWithCallbacks::${operation.name}")
         /** Инициализировать каждый раз! Не исправлять!*/
         val readFrom: File = sourceFileCopy(
-            context, File(srcFilePath).toUri(), STORY_COPY_SUFFIX
+            context, File(srcFilePath).toUri(), STORY_COPY_NAME
         ) ?: run {
             jobFinished(jobParams, false)
             return
@@ -351,7 +352,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         val commands: Array<String> = commandPrefix
             .append(command)
             .append(commandSuffix)
-            .split(" ").toTypedArray()
+            .split(SPACE).toTypedArray()
 
         scope.launch {
             val ffmpegResult = runFFmpegEditProcess(
@@ -456,7 +457,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     private fun handleData(params: JobWorkItem) {
         params.intent.apply {
             backgroundImagePath = getStringExtra(BACKGROUND_IMAGE_PATH) ?: EMPTY_STRING
-            srcFilePath = getStringExtra(SRC_FILE_PATH) ?: EMPTY_STRING
+            srcFilePath = getStringExtra(SRC_FILE_PATH_KEY) ?: EMPTY_STRING
             videoAngle = getFloatExtra(VIDEO_ANGLE, ZERO_FLOAT) //0F
             audioFlag = getBooleanExtra(AUDIO_FLAG, true)
             friends = getBooleanExtra(FRIENDS, false)
@@ -500,13 +501,11 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     }
 
     companion object {
-        private const val STORY_COPY_SUFFIX = "storyCopy.mp4"
-        private val STORY_BUILD_RESULT_SUFFIX
-            get() = "storyVideo${Date().time}.mp4"
-        private val STORY_STORE_RESULT_SUFFIX
-            get() = "storyVideoAllSticker${Date().time}.mp4"
+        private const val STORY_COPY_NAME = "created_storyCopy.mp4"
+        private val BUILD_RESULT_STORY_NAME get() = "creator_story_video_${Date().time}.mp4"
+        private val STORE_RESULT_STORY_NAME get() = "creator_story_with_stickers_${Date().time}.mp4"
 
-        private fun longStoryPart(num: Int): String = "longStory$num.mp4"
+        private fun longStoryPart(num: Int): String = "creator_cut_longStory_$num.mp4"
         private const val MAX_DURATION_MILLIS = 15000
         private const val MAX_DURATION_SECONDS = 15
         private const val MIN_DURATION_MILLIS = 3000
@@ -541,9 +540,11 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         private const val C_OVERLAY = "overlay="
         private const val C_VIDEO_AUDIO_COPY = "-vcodec copy -acodec copy -movflags faststart"
         private const val C_MAX_QUEUE_SIZE = "-max_muxing_queue_size 9999"
+        private const val C_FROM_SECONDS = " -ss "
+        private const val C_TO_SECONDS = " -to "
 
         private const val BACKGROUND_IMAGE_PATH = "background_path"
-        private const val SRC_FILE_PATH = "src_file_path"
+        private const val SRC_FILE_PATH_KEY = "src_file_path"
         internal const val ROOT_VIEW_WIDTH = "root_view_width"
         internal const val ROOT_VIEW_HEIGHT = "root_view_height"
         internal const val VIDEO_X_COORD = "video_x_coord"
@@ -593,7 +594,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         ): Intent {
             return Intent().apply {
                 putExtra(BACKGROUND_IMAGE_PATH, backgroundPath)
-                putExtra(SRC_FILE_PATH, srcFilePath)
+                putExtra(SRC_FILE_PATH_KEY, srcFilePath)
                 putExtra(ROOT_VIEW_WIDTH, rootViewWidth)
                 putExtra(ROOT_VIEW_HEIGHT, rootViewHeight)
                 putExtra(VIDEO_X_COORD, videoXcoord)

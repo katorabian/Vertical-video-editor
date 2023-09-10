@@ -12,7 +12,10 @@ import android.media.MediaMetadataRetriever
 import android.widget.Toast
 import androidx.core.net.toUri
 import com.katorabian.base.EMPTY_STRING
+import com.katorabian.base.IMAGE_KEY
 import com.katorabian.base.NOT_FOUND
+import com.katorabian.base.SPACE
+import com.katorabian.base.VIDEO_MP4_EXT
 import com.katorabian.editor.base.presentation.activity.MainActivity
 import com.katorabian.editor.core.SUFFIX_TEMP
 import com.katorabian.editor.core.helpers.PathUtil.extractMimeTypeFromUrl
@@ -128,7 +131,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
 
     private var buildDir: File? = null
     private fun initAndGetBuildDir() = sourceFileCopy(
-        context, File(srcFilePath).toUri(), STORY_BUILD_RESULT_SUFFIX
+        context, File(srcFilePath).toUri(), STORY_RESULT_NAME
     )?.also {
         buildDir = it
         if (!it.exists()) {
@@ -140,21 +143,21 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
     private fun runSaveVideoWithStickers(intent: Intent) {
         val url = srcFilePath
 
-        //переопределяем сырец на хранилище для редактора
-        val regularSrcFileName = "downloadStory${System.currentTimeMillis()}.mp4"
+        //инициируем файл для всего сервиса-обработчика
+        val regularSrcFileName = "$REGULAR_FILE_NAME_PREFIX${System.currentTimeMillis()}.$VIDEO_MP4_EXT"
         val regularSrcFile = File(context.filesDir.path + SUFFIX_TEMP, regularSrcFileName)
         srcFilePath = regularSrcFile.absolutePath
         if (!regularSrcFile.exists()) {
             regularSrcFile.parentFile?.mkdirs()
         }
 
-        //определяем тип сырца. вдруг это картинка а не видео
+        //определяем тип изначальной медяхи. вдруг это картинка а не видео
         val mimeType = extractMimeTypeFromUrl(url)
         srcMimeType = mimeType
 
-        //хранилище для сырца
-        val tempDestinationExt = mimeType?.split('/')?.last()?: "mp4"
-        val tempDestinationName = "tempDownloadStory.$tempDestinationExt"
+        //хранилище для изначальной медяхи
+        val tempDestinationExt = mimeType?.split('/')?.last()?: VIDEO_MP4_EXT
+        val tempDestinationName = "$TEMP_FILE_NAME_PREFIX.$tempDestinationExt"
         val tempDestination = File(context.filesDir.path + SUFFIX_TEMP, tempDestinationName)
         if (!tempDestination.exists()) {
             tempDestination.parentFile?.mkdirs()
@@ -163,10 +166,10 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         val inputStream = URL(url).openStream()
         val outputStream = FileOutputStream(tempDestination)
 
-        val buffer = ByteArray(4096)
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         var count: Int
         while (inputStream.read(buffer).also { count = it } != NOT_FOUND) {
-            outputStream.write(buffer, 0, count)
+            outputStream.write(buffer, ZERO_INT, count)
         }
         inputStream.close()
         outputStream.close()
@@ -193,7 +196,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
             calcs.extractValues(this)
         }
 
-        if (mimeType?.split('/')?.first() == "image") {
+        if (mimeType?.split('/')?.first() == IMAGE_KEY) {
             runEditorWithCallbacks(FFmpegOperation.IMAGE_TO_VIDEO, tempDestination)
         } else {
             runEditorWithCallbacks(FFmpegOperation.QUALITY, tempDestination)
@@ -207,7 +210,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         logd("runEditorWithCallbacks::${operation.name}")
         /** Инициализировать каждый раз! Не исправлять!*/
         val readFrom: File = sourceFileCopy(
-            context, File(initialFile?.absolutePath?: srcFilePath).toUri(), STORY_COPY_SUFFIX
+            context, File(initialFile?.absolutePath?: srcFilePath).toUri(), STORY_COPY_NAME
         ) ?: run {
             jobFinished(jobParams, false)
             return
@@ -271,7 +274,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
                 loge(command.toString())
                 loge(it.toString())
             }
-            .split(" ").toTypedArray()
+            .split(SPACE).toTypedArray()
 
         scope.launch {
             val ffmpegResult = runFFmpegEditProcess(
@@ -336,7 +339,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
 
     private fun handleData(params: JobWorkItem) {
         params.intent.apply {
-            srcFilePath = getStringExtra(SRC_FILE_PATH) ?: EMPTY_STRING
+            srcFilePath = getStringExtra(SRC_FILE_PATH_KEY) ?: EMPTY_STRING
             foregroundClickStickerPath = getStringExtra(FOREGROUND_CLICK_STICKER_PATH)
             runSaveVideoWithStickers(params.intent)
         }
@@ -350,24 +353,11 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         Toast.makeText(context, getString(resId), Toast.LENGTH_SHORT).show()
     }
 
-    private fun StringBuilder.logPreCropData(): StringBuilder {
-        loge("mediaWidth / mediaHeight: ${calcs.mediaWidth} / ${calcs.mediaHeight}")
-        loge("corrMediaWidth / corrMediaHeight: ${calcs.corrMediaWidth} / ${calcs.corrMediaHeight}")
-        loge("videoViewRatio: ${calcs.videoViewRatio}")
-        loge("mediaRatio: ${calcs.mediaRatio}")
-        return this
-    }
-
-    private fun StringBuilder.logSqrtData(): StringBuilder {
-        loge("scaledWidth / scaledHeight`: ${calcs.scaledWidth} / ${calcs.scaledHeight}`")
-        loge("scaleX / scaleY: ${calcs.scaledWidth} / ${calcs.scaledHeight}")
-        return this
-    }
-
     companion object {
-        private const val STORY_COPY_SUFFIX = "storyCopy.mp4"
-        private val STORY_BUILD_RESULT_SUFFIX
-            get() = "storyVideo${Date().time}.mp4"
+        private const val TEMP_FILE_NAME_PREFIX = "tempStorySaverFile"
+        private const val REGULAR_FILE_NAME_PREFIX = "storySaverFile_"
+        private const val STORY_COPY_NAME = "saved_storyCopy.mp4"
+        private val STORY_RESULT_NAME get() = "saved_story_video${Date().time}.mp4"
 
         internal const val ZERO_INT = 0
         internal const val COORD_AXIS_MIN = 0
@@ -393,7 +383,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         private const val C_OVERLAY = "overlay="
         private const val C_MAX_QUEUE_SIZE = "-max_muxing_queue_size 9999"
 
-        private const val SRC_FILE_PATH = "src_file_path"
+        private const val SRC_FILE_PATH_KEY = "src_file_path"
         private const val FOREGROUND_CLICK_STICKER_PATH = "foreground_click_sticker_path"
 
         private const val JOB_ID = 111
@@ -416,7 +406,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
             clickStickerPath: String?
         ): Intent {
             return Intent().apply {
-                putExtra(SRC_FILE_PATH, srcFilePath)
+                putExtra(SRC_FILE_PATH_KEY, srcFilePath)
                 putExtra(VIDEO_VIEW_WIDTH, videoViewWidth.toFloat())
                 putExtra(VIDEO_VIEW_HEIGHT, videoViewHeight.toFloat())
                 putExtra(ROOT_VIEW_WIDTH, videoViewWidth)
