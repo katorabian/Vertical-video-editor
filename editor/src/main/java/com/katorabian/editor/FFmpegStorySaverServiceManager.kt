@@ -246,7 +246,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
                 /** QUALITY */
                 .append(C_VIDEO_CODEC).append(' ')
                 .append(C_COLOR_SPACE_FORMAT).append(' ')
-                .append(C_FRAMERATE_LIMIT).append(' ')
+//                .append(C_FRAMERATE_LIMIT).append(' ')
                 /** SCALE */
                 .append(C_VIDEO_FILTER).append(' ')
                 .append(C_SAVE_LENGTH).append(',')
@@ -377,7 +377,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
 
         /** Commands patterns */
         private const val C_START_COMMAND = "ffmpeg"
-        private const val C_FRAMERATE_LIMIT = "-r:v 24"
+        private const val C_FRAMERATE_LIMIT = "-r:v 24" //24 fps is too low
         private const val C_MAIN_PREFIX = "ffmpeg -y -i "
         private const val C_MAIN_SUFFIX = " -preset superfast -crf 23 "
         private const val C_INPUT = "-i"
