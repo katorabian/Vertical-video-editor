@@ -16,6 +16,7 @@ import com.katorabian.base.IMAGE_KEY
 import com.katorabian.base.NOT_FOUND
 import com.katorabian.base.SPACE
 import com.katorabian.base.VIDEO_MP4_EXT
+import com.katorabian.base.ZERO
 import com.katorabian.editor.base.presentation.activity.MainActivity
 import com.katorabian.editor.core.SUFFIX_TEMP
 import com.katorabian.editor.core.helpers.PathUtil.extractMimeTypeFromUrl
@@ -27,10 +28,13 @@ import com.katorabian.editor.fragment.story_editor.FFmpegStoryCreatorServiceMana
 import com.katorabian.editor.fragment.story_editor.FFmpegStoryCreatorServiceManager.Companion.ROOT_VIEW_WIDTH
 import com.katorabian.editor.fragment.story_editor.FFmpegStoryCreatorServiceManager.Companion.VIDEO_VIEW_HEIGHT
 import com.katorabian.editor.fragment.story_editor.FFmpegStoryCreatorServiceManager.Companion.VIDEO_VIEW_WIDTH
+import com.katorabian.editor.fragment.story_editor.helper.COORD_AXIS_MIN
 import com.katorabian.editor.fragment.story_editor.helper.FFmpegSubscriber
+import com.katorabian.editor.fragment.story_editor.helper.FIRST_PART
 import com.katorabian.editor.fragment.story_editor.helper.ManagerCalculations
 import com.katorabian.editor.fragment.story_editor.helper.NotificationHelper
 import com.katorabian.editor.fragment.story_editor.helper.NotificationSender
+import com.katorabian.editor.fragment.story_editor.helper.SINGLE_PART
 import io.microshow.rxffmpeg.RxFFmpegInvoke
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -169,7 +173,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         var count: Int
         while (inputStream.read(buffer).also { count = it } != NOT_FOUND) {
-            outputStream.write(buffer, ZERO_INT, count)
+            outputStream.write(buffer, ZERO, count)
         }
         inputStream.close()
         outputStream.close()
@@ -183,8 +187,8 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
             mediaWidth = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toInt()
             mediaHeight = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toInt()
         } catch (e: Exception) {
-            mediaWidth = intent.getIntExtra(ROOT_VIEW_WIDTH, ZERO_INT)
-            mediaHeight = intent.getIntExtra(ROOT_VIEW_HEIGHT, ZERO_INT)
+            mediaWidth = intent.getIntExtra(ROOT_VIEW_WIDTH, ZERO)
+            mediaHeight = intent.getIntExtra(ROOT_VIEW_HEIGHT, ZERO)
         } finally {
             retriever.release()
         }
@@ -359,11 +363,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         private const val STORY_COPY_NAME = "saved_storyCopy.mp4"
         private val STORY_RESULT_NAME get() = "saved_story_video${Date().time}.mp4"
 
-        internal const val ZERO_INT = 0
-        internal const val COORD_AXIS_MIN = 0
-        internal const val SINGLE_PART = 1 //video less then 15 sec => no need to cut
         private const val ITER = 1
-        internal const val FIRST_PART = 1
 
         /** Commands patterns */
         private const val C_START_COMMAND = "ffmpeg"

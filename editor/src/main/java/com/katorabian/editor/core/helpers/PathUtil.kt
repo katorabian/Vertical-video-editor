@@ -13,9 +13,9 @@ import android.provider.MediaStore
 import android.util.Log
 import androidx.core.net.toFile
 import androidx.fragment.app.Fragment
-import com.bumptech.glide.load.model.DirectResourceLoader
 import com.katorabian.base.DOT
 import com.katorabian.base.NOT_FOUND
+import com.katorabian.base.ZERO
 import com.katorabian.editor.core.SUFFIX_TEMP
 import com.katorabian.editor.core.presentation.helpers.IOUtils
 import com.katorabian.editor.core.utils.other.Logger.loge
@@ -26,7 +26,6 @@ import java.io.FileOutputStream
 import java.io.InputStream
 import java.io.OutputStream
 import java.net.HttpURLConnection
-import java.net.URI
 import java.net.URISyntaxException
 import java.net.URL
 import java.util.*
@@ -152,41 +151,51 @@ object PathUtil {
             IOUtils.copy(inputStream, outputStream)
             srcFile.apply { deleteOnExit() }
         } catch (e: java.lang.Exception) {
-            var inputStream: InputStream? = null
-            var outputStream: OutputStream? = null
-            try {
-                if (e is FileNotFoundException) {
-                    inputStream = uri.toFile().inputStream()
-
-                    val outputFile = File(context.filesDir.path + SUFFIX_TEMP, fileName)
-                    if (!outputFile.exists()) {
-                        outputFile.parentFile?.mkdirs()
-                    }
-                    outputStream = FileOutputStream(outputFile)
-
-                    val buffer = ByteArray(4096)
-                    var count: Int
-                    while (inputStream.read(buffer).also { count = it } != NOT_FOUND) {
-                        outputStream.write(buffer, 0, count)
-                    }
-                    return outputFile
-                } else null
-            } catch (e: java.lang.Exception) {
-                null
-            } finally {
-                inputStream?.close()
-                outputStream?.close()
-            }
+            simpleSourceFileCopy(e, context, fileName, uri)
         } finally {
             parcelFileDescriptor?.close()
         }
     }
 
+    private fun simpleSourceFileCopy(
+        e: Exception,
+        context: Context,
+        outputFileName: String,
+        inputUri: Uri
+    ): File? {
+        var inputStream: InputStream? = null
+        var outputStream: OutputStream? = null
+        return try {
+            if (e is FileNotFoundException) {
+                inputStream = inputUri.toFile().inputStream()
+
+                val outputFile = File(context.filesDir.path + SUFFIX_TEMP, outputFileName)
+                if (!outputFile.exists()) {
+                    outputFile.parentFile?.mkdirs()
+                }
+                outputStream = FileOutputStream(outputFile)
+
+                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                var count: Int
+                while (inputStream.read(buffer).also { count = it } != NOT_FOUND) {
+                    outputStream.write(buffer, ZERO, count)
+                }
+                return outputFile
+            } else null
+        } catch (e: java.lang.Exception) {
+            null
+        } finally {
+            inputStream?.close()
+            outputStream?.close()
+        }
+    }
+
+    private const val HEAD_KEY = "HEAD"
     fun extractMimeTypeFromUrl(link: String): String? {
         return kotlin.runCatching {
             val url = URL(link)
             val connection = url.openConnection() as HttpURLConnection
-            connection.requestMethod = "HEAD"
+            connection.requestMethod = HEAD_KEY
             connection.connect()
 
             // Получаем MIME-тип файла из HTTP-заголовков

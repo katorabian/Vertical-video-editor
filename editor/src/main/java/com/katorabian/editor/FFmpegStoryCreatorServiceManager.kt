@@ -8,13 +8,19 @@ import android.widget.Toast
 import androidx.core.net.toUri
 import com.katorabian.base.EMPTY_STRING
 import com.katorabian.base.SPACE
+import com.katorabian.base.ZERO
 import com.katorabian.editor.base.presentation.activity.MainActivity
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.utils.other.Logger
+import com.katorabian.editor.fragment.story_editor.helper.COORD_AXIS_MIN
 import com.katorabian.editor.fragment.story_editor.helper.ManagerCalculations
 import com.katorabian.editor.fragment.story_editor.helper.NotificationHelper
 import com.katorabian.editor.fragment.story_editor.helper.FFmpegSubscriber
+import com.katorabian.editor.fragment.story_editor.helper.FIRST_PART
+import com.katorabian.editor.fragment.story_editor.helper.VIDX_LOG_TAG
 import com.katorabian.editor.fragment.story_editor.helper.NotificationSender
+import com.katorabian.editor.fragment.story_editor.helper.SINGLE_PART
+import com.katorabian.editor.fragment.story_editor.helper.ZERO_FLOAT
 import io.microshow.rxffmpeg.RxFFmpegInvoke
 import kotlinx.coroutines.*
 import java.io.File
@@ -114,8 +120,8 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     private var metaPath: String? = null
     private var saveToStorage: Boolean = false
     private var setUserTags: Array<String>? = null
-    private var fullLength: Int = ZERO_INT
-    private var partNumber: Int = ZERO_INT
+    private var fullLength: Int = ZERO
+    private var partNumber: Int = ZERO
 
     private var buildDir: File? = null
     private fun initAndGetBuildDir() = sourceFileCopy(
@@ -235,7 +241,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         val fullPartsCount = fullLength / MAX_DURATION_MILLIS
 
         return if (lastPartLongEnough)
-            fullPartsCount + 1
+            fullPartsCount + ONE
         else
             fullPartsCount
     }
@@ -466,15 +472,15 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
             metaPath = getStringExtra(META_PATH)
             saveToStorage = getBooleanExtra(SAVE_TO_STORAGE, false)
             setUserTags = getStringArrayExtra(SET_USER_TAGS)
-            fullLength = getIntExtra(FULL_LENGTH, ZERO_INT) //0
-            partNumber = getIntExtra(PART_NUMBER, ZERO_INT) //0
+            fullLength = getIntExtra(FULL_LENGTH, ZERO) //0
+            partNumber = getIntExtra(PART_NUMBER, ZERO) //0
             calcs.extractValues(this)
         }
 
         loge("fullLength: $fullLength")
 
         /** Runs just once */
-        if (fullLength > MAX_DURATION_MILLIS && partNumber == ZERO_INT) runVideoCutter()
+        if (fullLength > MAX_DURATION_MILLIS && partNumber == ZERO) runVideoCutter()
         else runVideoCreator()
     }
 
@@ -511,13 +517,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         private const val MIN_DURATION_MILLIS = 3000
         private const val MIN_DURATION_SECONDS = 3
         private const val MILLIS_IN_SECONDS = 1000
-        internal const val ZERO_INT = 0
-        internal const val ZERO_FLOAT = 0F
-        internal const val COORD_AXIS_MIN = 0
-        internal const val SINGLE_PART = 1 //video less then 15 sec => no need to cut
         private const val ONE = 1
-        internal const val ONE_FLOAT = 1F
-        internal const val FIRST_PART = 1
 
         /** Commands patterns */
         private const val C_FRAMERATE_LIMIT = "-r:v 24" //24 fps is too low
@@ -589,7 +589,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
             averageColor: Int, audioFlag: Boolean,
             nonClickStickerPath: String, clickStickerPath: String?, metaPath: String?,
             saveToStorage: Boolean, setUserTags: List<String>?,
-            fullLength: Int, partNumber: Int = ZERO_INT,
+            fullLength: Int, partNumber: Int = ZERO,
             friends: Boolean = false
         ): Intent {
             return Intent().apply {
@@ -619,11 +619,11 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         }
 
         private fun loge(message: String) = Logger.loge(
-            "vidx",
+            VIDX_LOG_TAG,
             "${FFmpegStoryCreatorServiceManager::class.java.simpleName}: $message"
         )
         private fun logd(message: String) = Logger.logd(
-            "vidx",
+            VIDX_LOG_TAG,
             "${FFmpegStoryCreatorServiceManager::class.java.simpleName}: $message"
         )
     }
