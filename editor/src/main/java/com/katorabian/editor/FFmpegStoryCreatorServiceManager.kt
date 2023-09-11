@@ -1,6 +1,10 @@
 package com.katorabian.editor.fragment.story_editor
 
-import android.app.job.*
+import android.app.job.JobInfo
+import android.app.job.JobParameters
+import android.app.job.JobScheduler
+import android.app.job.JobService
+import android.app.job.JobWorkItem
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -15,18 +19,23 @@ import com.katorabian.editor.base.presentation.activity.MainActivity
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.utils.other.Logger
 import com.katorabian.editor.fragment.story_editor.helper.COORD_AXIS_MIN
-import com.katorabian.editor.fragment.story_editor.helper.ManagerCalculations
-import com.katorabian.editor.fragment.story_editor.helper.NotificationHelper
 import com.katorabian.editor.fragment.story_editor.helper.FFmpegSubscriber
 import com.katorabian.editor.fragment.story_editor.helper.FIRST_PART
-import com.katorabian.editor.fragment.story_editor.helper.VIDX_LOG_TAG
+import com.katorabian.editor.fragment.story_editor.helper.ManagerCalculations
+import com.katorabian.editor.fragment.story_editor.helper.NotificationHelper
 import com.katorabian.editor.fragment.story_editor.helper.NotificationSender
 import com.katorabian.editor.fragment.story_editor.helper.SINGLE_PART
+import com.katorabian.editor.fragment.story_editor.helper.VIDX_LOG_TAG
 import com.katorabian.editor.fragment.story_editor.helper.ZERO_FLOAT
 import io.microshow.rxffmpeg.RxFFmpegInvoke
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
-import java.util.*
+import java.util.Date
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.suspendCoroutine
 import kotlin.math.PI
@@ -102,7 +111,9 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
 
         ffmpegSubscriber?.dispose() //аналог job.cancel() но в библиотеке RX
         toastHandler = null
+        mainScope.cancel()
         calcScope.cancel()
+        ioScope.cancel()
         super.onDestroy()
     }
 
@@ -110,6 +121,8 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     private val context: Context get() = applicationContext
     private var ffmpegSubscriber: FFmpegSubscriber? = null
     private val calcs = ManagerCalculations()
+    private val mainScope = CoroutineScope(Dispatchers.Main)
+    private val ioScope = CoroutineScope(Dispatchers.IO)
     private val calcScope = CoroutineScope(Dispatchers.Default)
     private var toastHandler: Handler? = null
     private var isSend: AtomicBoolean = AtomicBoolean(false)
@@ -130,24 +143,28 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     private var partNumber: Int = ZERO
 
     private var buildDir: File? = null
-    private fun initAndGetBuildDir() = sourceFileCopy(
-        context, File(srcFilePath).toUri(), BUILD_RESULT_STORY_NAME
-    )?.also {
-        buildDir = it
-        if (!it.exists()) {
-            it.parentFile?.mkdirs()
-            it.mkdir()
+    private suspend fun initAndGetBuildDir(): File? = withContext(ioScope.coroutineContext) {
+        sourceFileCopy(
+            context, File(srcFilePath).toUri(), BUILD_RESULT_STORY_NAME
+        )?.also {
+            buildDir = it
+            if (!it.exists()) {
+                it.parentFile?.mkdirs()
+                it.mkdir()
+            }
         }
     }
 
     private var storeDir: File? = null
-    private fun initAndGetStoreDir() = sourceFileCopy(
-        context, File(srcFilePath).toUri(), STORE_RESULT_STORY_NAME
-    )?.also {
-        storeDir = it
-        if (!it.exists()) {
-            it.parentFile?.mkdirs()
-            it.mkdir()
+    private suspend fun initAndGetStoreDir(): File? = withContext(ioScope.coroutineContext) {
+        sourceFileCopy(
+            context, File(srcFilePath).toUri(), STORE_RESULT_STORY_NAME
+        )?.also {
+            storeDir = it
+            if (!it.exists()) {
+                it.parentFile?.mkdirs()
+                it.mkdir()
+            }
         }
     }
 
@@ -252,14 +269,14 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
             fullPartsCount
     }
 
-    private fun runEditorWithCallbacks(operation: FFmpegOperation) {
+    private fun runEditorWithCallbacks(operation: FFmpegOperation) = mainScope.launch {
         logd("runEditorWithCallbacks::${operation.name}")
         /** Инициализировать каждый раз! Не исправлять!*/
-        val readFrom: File = sourceFileCopy(
-            context, File(srcFilePath).toUri(), STORY_COPY_NAME
-        ) ?: run {
+        val readFrom: File = withContext(ioScope.coroutineContext) {
+            sourceFileCopy(context, File(srcFilePath).toUri(), STORY_COPY_NAME)
+        } ?: run {
             jobFinished(jobParams, false)
-            return
+            return@launch
         }
         if (!readFrom.exists()) {
             readFrom.parentFile?.mkdirs()
@@ -358,7 +375,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
 
         if (command.isBlank()) {
             onVideoBuildComplete(srcFilePath, saveToStorage = saveToStorage)
-            return
+            return@launch
         }
 
         val commands: Array<String> = commandPrefix
@@ -637,3 +654,4 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     }
 
 }
+

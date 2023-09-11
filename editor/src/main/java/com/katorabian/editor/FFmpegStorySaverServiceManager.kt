@@ -12,7 +12,6 @@ import android.media.MediaMetadataRetriever
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
-import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.katorabian.base.EMPTY_STRING
 import com.katorabian.base.IMAGE_KEY
@@ -42,7 +41,9 @@ import io.microshow.rxffmpeg.RxFFmpegInvoke
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.net.URL
@@ -121,7 +122,9 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
 
         ffmpegSubscriber?.dispose() //аналог job.cancel() но в библиотеке RX
         toastHandler = null
+        mainScope.cancel()
         calcScope.cancel()
+        ioScope.cancel()
         super.onDestroy()
     }
 
@@ -129,7 +132,9 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
     private val context: Context get() = applicationContext
     private var ffmpegSubscriber: FFmpegSubscriber? = null
     private val calcs = ManagerCalculations()
+    private val mainScope = CoroutineScope(Dispatchers.Main)
     private val calcScope = CoroutineScope(Dispatchers.Default)
+    private val ioScope = CoroutineScope(Dispatchers.IO)
     private var toastHandler: Handler? = null
     private var isSend: AtomicBoolean = AtomicBoolean(false)
 
@@ -140,13 +145,15 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
     private var srcMimeType: String? = null
 
     private var buildDir: File? = null
-    private fun initAndGetBuildDir() = sourceFileCopy(
-        context, File(srcFilePath).toUri(), STORY_RESULT_NAME
-    )?.also {
-        buildDir = it
-        if (!it.exists()) {
-            it.parentFile?.mkdirs()
-            it.mkdir()
+    private suspend fun initAndGetBuildDir(): File? = withContext(ioScope.coroutineContext) {
+        sourceFileCopy(
+            context, File(srcFilePath).toUri(), STORY_RESULT_NAME
+        )?.also {
+            buildDir = it
+            if (!it.exists()) {
+                it.parentFile?.mkdirs()
+                it.mkdir()
+            }
         }
     }
 
@@ -216,14 +223,18 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
     private fun runEditorWithCallbacks(
         operation: FFmpegOperation,
         initialFile: File? = null
-    ) {
+    ) = mainScope.launch {
         logd("runEditorWithCallbacks::${operation.name}")
         /** Инициализировать каждый раз! Не исправлять!*/
-        val readFrom: File = sourceFileCopy(
-            context, File(initialFile?.absolutePath?: srcFilePath).toUri(), STORY_COPY_NAME
-        ) ?: run {
+        val readFrom: File = withContext(ioScope.coroutineContext) {
+            sourceFileCopy(
+                context,
+                File(initialFile?.absolutePath ?: srcFilePath).toUri(),
+                STORY_COPY_NAME
+            )
+        } ?: run {
             jobFinished(jobParams, false)
-            return
+            return@launch
         }
         if (!readFrom.exists()) {
             readFrom.parentFile?.mkdirs()
@@ -235,8 +246,12 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
             commandPrefix.append(C_MAX_QUEUE_SIZE).append(' ')
 
         val outputFile = when (operation) {
-            FFmpegOperation.IMAGE_TO_VIDEO, FFmpegOperation.QUALITY -> srcFilePath
-            FFmpegOperation.STICKER, FFmpegOperation.SAVE_TO_STORAGE -> (buildDir?: initAndGetBuildDir())?.absolutePath
+            FFmpegOperation.IMAGE_TO_VIDEO, FFmpegOperation.QUALITY -> {
+                srcFilePath
+            }
+            FFmpegOperation.STICKER, FFmpegOperation.SAVE_TO_STORAGE -> {
+                (buildDir ?: initAndGetBuildDir())?.absolutePath
+            }
         }
         val commandSuffix = StringBuilder(C_MAIN_SUFFIX)
             .append(C_BIT_SPEED_LIMIT).append(' ')
@@ -273,7 +288,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
                 .append(COORD_AXIS_MIN)
             FFmpegOperation.SAVE_TO_STORAGE -> {
                 onVideoStoreComplete()
-                return
+                return@launch
             }
         }
 
