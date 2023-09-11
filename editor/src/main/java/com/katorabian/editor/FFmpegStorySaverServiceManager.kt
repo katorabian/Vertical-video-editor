@@ -9,7 +9,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.media.MediaMetadataRetriever
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.katorabian.base.EMPTY_STRING
 import com.katorabian.base.IMAGE_KEY
@@ -75,13 +78,14 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
     override fun onStartJob(params: JobParameters?): Boolean {
         loge("onStartJob")
         jobParams = params
+        toastHandler = Handler(Looper.getMainLooper())
         completeCurrentAndGoNext()
         return true
     }
 
     private fun completeCurrentAndGoNext() {
         buildDir = null
-        scope.launch {
+        calcScope.launch {
             loge("completeCurrentAndGoNext")
             if (jobParams != null) {
                 val prevWorkItem = currentWorkItem
@@ -116,7 +120,8 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         }
 
         ffmpegSubscriber?.dispose() //аналог job.cancel() но в библиотеке RX
-        scope.cancel()
+        toastHandler = null
+        calcScope.cancel()
         super.onDestroy()
     }
 
@@ -124,7 +129,8 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
     private val context: Context get() = applicationContext
     private var ffmpegSubscriber: FFmpegSubscriber? = null
     private val calcs = ManagerCalculations()
-    private val scope = CoroutineScope(Dispatchers.Default)
+    private val calcScope = CoroutineScope(Dispatchers.Default)
+    private var toastHandler: Handler? = null
     private var isSend: AtomicBoolean = AtomicBoolean(false)
 
     private var srcFilePath: String = EMPTY_STRING
@@ -280,7 +286,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
             }
             .split(SPACE).toTypedArray()
 
-        scope.launch {
+        calcScope.launch {
             val ffmpegResult = runFFmpegEditProcess(
                 arrayOfCommands = commands,
                 videoEditPhase = operation.ordinal + ITER,
@@ -353,8 +359,10 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         notifHelper.updateProgress(this, SINGLE_PART, SINGLE_PART, progress, max)
     }
 
-    override fun showToast(resId: Int) {
-        Toast.makeText(context, getString(resId), Toast.LENGTH_SHORT).show()
+    override fun showToastOnUiThread(resId: Int) {
+        toastHandler?.post {
+            Toast.makeText(context.applicationContext, getString(resId), Toast.LENGTH_SHORT).show()
+        }
     }
 
     companion object {

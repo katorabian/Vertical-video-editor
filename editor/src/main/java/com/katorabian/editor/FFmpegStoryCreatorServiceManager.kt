@@ -4,6 +4,8 @@ import android.app.job.*
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 import androidx.core.net.toUri
 import com.katorabian.base.EMPTY_STRING
@@ -57,12 +59,13 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     override fun onStartJob(params: JobParameters?): Boolean {
         loge("onStartJob")
         jobParams = params
+        toastHandler = Handler(Looper.getMainLooper())
         completeCurrentAndGoNext()
         return true
     }
 
     private fun completeCurrentAndGoNext() {
-        scope.launch {
+        calcScope.launch {
             loge("completeCurrentAndGoNext")
             if (jobParams != null) {
                 val prevWorkItem = currentWorkItem
@@ -86,6 +89,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     override fun onStopJob(params: JobParameters?): Boolean {
         loge("onStopJob")
         notifHelper.notifyProcessEnded(this, NotificationHelper.Purpose.CANCEL)
+        Looper.loop()
         return false //TODO Возобновлять в случае ошибки?
     }
 
@@ -97,7 +101,8 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         }
 
         ffmpegSubscriber?.dispose() //аналог job.cancel() но в библиотеке RX
-        scope.cancel()
+        toastHandler = null
+        calcScope.cancel()
         super.onDestroy()
     }
 
@@ -105,7 +110,8 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     private val context: Context get() = applicationContext
     private var ffmpegSubscriber: FFmpegSubscriber? = null
     private val calcs = ManagerCalculations()
-    private val scope = CoroutineScope(Dispatchers.Default)
+    private val calcScope = CoroutineScope(Dispatchers.Default)
+    private var toastHandler: Handler? = null
     private var isSend: AtomicBoolean = AtomicBoolean(false)
 
     private var backgroundImagePath: String = EMPTY_STRING
@@ -173,7 +179,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
 
         val arrayOfCommands = commands.split(SPACE).toTypedArray()
 
-        scope.launch {
+        calcScope.launch {
             val ffmpegResult = runFFmpegEditProcess(arrayOfCommands)
 
             when (ffmpegResult) {
@@ -360,7 +366,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
             .append(commandSuffix)
             .split(SPACE).toTypedArray()
 
-        scope.launch {
+        calcScope.launch {
             val ffmpegResult = runFFmpegEditProcess(
                 arrayOfCommands = commands,
                 videoEditPhase = operation.ordinal + ONE,
@@ -485,11 +491,13 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     }
 
     override fun updateProgress(progress: Int, max: Int) {
-        notifHelper.updateProgress(this, partNumber, getPartsCount(), progress, max)
+        notifHelper.updateProgress(context, partNumber, getPartsCount(), progress, max)
     }
 
-    override fun showToast(resId: Int) {
-        Toast.makeText(context, getString(resId), Toast.LENGTH_SHORT).show()
+    override fun showToastOnUiThread(resId: Int) {
+        toastHandler?.post {
+            Toast.makeText(context.applicationContext, getString(resId), Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun StringBuilder.logPreCropData(): StringBuilder {
