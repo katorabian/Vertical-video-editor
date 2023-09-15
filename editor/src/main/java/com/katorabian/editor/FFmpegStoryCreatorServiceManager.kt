@@ -201,11 +201,15 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         val commands = StringBuilder()
             .append(C_MAIN_PREFIX).append(srcFilePath)
             .append(' ').append(C_MAX_QUEUE_SIZE)
-            .append(' ').append(C_VIDEO_AUDIO_COPY)
             .append(C_FROM_SECONDS).append(fromSeconds)
             .append(C_TO_SECONDS).append(toSeconds)
+            .append(' ').append(C_VIDEO_FILTER)
+            .append(' ').append(C_CLEAR_TIMESTAMPTS)
+            .append(' ').append(C_VIDEO_CODEC)
+            .append(' ').append(C_VIDEO_AUDIO_COPY_SUFFIX_FOR_CODEC)
             .append(' ').append(writeTo)
 
+        loge(commands.toString())
         val arrayOfCommands = commands.split(SPACE).toTypedArray()
 
         calcScope.launch {
@@ -569,8 +573,10 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         private const val C_FILTER_COMPLEX = "-filter_complex"
         private const val C_BIT_SPEED_LIMIT = "-b:v 5M -strict -2"
         private const val C_VIDEO_CODEC = "-c:v libx264"
+        private const val C_VIDEO_AUDIO_COPY_SUFFIX_FOR_CODEC = "-c:a aac" //need as optional part of command C_VIDEO_CODEC
         private const val C_COLOR_SPACE_FORMAT = "-pix_fmt yuv420p"
         private const val C_SAVE_LENGTH = "setpts=PTS"
+        private const val C_CLEAR_TIMESTAMPTS = "setpts=PTS-STARTPTS" //need to avoid video-track freezing
         private const val C_SCALE = "scale="
         private const val C_MUTE = " -an"
         private const val C_PAD = "pad="
@@ -579,7 +585,6 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         private const val C_ROTATE = "rotate="
         private const val C_CROP = "crop="
         private const val C_OVERLAY = "overlay="
-        private const val C_VIDEO_AUDIO_COPY = "-vcodec copy -acodec copy -movflags faststart"
         private const val C_MAX_QUEUE_SIZE = "-max_muxing_queue_size 9999"
         private const val C_FROM_SECONDS = " -ss "
         private const val C_TO_SECONDS = " -to "
