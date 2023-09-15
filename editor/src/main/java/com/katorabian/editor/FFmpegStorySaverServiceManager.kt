@@ -20,6 +20,7 @@ import com.katorabian.base.SPACE
 import com.katorabian.base.VIDEO_MP4_EXT
 import com.katorabian.base.ZERO
 import com.katorabian.editor.base.presentation.activity.MainActivity
+import com.katorabian.editor.base.presentation.fragment.main.MainFragmentV2
 import com.katorabian.editor.core.SUFFIX_TEMP
 import com.katorabian.editor.core.helpers.PathUtil.extractMimeTypeFromUrl
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
@@ -353,9 +354,9 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
     }
 
     private fun onVideoStoreComplete() {
-        val intent = Intent(MainActivity.BROADCAST_ACTION)
-        intent.putExtra(MainActivity.PARAM_COVER_RESULT, buildDir?.absolutePath)
-        intent.putExtra(MainActivity.SAVE_TO_STORAGE, true)
+        val intent = Intent(MainFragmentV2.BROADCAST_ACTION)
+        intent.putExtra(MainFragmentV2.PARAM_COVER_RESULT, buildDir?.absolutePath)
+        intent.putExtra(MainFragmentV2.SAVE_TO_STORAGE, true)
         sendBroadcast(intent)
 
         completeCurrentAndGoNext()

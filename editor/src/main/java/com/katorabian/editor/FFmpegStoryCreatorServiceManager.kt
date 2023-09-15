@@ -17,6 +17,7 @@ import com.katorabian.base.SPACE
 import com.katorabian.base.VIDEO_MP4_EXT
 import com.katorabian.base.ZERO
 import com.katorabian.editor.base.presentation.activity.MainActivity
+import com.katorabian.editor.base.presentation.fragment.main.MainFragmentV2
 import com.katorabian.editor.core.helpers.PathUtil.extractMimeTypeFromUrl
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.utils.other.Logger
@@ -459,10 +460,10 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
 
     private fun onVideoStoreComplete() {
         if (saveToStorage) {
-            val intent = Intent(MainActivity.BROADCAST_ACTION)
-            intent.putExtra(MainActivity.PARAM_COVER_RESULT, storeDir?.absolutePath)
-            intent.putExtra(MainActivity.SAVE_TO_STORAGE, true)
-            intent.putExtra(MainActivity.FRIENDS, friends)
+            val intent = Intent(MainFragmentV2.BROADCAST_ACTION)
+            intent.putExtra(MainFragmentV2.PARAM_COVER_RESULT, storeDir?.absolutePath)
+            intent.putExtra(MainFragmentV2.SAVE_TO_STORAGE, true)
+            intent.putExtra(MainFragmentV2.FRIENDS, friends)
             sendBroadcast(intent)
         }
 
@@ -476,15 +477,15 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     ) {
         if (isSend.compareAndSet(false, true)) {
             logd("onVideoBuildComplete")
-            val intent = Intent(MainActivity.BROADCAST_ACTION)
-            intent.putExtra(MainActivity.PARAM_RESULT, newFilePath)
-            intent.putExtra(MainActivity.META_PATH_RESULT, metaPath)
-            intent.putExtra(MainActivity.SET_USER_TAGS, setUserTags)
-            intent.putExtra(MainActivity.FRIENDS, friends)
+            val intent = Intent(MainFragmentV2.BROADCAST_ACTION)
+            intent.putExtra(MainFragmentV2.PARAM_RESULT, newFilePath)
+            intent.putExtra(MainFragmentV2.META_PATH_RESULT, metaPath)
+            intent.putExtra(MainFragmentV2.SET_USER_TAGS, setUserTags)
+            intent.putExtra(MainFragmentV2.FRIENDS, friends)
 
             if (saveToStorage && foregroundClickStickerPath == null) {
-                intent.putExtra(MainActivity.PARAM_COVER_RESULT, newFilePathCover)
-                intent.putExtra(MainActivity.SAVE_TO_STORAGE, true)
+                intent.putExtra(MainFragmentV2.PARAM_COVER_RESULT, newFilePathCover)
+                intent.putExtra(MainFragmentV2.SAVE_TO_STORAGE, true)
                 sendBroadcast(intent)
             } else if (!saveToStorage) {
                 sendBroadcast(intent)
