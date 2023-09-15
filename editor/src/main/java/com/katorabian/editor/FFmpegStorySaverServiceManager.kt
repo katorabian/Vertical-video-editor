@@ -160,7 +160,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         val url = srcFilePath
 
         //инициируем файл для всего сервиса-обработчика
-        val regularSrcFileName = "$REGULAR_FILE_NAME_PREFIX${System.currentTimeMillis()}.$VIDEO_MP4_EXT"
+        val regularSrcFileName = "$REGULAR_FILE_NAME_PREFIX${System.currentTimeMillis()}.$currVideoExt"
         val regularSrcFile = File(context.filesDir.path + SUFFIX_TEMP, regularSrcFileName)
         srcFilePath = regularSrcFile.absolutePath
         if (!regularSrcFile.exists()) {
@@ -172,8 +172,8 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         srcMimeType = mimeType
 
         //хранилище для изначальной медяхи
-        val tempDestinationExt = mimeType?.split('/')?.last()?: VIDEO_MP4_EXT
-        val tempDestinationName = "$TEMP_FILE_NAME_PREFIX.$tempDestinationExt"
+        currVideoExt = mimeType?.split('/')?.last()?: VIDEO_MP4_EXT
+        val tempDestinationName = "$TEMP_FILE_NAME_PREFIX.$currVideoExt"
         val tempDestination = File(context.filesDir.path + SUFFIX_TEMP, tempDestinationName)
         if (!tempDestination.exists()) {
             tempDestination.parentFile?.mkdirs()
@@ -380,10 +380,12 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
     }
 
     companion object {
+        @Volatile
+        private var currVideoExt: String = VIDEO_MP4_EXT
         private const val TEMP_FILE_NAME_PREFIX = "tempStorySaverFile"
         private const val REGULAR_FILE_NAME_PREFIX = "storySaverFile_"
-        private const val STORY_COPY_NAME = "saved_storyCopy.mp4"
-        private val STORY_RESULT_NAME get() = "saved_story_video${Date().time}.mp4"
+        private val STORY_COPY_NAME get() = "saved_storyCopy.$currVideoExt"
+        private val STORY_RESULT_NAME get() = "saved_story_video${Date().time}.$currVideoExt"
 
         private const val ITER = 1
 
