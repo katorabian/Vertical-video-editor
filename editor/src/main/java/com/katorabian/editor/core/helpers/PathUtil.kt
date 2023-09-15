@@ -1,6 +1,7 @@
 package com.katorabian.editor.core.helpers
 
 import android.annotation.SuppressLint
+import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
 import android.database.Cursor
@@ -11,6 +12,7 @@ import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.util.Log
+import android.webkit.MimeTypeMap
 import androidx.core.net.toFile
 import androidx.fragment.app.Fragment
 import com.katorabian.base.DOT
@@ -239,6 +241,25 @@ object PathUtil {
             retriever.setDataSource(context, uri)
             retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_MIMETYPE)
         }.getOrNull()
+    }
+
+    fun extractMimeType(contentResolver: ContentResolver, uri: Uri): String? {
+        var mimeType: String? = null
+
+        if (uri.scheme != null && uri.scheme.equals(ContentResolver.SCHEME_CONTENT)) {
+            mimeType = contentResolver.getType(uri)
+        } else {
+            val fileExtension = MimeTypeMap.getFileExtensionFromUrl(uri.toString())
+            if (fileExtension != null) {
+                mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(
+                    fileExtension.lowercase(
+                        Locale.getDefault()
+                    )
+                )
+            }
+        }
+
+        return mimeType
     }
 
     private fun tryExtractMimeTypeManually(file: File): String? {

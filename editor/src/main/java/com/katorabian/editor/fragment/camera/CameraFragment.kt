@@ -27,6 +27,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.*
 import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker
+import androidx.core.net.toFile
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
@@ -35,8 +36,11 @@ import com.google.android.material.tabs.TabLayoutMediator
 import com.katorabian.editor.common.extensions.safeNavigate
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.base.EMPTY_STRING
+import com.katorabian.base.VIDEO_MP4_EXT
 import com.katorabian.base.ZERO
+import com.katorabian.base.ZERO_LONG
 import com.katorabian.editor.BuildConfig
+import com.katorabian.editor.core.helpers.PathUtil
 import com.katorabian.editor.core.helpers.PresentationHelpers.safeNavigate
 import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions
@@ -477,8 +481,8 @@ class CameraFragment : Fragment() {
                                 CameraStoriesAdapter.VIDEO_CAMERA
                             ) {
                                 val mediaContent = VideoMedia(
-                                    0L, recordEvent.outputResults.outputUri,
-                                    "", 0, "", "video/mp4", 0
+                                    ZERO_LONG, recordEvent.outputResults.outputUri,
+                                    EMPTY_STRING, ZERO, EMPTY_STRING, VIDEO_MP4_EXT, ZERO
                                 )
 
                                 findNavController().safeNavigate(

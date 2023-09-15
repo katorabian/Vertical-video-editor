@@ -34,6 +34,7 @@ import com.katorabian.editor.common.extensions.collectResultNavigation
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.editor.common.utils.hideSoftKeyboard
 import com.katorabian.base.IMAGE_PNG_EXT
+import com.katorabian.base.VIDEO_MP4_EXT
 import com.katorabian.editor.R
 import com.katorabian.editor.core.SUFFIX_TEMP
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
@@ -63,6 +64,7 @@ class VideoStoryEditorFragment : Fragment() {
     private val safeArgs by navArgs<VideoStoryEditorFragmentArgs>()
     private val video by lazy { safeArgs.video }
     private val fromCamera by lazy { safeArgs.fromCamera }
+    private val currVideoExt: String by lazy { video.mimeType.split('/').last() }
 
     private var _binding: FragmentVideoStoryEditorBinding? = null
     private val binding get() = checkNotNull(_binding)
@@ -304,7 +306,7 @@ class VideoStoryEditorFragment : Fragment() {
     }
 
     private fun prepareScreenAndEditor(context: Context) {
-        sourceFileCopy(video.uri, "sourceFileCopy.mp4")?.let {
+        sourceFileCopy(video.uri, "$STORY_EDITOR_VIDEO_SOURCE_NAME.$currVideoExt")?.let {
             retrieveMediaData(it, binding.root.context)
             videoSrcPath = it.absolutePath
             videoSrcFile = it
@@ -480,5 +482,9 @@ class VideoStoryEditorFragment : Fragment() {
     override fun onDetach() {
         super.onDetach()
         imageEditorHelper = null
+    }
+
+    companion object {
+        private const val STORY_EDITOR_VIDEO_SOURCE_NAME = "story_editor_video_source"
     }
 }

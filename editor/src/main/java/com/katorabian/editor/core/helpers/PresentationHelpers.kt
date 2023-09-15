@@ -2,38 +2,30 @@ package com.katorabian.editor.core.helpers
 
 import android.content.ContentResolver
 import android.content.ContentUris
-import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.util.Log
 import androidx.core.database.getStringOrNull
-import androidx.fragment.app.Fragment
-import androidx.lifecycle.lifecycleScope
+import androidx.core.net.toFile
 import androidx.navigation.NavController
 import androidx.navigation.NavDirections
-import com.katorabian.editor.NavGraphDirections
-import com.katorabian.editor.R
-import com.katorabian.editor.common.utils.ui.safeNavigate
-import com.katorabian.editor.common.utils.ui.showToast
-import com.katorabian.editor.data.model.hashtags.HashTagInfoResponse
-import com.katorabian.editor.data.model.hashtags.HashTagsPostsModel
-import com.katorabian.editor.model.EMPTY_STRING
-import com.katorabian.editor.model.entity.Folder
-import com.katorabian.editor.model.entity.PhotoMedia
-import com.katorabian.editor.model.entity.VideoMedia
-import com.katorabian.editor.feature.saved.SearchViewModel
+import com.katorabian.base.EMPTY_STRING
+import com.katorabian.base.VIDEO_MP4_EXT
+import com.katorabian.editor.model.model.Folder
+import com.katorabian.editor.model.model.PhotoMedia
+import com.katorabian.editor.model.model.VideoMedia
 
 object PresentationHelpers {
 
-    private fun getCollectionVideo(): Uri {
+    fun getCollectionVideo(): Uri {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
             MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
         else
             MediaStore.Video.Media.EXTERNAL_CONTENT_URI
     }
 
-    private fun getCollectionImage(): Uri {
+    fun getCollectionImage(): Uri {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
             MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
         else
@@ -116,12 +108,15 @@ object PresentationHelpers {
                 val date = kotlin.runCatching { cursor.getString(dateColumn) }.getOrDefault(
                     EMPTY_STRING
                 )
-                val mimeType = cursor.getStringOrNull(mimeTypeColumn)?: "video/mp4"
 
                 val contentUri: Uri = ContentUris.withAppendedId(
                     MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
                     id
                 )
+
+                val mimeType = cursor.getStringOrNull(mimeTypeColumn)
+                    ?: PathUtil.extractMimeType(contentResolver, contentUri)
+                    ?: VIDEO_MP4_EXT
 
                 if (name != null) {
                     val video = kotlin.runCatching {
@@ -313,36 +308,5 @@ object PresentationHelpers {
             }
         }
         return foldersSet
-    }
-
-    fun Fragment.handleHashtagLink(
-        searchViewModel: SearchViewModel,
-        hashtag: String,
-        callback: (HashTagInfoResponse) -> Unit
-    ) {
-        searchViewModel.searchUsersPostByTag(hashtag, 1, 6) { tagResult ->
-            if (tagResult == null) {
-                showToast(R.string.error_post_hashtag, hashtag)
-                return@searchUsersPostByTag
-            }
-            val hashTagData = HashTagInfoResponse(tagResult.id, tagResult.total, tagResult.tag)
-            callback.invoke(hashTagData)
-        }
-    }
-
-    fun Fragment.handleTagViaNickname(
-        searchViewModel: SearchViewModel,
-        nickName: String,
-        callback: (String) -> Unit
-    ) {
-        val nick = nickName.removePrefix("@")
-        searchViewModel.searchUsers(
-            nick, 1, 1, viewLifecycleOwner.lifecycleScope
-        ) {
-            val resultUser = it?.firstOrNull()
-            if (resultUser?.username == nick) {
-                callback.invoke(resultUser.userinfoId)
-            } else showToast(R.string.error_nickname_existing, nick)
-        }
     }
 }
