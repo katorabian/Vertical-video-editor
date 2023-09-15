@@ -14,8 +14,10 @@ import android.widget.Toast
 import androidx.core.net.toUri
 import com.katorabian.base.EMPTY_STRING
 import com.katorabian.base.SPACE
+import com.katorabian.base.VIDEO_MP4_EXT
 import com.katorabian.base.ZERO
 import com.katorabian.editor.base.presentation.activity.MainActivity
+import com.katorabian.editor.core.helpers.PathUtil.extractMimeTypeFromUrl
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.utils.other.Logger
 import com.katorabian.editor.fragment.story_editor.helper.COORD_AXIS_MIN
@@ -119,6 +121,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         }
 
         ffmpegSubscriber?.dispose() //аналог job.cancel() но в библиотеке RX
+        ffmpegSubscriber = null
         toastHandler = null
         mainScope.cancel()
         calcScope.cancel()
@@ -508,8 +511,10 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
             partNumber = getIntExtra(PART_NUMBER, ZERO) //0
             calcs.extractValues(this)
         }
-
         loge("fullLength: $fullLength")
+
+        val mimeType = extractMimeTypeFromUrl(srcFilePath)
+        currVideoExt = mimeType?.split('/')?.last()?: VIDEO_MP4_EXT
 
         /** Runs just once */
         if (fullLength > MAX_DURATION_MILLIS && partNumber == ZERO) runVideoCutter()
@@ -541,11 +546,13 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     }
 
     companion object {
-        private const val STORY_COPY_NAME = "created_storyCopy.mp4"
-        private val BUILD_RESULT_STORY_NAME get() = "creator_story_video_${Date().time}.mp4"
-        private val STORE_RESULT_STORY_NAME get() = "creator_story_with_stickers_${Date().time}.mp4"
+        @Volatile
+        private var currVideoExt: String = VIDEO_MP4_EXT
+        private val STORY_COPY_NAME get() = "created_storyCopy.$currVideoExt"
+        private val BUILD_RESULT_STORY_NAME get() = "creator_story_video_${Date().time}.$currVideoExt"
+        private val STORE_RESULT_STORY_NAME get() = "creator_story_with_stickers_${Date().time}.$currVideoExt"
 
-        private fun longStoryPart(num: Int): String = "creator_cut_longStory_$num.mp4"
+        private fun longStoryPart(num: Int): String = "creator_cut_longStory_$num.$currVideoExt"
         private const val MAX_DURATION_MILLIS = 15000
         private const val MAX_DURATION_SECONDS = 15
         private const val MIN_DURATION_MILLIS = 3000
