@@ -19,19 +19,28 @@ import com.katorabian.editor.base.presentation.activity.MainActivity
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.utils.other.Logger
 import com.katorabian.editor.fragment.story_editor.helper.COORD_AXIS_MIN
+import com.katorabian.editor.fragment.story_editor.helper.DOMINANT_COLOR
 import com.katorabian.editor.fragment.story_editor.helper.FFmpegSubscriber
 import com.katorabian.editor.fragment.story_editor.helper.FIRST_PART
+import com.katorabian.editor.fragment.story_editor.helper.MEDIA_HEIGHT
+import com.katorabian.editor.fragment.story_editor.helper.MEDIA_WIDTH
 import com.katorabian.editor.fragment.story_editor.helper.ManagerCalculations
 import com.katorabian.editor.fragment.story_editor.helper.NotificationHelper
 import com.katorabian.editor.fragment.story_editor.helper.NotificationSender
+import com.katorabian.editor.fragment.story_editor.helper.ROOT_VIEW_HEIGHT
+import com.katorabian.editor.fragment.story_editor.helper.ROOT_VIEW_WIDTH
 import com.katorabian.editor.fragment.story_editor.helper.SINGLE_PART
+import com.katorabian.editor.fragment.story_editor.helper.VIDEO_SCALE
+import com.katorabian.editor.fragment.story_editor.helper.VIDEO_VIEW_HEIGHT
+import com.katorabian.editor.fragment.story_editor.helper.VIDEO_VIEW_WIDTH
+import com.katorabian.editor.fragment.story_editor.helper.VIDEO_X_COORD
+import com.katorabian.editor.fragment.story_editor.helper.VIDEO_Y_COORD
 import com.katorabian.editor.fragment.story_editor.helper.VIDX_LOG_TAG
 import com.katorabian.editor.fragment.story_editor.helper.ZERO_FLOAT
 import io.microshow.rxffmpeg.RxFFmpegInvoke
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -570,17 +579,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
 
         private const val BACKGROUND_IMAGE_PATH = "background_path"
         private const val SRC_FILE_PATH_KEY = "src_file_path"
-        internal const val ROOT_VIEW_WIDTH = "root_view_width"
-        internal const val ROOT_VIEW_HEIGHT = "root_view_height"
-        internal const val VIDEO_X_COORD = "video_x_coord"
-        internal const val VIDEO_Y_COORD = "video_y_coord"
-        internal const val VIDEO_VIEW_WIDTH = "video_view_width"
-        internal const val VIDEO_VIEW_HEIGHT = "video_view_height"
-        internal const val MEDIA_WIDTH = "media_width"
-        internal const val MEDIA_HEIGHT = "media_height"
-        internal const val VIDEO_SCALE = "video_scale"
         private const val VIDEO_ANGLE = "video_angle"
-        internal const val DOMINANT_COLOR = "dominant_color"
         private const val AUDIO_FLAG = "audio_flag"
         private const val FOREGROUND_CLICK_STICKER_PATH = "foreground_click_sticker_path"
         private const val FOREGROUND_NON_CLICK_STICKER_PATH = "foreground_non_click_sticker_path"
