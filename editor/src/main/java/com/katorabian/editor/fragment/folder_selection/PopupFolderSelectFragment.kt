@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment
+package com.katorabian.editor.fragment.folder_selection
 
 import android.os.Bundle
 import android.view.LayoutInflater

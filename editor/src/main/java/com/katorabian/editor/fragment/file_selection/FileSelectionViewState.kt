@@ -1,4 +1,4 @@
-package com.katorabian.editor.file_selection
+package com.katorabian.editor.fragment.file_selection
 
 import com.katorabian.editor.model.model.Folder
 import com.katorabian.editor.model.model.MediaContent

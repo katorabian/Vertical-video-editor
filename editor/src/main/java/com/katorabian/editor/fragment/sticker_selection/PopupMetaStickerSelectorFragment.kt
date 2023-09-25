@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment
+package com.katorabian.editor.fragment.sticker_selection
 
 import android.os.Bundle
 import android.os.Parcelable

@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment
+package com.katorabian.editor.fragment.camera
 
 import android.Manifest
 import android.annotation.SuppressLint

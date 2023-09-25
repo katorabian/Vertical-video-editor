@@ -1,4 +1,4 @@
-package com.katorabian.editor.file_selection
+package com.katorabian.editor.fragment.file_selection
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -28,7 +28,7 @@ import com.katorabian.editor.model.model.ItemFileSelectionUi
 import com.katorabian.editor.model.model.PhotoMedia
 import com.katorabian.editor.model.model.VideoMedia
 import com.katorabian.editor.databinding.FragmentFileSelectionBinding
-import com.katorabian.editor.fragment.PopupFolderSelectFragment
+import com.katorabian.editor.fragment.folder_selection.PopupFolderSelectFragment
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import com.katorabian.editor.core.R as CoreR
 

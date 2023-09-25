@@ -1,4 +1,4 @@
-package com.katorabian.editor.file_selection
+package com.katorabian.editor.fragment.file_selection
 
 import android.view.View
 import android.widget.AbsListView

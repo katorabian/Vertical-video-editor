@@ -11,7 +11,7 @@ import com.katorabian.editor.core.presentation.UiHelper.advVisible
 import com.katorabian.editor.databinding.ItemCameraPageHolderBinding
 import com.katorabian.editor.databinding.ItemTextEditorHolderBinding
 import com.katorabian.editor.helper.TimeIndicatorCallback
-import com.katorabian.editor.fragment.CameraFragment.Companion.VIDEO_MAX_DURATION
+import com.katorabian.editor.fragment.camera.CameraFragment.Companion.VIDEO_MAX_DURATION
 
 class CameraStoriesAdapter(
     private val videoTimeCallback: TimeIndicatorCallback,

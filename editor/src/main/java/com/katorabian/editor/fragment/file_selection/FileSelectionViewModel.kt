@@ -1,4 +1,4 @@
-package com.katorabian.editor.file_selection
+package com.katorabian.editor.fragment.file_selection
 
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModel

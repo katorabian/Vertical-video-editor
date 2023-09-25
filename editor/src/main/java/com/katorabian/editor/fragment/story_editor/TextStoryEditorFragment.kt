@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment
+package com.katorabian.editor.fragment.story_editor
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -31,8 +31,12 @@ import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStora
 import com.katorabian.editor.R
 import com.katorabian.editor.databinding.FragmentTextStoryEditorBinding
 import com.katorabian.photoeditor.PhotoEditorView
-import com.katorabian.editor.fragment.PopupMetaStickerSelectorFragment.*
+import com.katorabian.editor.fragment.sticker_selection.PopupMetaStickerSelectorFragment
+import com.katorabian.editor.fragment.sticker_selection.PopupMetaStickerSelectorFragment.*
 import com.katorabian.editor.helper.ImageEditorHelper
+import com.katorabian.editor.helper.drawWithWidget
+import com.katorabian.editor.helper.drawWithoutWidget
+import com.katorabian.editor.helper.toFile
 import java.io.File
 import com.katorabian.editor.core.R as CoreR
 
