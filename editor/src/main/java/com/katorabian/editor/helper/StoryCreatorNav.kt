@@ -3,6 +3,7 @@ package com.katorabian.editor.helper
 import androidx.fragment.app.Fragment
 import com.katorabian.editor.model.model.MediaContent
 import com.katorabian.editor.model.model.PhotoMedia
+import com.katorabian.editor.model.model.Place
 import com.katorabian.editor.model.model.VideoMedia
 
 interface StoryCreatorNav {
@@ -19,5 +20,10 @@ interface StoryCreatorNav {
         mediaContent: VideoMedia,
         fromCamera: Boolean
     )
+
+
+    fun globalToMapsDialogFragment(fragment: Fragment)
+    fun globalToPopupMetaStickerSelector(fragment: Fragment)
+    fun collectMapsDialogResultNavigation(fragment: Fragment, onMapsDialogFinished: (Place?) -> Unit)
 
 }

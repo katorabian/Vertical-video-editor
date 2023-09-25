@@ -34,7 +34,6 @@ import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.editor.fragment.sticker_selection.PopupMetaStickerSelectorFragment
 import com.katorabian.editor.fragment.sticker_selection.PopupMetaStickerSelectorFragment.*
 import com.katorabian.editor.helper.BitmapLoadUtils
-import com.katorabian.editor.helper.ImageEditorHelper
 import com.katorabian.editor.helper.drawWithWidget
 import com.katorabian.editor.helper.drawWithoutWidget
 import com.katorabian.editor.helper.toFile

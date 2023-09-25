@@ -48,7 +48,6 @@ import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.photoeditor.PlayerManagerForStoryEditor
 import com.katorabian.editor.FFmpegStoryCreatorServiceManager
 import com.katorabian.editor.fragment.sticker_selection.PopupMetaStickerSelectorFragment
-import com.katorabian.editor.helper.ImageEditorHelper
 import com.katorabian.editor.helper.drawWithWidget
 import com.katorabian.editor.helper.drawWithoutWidget
 import kotlinx.coroutines.CoroutineScope
