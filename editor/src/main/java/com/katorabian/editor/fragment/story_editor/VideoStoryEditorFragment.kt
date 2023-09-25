@@ -56,17 +56,18 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.katorabian.editor.core.helpers.toHexString
+import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import com.katorabian.editor.core.R as CoreR
 
 class VideoStoryEditorFragment : Fragment() {
-    private val safeArgs by navArgs<VideoStoryEditorFragmentArgs>()
-    private val video by lazy { safeArgs.video }
-    private val fromCamera by lazy { safeArgs.fromCamera }
-    private val currVideoExt: String by lazy { video.mimeType.split('/').last() }
+    private val videoUri: String? get() = arguments?.getString("videoUri")
+    private val fromCamera: Boolean get() = arguments?.getBoolean("fromCamera")?: false
+    private val videoExt: String? get() = arguments?.getString("videoExt")
 
+    private val viewModel by viewModel<StoryEditorViewModel>()
     private var _binding: FragmentVideoStoryEditorBinding? = null
     private val binding get() = checkNotNull(_binding)
 
@@ -176,7 +177,7 @@ class VideoStoryEditorFragment : Fragment() {
             showToast(CoreR.string.waiting_information_story_part2)
             _binding?.root?.postDelayed({
                 kotlin.runCatching {
-                    findNavController().popBackStack(R.id.story_selection_graph, true)
+                    viewModel.goOutFromStoryGraph(this)
                 }
             }, 500)
         } ?: showMessageAndGoBack(getString(CoreR.string.failed_to_access_media_file))
@@ -307,7 +308,10 @@ class VideoStoryEditorFragment : Fragment() {
     }
 
     private fun prepareScreenAndEditor(context: Context) {
-        sourceFileCopy(video.uri, "$STORY_EDITOR_VIDEO_SOURCE_NAME.$currVideoExt")?.let {
+        sourceFileCopy(
+            Uri.parse(videoUri),
+            "$STORY_EDITOR_VIDEO_SOURCE_NAME.$videoExt"
+        )?.let {
             retrieveMediaData(it, binding.root.context)
             videoSrcPath = it.absolutePath
             videoSrcFile = it
@@ -331,7 +335,7 @@ class VideoStoryEditorFragment : Fragment() {
             }
 
             imageEditorHelper?.mPhotoEditor?.addVideo(
-                playerManager, video.uri, scaleType
+                playerManager, Uri.parse(videoUri), scaleType
             )
             binding.frameEditorLoadScreen.advVisible(null)
         } ?: showMessageAndGoBack(getString(CoreR.string.failed_to_access_media_file))

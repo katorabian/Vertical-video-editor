@@ -36,6 +36,7 @@ import com.katorabian.editor.fragment.sticker_selection.PopupMetaStickerSelector
 import com.katorabian.editor.helper.drawWithWidget
 import com.katorabian.editor.helper.drawWithoutWidget
 import com.katorabian.editor.helper.toFile
+import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.io.File
 import com.katorabian.editor.core.R as CoreR
 
@@ -43,6 +44,8 @@ class TextStoryEditorFragment : Fragment() {
 
     private var _binding: FragmentTextStoryEditorBinding? = null
     private val binding get() = checkNotNull(_binding)
+
+    private val viewModel by viewModel<StoryEditorViewModel>()
 
     private var selectedBackground: Int = 0
         set(value) {
@@ -182,7 +185,7 @@ class TextStoryEditorFragment : Fragment() {
 
         showToast(CoreR.string.waiting_information_story_part1)
         showToast(CoreR.string.waiting_information_story_part2)
-        findNavController().popBackStack(R.id.story_selection_graph, true)
+        viewModel.goOutFromStoryGraph(this)
     }
 
     private fun showStateLoading() {

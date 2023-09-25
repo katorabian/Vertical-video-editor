@@ -26,4 +26,6 @@ interface StoryCreatorNav {
     fun globalToPopupMetaStickerSelector(fragment: Fragment)
     fun collectMapsDialogResultNavigation(fragment: Fragment, onMapsDialogFinished: (Place?) -> Unit)
 
+    fun outFromStoryGraph(fragment: Fragment)
+
 }

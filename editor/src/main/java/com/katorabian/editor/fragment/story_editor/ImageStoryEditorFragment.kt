@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.graphics.*
 import android.media.ExifInterface
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -15,8 +16,8 @@ import androidx.core.net.toUri
 import androidx.core.view.children
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.common.extensions.collectResultNavigation
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.editor.common.utils.hideSoftKeyboard
@@ -28,6 +29,7 @@ import com.katorabian.editor.core.presentation.UiHelper.advVisible
 import com.katorabian.editor.core.presentation.UiHelper.getDominantColorByUri
 import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStoragePermission
+import com.katorabian.editor.model.model.PhotoMedia
 import com.katorabian.editor.R
 import com.katorabian.editor.databinding.FragmentImageStoryEditorBinding
 import com.katorabian.photoeditor.PhotoEditorView
@@ -38,13 +40,14 @@ import com.katorabian.editor.helper.drawWithWidget
 import com.katorabian.editor.helper.drawWithoutWidget
 import com.katorabian.editor.helper.toFile
 import com.katorabian.editor.core.helpers.toHexString
+import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.io.File
 import com.katorabian.editor.core.R as CoreR
 
 
 class ImageStoryEditorFragment : Fragment() {
-    private val safeArgs by navArgs<ImageStoryEditorFragmentArgs>()
-    private val image by lazy { safeArgs.image }
+    private val imageUri: String? get() = arguments?.getString("imageUri")
+    private val viewModel by viewModel<StoryEditorViewModel>()
 
     private var _binding: FragmentImageStoryEditorBinding? = null
     private val binding get() = checkNotNull(_binding)
@@ -102,7 +105,7 @@ class ImageStoryEditorFragment : Fragment() {
 
                 binding.imageEditor.photoEditorView.post {
                     _binding?.imageEditor?.photoEditorView?.apply {
-                        sourceFileCopy(image.uri)?.let { file ->
+                        sourceFileCopy(Uri.parse(imageUri))?.let { file ->
                             averageColor = getDominantColorByUri(binding.root.context, file.toUri())
                             view.backgroundTintList = ColorStateList.valueOf(
                                 Color.parseColor("#${averageColor.toHexString()}")
@@ -186,7 +189,7 @@ class ImageStoryEditorFragment : Fragment() {
 
         showToast(CoreR.string.waiting_information_story_part1)
         showToast(CoreR.string.waiting_information_story_part2)
-        findNavController().popBackStack(R.id.story_selection_graph, true)
+        viewModel.goOutFromStoryGraph(this)
     }
 
     private fun showStateLoading() {
