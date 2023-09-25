@@ -18,9 +18,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.katorabian.editor.common.extensions.collectResultNavigation
 import com.katorabian.editor.common.extensions.collectUiState
 import com.katorabian.editor.common.extensions.popBackStack
-import com.katorabian.editor.common.extensions.safeNavigate
 import com.katorabian.editor.common.extensions.showToast
-import com.katorabian.editor.BuildConfig
 import com.katorabian.photoeditor.player.PlayerManagerForPreviewLocal
 import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions
@@ -82,19 +80,11 @@ class FileSelectionFragment : Fragment() {
             }
 
             is VideoMedia -> {
-                safeNavigate(
-                    FileSelectionFragmentDirections.actionStorySelectionFragmentToVideoStoryEditorFragment(
-                        mediaContent.mediaContent as VideoMedia
-                    )
-                )
+                viewModel.fileSelectionToVideoStoryEditor(this, mediaContent.mediaContent)
             }
 
             is PhotoMedia -> {
-                safeNavigate(
-                    FileSelectionFragmentDirections.actionStorySelectionFragmentToImageStoryEditorFragment(
-                        mediaContent.mediaContent as PhotoMedia
-                    )
-                )
+                viewModel.fileSelectionToImageStoryEditor(this, mediaContent.mediaContent)
             }
         }
     }
@@ -160,7 +150,7 @@ class FileSelectionFragment : Fragment() {
 
     private fun showPermissionDialog() {
         createMaterialAlertDialogBuilderWithMoreOptions(
-            appId = BuildConfig.APPLICATION_ID,
+            appId = viewModel.getApplicationId(),
             messageId = CoreR.string.information_disable_storage_picking,
             actionForNegative = {
                 showToast(CoreR.string.error_permission)
@@ -180,7 +170,7 @@ class FileSelectionFragment : Fragment() {
     }
 
     private fun showAllFolder() {
-        safeNavigate(FileSelectionFragmentDirections.actionStorySelectionFragmentToPopupFolderSelectFragment())
+        viewModel.fileSelectionToAllFolders(this)
     }
 
     private fun updateScreenState(viewState: FileSelectionViewState) {

@@ -1,16 +1,21 @@
 package com.katorabian.editor.file_selection
 
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.katorabian.editor.core.presentation.GetBuildConfig
 import com.katorabian.editor.core.utils.other.Logger.loge
 import com.katorabian.editor.model.model.Folder
 import com.katorabian.editor.model.model.MediaContent
+import com.katorabian.editor.helper.StoryCreatorNav
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 class FileSelectionViewModel(
-    private val queryFiles: QueryFiles
+    private val queryFiles: QueryFiles,
+    private val storyCreatorNav: StoryCreatorNav,
+    private val buildConfig: GetBuildConfig
 ) : ViewModel() {
 
     val viewState = MutableStateFlow(FileSelectionViewState())
@@ -43,5 +48,19 @@ class FileSelectionViewModel(
             .copy(folder = result)
         queryMedia()
     }
+
+    fun fileSelectionToVideoStoryEditor(fragment: Fragment, mediaContent: MediaContent?) {
+        storyCreatorNav.fileSelectionToVideoStoryEditor(fragment, mediaContent)
+    }
+
+    fun fileSelectionToImageStoryEditor(fragment: Fragment, mediaContent: MediaContent?) {
+        storyCreatorNav.fileSelectionToImageStoryEditor(fragment, mediaContent)
+    }
+
+    fun fileSelectionToAllFolders(fragment: Fragment) {
+        storyCreatorNav.fileSelectionToAllFolders(fragment)
+    }
+
+    fun getApplicationId() = buildConfig.getApplicationId()
 }
 
