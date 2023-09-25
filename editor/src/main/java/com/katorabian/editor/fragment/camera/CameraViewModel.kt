@@ -2,15 +2,15 @@ package com.katorabian.editor.fragment.camera
 
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModel
-import com.katorabian.editor.common.utils.GetBuildConfig
-import com.katorabian.editor.model.PhotoMedia
-import com.katorabian.editor.model.VideoMedia
+import com.katorabian.editor.core.presentation.GetBuildConfig
+import com.katorabian.editor.model.model.PhotoMedia
+import com.katorabian.editor.model.model.VideoMedia
 import com.katorabian.editor.helper.StoryCreatorNav
 
 class CameraViewModel(
     private val storyCreatorNav: StoryCreatorNav,
     private val buildConfig: GetBuildConfig
-) : ViewModel() {
+): ViewModel() {
 
     fun goStorySelection(fragment: Fragment) {
         storyCreatorNav.cameraFragmentToStorySelection(fragment)

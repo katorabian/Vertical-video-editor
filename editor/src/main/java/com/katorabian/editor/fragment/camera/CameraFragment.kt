@@ -35,10 +35,10 @@ import com.google.android.material.tabs.TabLayoutMediator
 import com.katorabian.editor.common.extensions.safeNavigate
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.base.EMPTY_STRING
+import com.katorabian.base.MIMETYPE_IMAGE_JPG
 import com.katorabian.base.VIDEO_MP4_EXT
 import com.katorabian.base.ZERO
 import com.katorabian.base.ZERO_LONG
-import com.katorabian.editor.BuildConfig
 import com.katorabian.editor.core.helpers.PresentationHelpers.safeNavigate
 import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions
@@ -51,6 +51,7 @@ import com.katorabian.editor.model.model.VideoMedia
 import com.katorabian.editor.databinding.FragmentCameraBinding
 import com.katorabian.editor.adapter.CameraStoriesAdapter
 import com.katorabian.editor.helper.TimeIndicatorCallback
+import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.math.ceil
@@ -64,8 +65,9 @@ class CameraFragment : Fragment() {
     private var recording: Recording? = null
 
     private val folder by lazy { Folder.BASE_FOLDER }
-
     private var modeCamera = CameraSelector.DEFAULT_BACK_CAMERA
+
+    private val viewModel by viewModel<CameraViewModel>()
 
     private var _binding: FragmentCameraBinding? = null
     private val binding get() = checkNotNull(_binding)
@@ -130,7 +132,7 @@ class CameraFragment : Fragment() {
             startCamera(modeCamera)
         }
         binding.ivGoGallery.setOnClickListener {
-            safeNavigate(CameraFragmentDirections.actionCameraFragmentToStorySelectionFragment())
+            viewModel.goStorySelection(this)
         }
         bindViewPager()
     }
@@ -179,7 +181,7 @@ class CameraFragment : Fragment() {
                 CoreR.string.information_disable_storage_and_camera
         }
         createMaterialAlertDialogBuilderWithMoreOptions(
-            appId = BuildConfig.APPLICATION_ID,
+            appId = viewModel.getApplicationId(),
             messageId = messageId,
             actionForNegative = ::onPermissionDenied,
             additionalForPositive = { goneToSettings = true },
@@ -189,7 +191,7 @@ class CameraFragment : Fragment() {
 
     private fun showAudioPermissionDialog() {
         createMaterialAlertDialogBuilderWithMoreOptions(
-            appId = BuildConfig.APPLICATION_ID,
+            appId = viewModel.getApplicationId(),
             messageId = CoreR.string.information_disable_audiotracking,
             actionForNegative = {},
             additionalForPositive = { goneToSettings = true }
@@ -232,9 +234,7 @@ class CameraFragment : Fragment() {
     }
 
     private fun goTextStoryEditor() {
-        findNavController().safeNavigate(
-            CameraFragmentDirections.actionCameraFragmentToTextStoryEditorFragment()
-        )
+        viewModel.goTextStoryEditor(this)
     }
 
     private fun takePhotoDelegate() {
@@ -371,7 +371,7 @@ class CameraFragment : Fragment() {
             .format(System.currentTimeMillis())
         val contentValues = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, name)
-            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            put(MediaStore.Images.Media.MIME_TYPE, MIMETYPE_IMAGE_JPG)
             if (!retry) {
                 put(MediaStore.Images.Media.BUCKET_ID, folder.id)
                 put(MediaStore.Images.Media.BUCKET_DISPLAY_NAME, folder.name)
@@ -418,14 +418,10 @@ class CameraFragment : Fragment() {
                     val mediaContent = PhotoMedia(
                         0L, output.savedUri ?: return,
                         EMPTY_STRING, ZERO, EMPTY_STRING,
-                        "image/jpeg"
+                        MIMETYPE_IMAGE_JPG
                     )
 
-                    findNavController().safeNavigate(
-                        CameraFragmentDirections.actionCameraFragmentToImageStoryEditorFragment(
-                            mediaContent
-                        )
-                    )
+                    viewModel.goImageStoryEditor(this@CameraFragment, mediaContent)
                 }
             }
         )
@@ -483,11 +479,9 @@ class CameraFragment : Fragment() {
                                     EMPTY_STRING, ZERO, EMPTY_STRING, VIDEO_MP4_EXT, ZERO
                                 )
 
-                                findNavController().safeNavigate(
-                                    CameraFragmentDirections
-                                        .actionCameraFragmentToVideoStoryEditorFragment(
-                                            mediaContent, fromCamera = true
-                                        )
+                                viewModel.goVideoStoryEditor(
+                                    this@CameraFragment, mediaContent,
+                                    fromCamera = true
                                 )
                             } else {
                                 videoTimerCallback.cancel()
