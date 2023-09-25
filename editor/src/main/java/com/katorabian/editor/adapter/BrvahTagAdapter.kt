@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment.story_editor.adapter
+package com.katorabian.editor.adapter
 
 import com.chad.library.adapter.base.BaseQuickAdapter
 import com.chad.library.adapter.base.viewholder.BaseViewHolder

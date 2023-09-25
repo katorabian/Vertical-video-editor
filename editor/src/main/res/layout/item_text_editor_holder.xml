@@ -7,14 +7,12 @@
 
     <ImageView
         android:id="@+id/iv_change_style"
-        android:layout_width="72dp"
-        android:layout_height="72dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:src="@drawable/round_dark_colorless_ripple"
         android:contentDescription="@null"
-        android:clickable="true"
-        android:focusable="true"
+        android:layout_marginTop="16dp"
         android:foreground="@drawable/oval_ripple"
-        android:padding="16dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -36,12 +34,11 @@
         app:layout_constraintTop_toTopOf="@id/iv_change_style" />
 
     <TextView
-        android:id="@+id/tv_add_text_hint"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Коснитесь для ввода"
+        android:text="@string/touch_to_enter"
         android:textStyle="bold"
-        android:textSize="32dp"
+        android:textSize="32sp"
         android:textColor="#88FFFFFF"
         android:gravity="center"
         android:paddingVertical="12dp"

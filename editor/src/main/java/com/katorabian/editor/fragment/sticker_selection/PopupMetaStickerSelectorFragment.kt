@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment.story_editor
+package com.katorabian.editor.fragment
 
 import android.os.Bundle
 import android.os.Parcelable

@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment.story_editor
+package com.katorabian.editor
 
 import android.app.job.JobInfo
 import android.app.job.JobParameters
@@ -16,30 +16,32 @@ import com.katorabian.base.EMPTY_STRING
 import com.katorabian.base.SPACE
 import com.katorabian.base.VIDEO_MP4_EXT
 import com.katorabian.base.ZERO
-import com.katorabian.editor.base.presentation.activity.MainActivity
-import com.katorabian.editor.base.presentation.fragment.main.MainFragmentV2
 import com.katorabian.editor.core.helpers.PathUtil.extractMimeTypeFromUrl
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.utils.other.Logger
-import com.katorabian.editor.fragment.story_editor.helper.COORD_AXIS_MIN
-import com.katorabian.editor.fragment.story_editor.helper.DOMINANT_COLOR
-import com.katorabian.editor.fragment.story_editor.helper.FFmpegSubscriber
-import com.katorabian.editor.fragment.story_editor.helper.FIRST_PART
-import com.katorabian.editor.fragment.story_editor.helper.MEDIA_HEIGHT
-import com.katorabian.editor.fragment.story_editor.helper.MEDIA_WIDTH
-import com.katorabian.editor.fragment.story_editor.helper.ManagerCalculations
-import com.katorabian.editor.fragment.story_editor.helper.NotificationHelper
-import com.katorabian.editor.fragment.story_editor.helper.NotificationSender
-import com.katorabian.editor.fragment.story_editor.helper.ROOT_VIEW_HEIGHT
-import com.katorabian.editor.fragment.story_editor.helper.ROOT_VIEW_WIDTH
-import com.katorabian.editor.fragment.story_editor.helper.SINGLE_PART
-import com.katorabian.editor.fragment.story_editor.helper.VIDEO_SCALE
-import com.katorabian.editor.fragment.story_editor.helper.VIDEO_VIEW_HEIGHT
-import com.katorabian.editor.fragment.story_editor.helper.VIDEO_VIEW_WIDTH
-import com.katorabian.editor.fragment.story_editor.helper.VIDEO_X_COORD
-import com.katorabian.editor.fragment.story_editor.helper.VIDEO_Y_COORD
-import com.katorabian.editor.fragment.story_editor.helper.VIDX_LOG_TAG
-import com.katorabian.editor.fragment.story_editor.helper.ZERO_FLOAT
+import com.katorabian.editor.helper.COORD_AXIS_MIN
+import com.katorabian.editor.helper.DOMINANT_COLOR
+import com.katorabian.editor.helper.FFmpegSubscriber
+import com.katorabian.editor.helper.FIRST_PART
+import com.katorabian.editor.helper.MEDIA_HEIGHT
+import com.katorabian.editor.helper.MEDIA_WIDTH
+import com.katorabian.editor.helper.ManagerCalculations
+import com.katorabian.editor.helper.NotificationHelper
+import com.katorabian.editor.helper.NotificationSender
+import com.katorabian.editor.helper.ROOT_VIEW_HEIGHT
+import com.katorabian.editor.helper.ROOT_VIEW_WIDTH
+import com.katorabian.editor.helper.SINGLE_PART
+import com.katorabian.editor.helper.VIDEO_SCALE
+import com.katorabian.editor.helper.VIDEO_VIEW_HEIGHT
+import com.katorabian.editor.helper.VIDEO_VIEW_WIDTH
+import com.katorabian.editor.helper.VIDEO_X_COORD
+import com.katorabian.editor.helper.VIDEO_Y_COORD
+import com.katorabian.editor.helper.VIDX_LOG_TAG
+import com.katorabian.editor.helper.VideoEditorKeys.BROADCAST_ACTION
+import com.katorabian.editor.helper.VideoEditorKeys.META_PATH_RESULT
+import com.katorabian.editor.helper.VideoEditorKeys.PARAM_COVER_RESULT
+import com.katorabian.editor.helper.VideoEditorKeys.PARAM_RESULT
+import com.katorabian.editor.helper.ZERO_FLOAT
 import io.microshow.rxffmpeg.RxFFmpegInvoke
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -460,10 +462,10 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
 
     private fun onVideoStoreComplete() {
         if (saveToStorage) {
-            val intent = Intent(MainFragmentV2.BROADCAST_ACTION)
-            intent.putExtra(MainFragmentV2.PARAM_COVER_RESULT, storeDir?.absolutePath)
-            intent.putExtra(MainFragmentV2.SAVE_TO_STORAGE, true)
-            intent.putExtra(MainFragmentV2.FRIENDS, friends)
+            val intent = Intent(BROADCAST_ACTION)
+            intent.putExtra(PARAM_COVER_RESULT, storeDir?.absolutePath)
+            intent.putExtra(SAVE_TO_STORAGE, true)
+            intent.putExtra(FRIENDS, friends)
             sendBroadcast(intent)
         }
 
@@ -477,15 +479,15 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     ) {
         if (isSend.compareAndSet(false, true)) {
             logd("onVideoBuildComplete")
-            val intent = Intent(MainFragmentV2.BROADCAST_ACTION)
-            intent.putExtra(MainFragmentV2.PARAM_RESULT, newFilePath)
-            intent.putExtra(MainFragmentV2.META_PATH_RESULT, metaPath)
-            intent.putExtra(MainFragmentV2.SET_USER_TAGS, setUserTags)
-            intent.putExtra(MainFragmentV2.FRIENDS, friends)
+            val intent = Intent(BROADCAST_ACTION)
+            intent.putExtra(PARAM_RESULT, newFilePath)
+            intent.putExtra(META_PATH_RESULT, metaPath)
+            intent.putExtra(SET_USER_TAGS, setUserTags)
+            intent.putExtra(FRIENDS, friends)
 
             if (saveToStorage && foregroundClickStickerPath == null) {
-                intent.putExtra(MainFragmentV2.PARAM_COVER_RESULT, newFilePathCover)
-                intent.putExtra(MainFragmentV2.SAVE_TO_STORAGE, true)
+                intent.putExtra(PARAM_COVER_RESULT, newFilePathCover)
+                intent.putExtra(SAVE_TO_STORAGE, true)
                 sendBroadcast(intent)
             } else if (!saveToStorage) {
                 sendBroadcast(intent)

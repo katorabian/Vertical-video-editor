@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment.story_editor.file_selection
+package com.katorabian.editor.file_selection
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -21,18 +21,18 @@ import com.katorabian.editor.common.extensions.popBackStack
 import com.katorabian.editor.common.extensions.safeNavigate
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.editor.BuildConfig
-import com.katorabian.editor.core.R as CoreR
 import com.katorabian.photoeditor.player.PlayerManagerForPreviewLocal
 import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.createMaterialAlertDialogBuilderWithMoreOptions
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStorageAndVideoCameraPermission
-import com.katorabian.editor.databinding.FragmentFileSelectionBinding
 import com.katorabian.editor.model.model.ItemFileSelectionUi
 import com.katorabian.editor.model.model.PhotoMedia
 import com.katorabian.editor.model.model.VideoMedia
-import com.katorabian.editor.fragment.story_editor.PopupFolderSelectFragment
+import com.katorabian.editor.databinding.FragmentFileSelectionBinding
+import com.katorabian.editor.fragment.PopupFolderSelectFragment
 import org.koin.androidx.viewmodel.ext.android.viewModel
+import com.katorabian.editor.core.R as CoreR
 
 class FileSelectionFragment : Fragment() {
     private val playerManager by lazy { PlayerManagerForPreviewLocal() }

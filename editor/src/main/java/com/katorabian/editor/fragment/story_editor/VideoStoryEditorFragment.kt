@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment.story_editor
+package com.katorabian.editor.fragment
 
 import android.content.Context
 import android.content.res.ColorStateList
@@ -34,8 +34,6 @@ import com.katorabian.editor.common.extensions.collectResultNavigation
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.editor.common.utils.hideSoftKeyboard
 import com.katorabian.base.IMAGE_PNG_EXT
-import com.katorabian.base.VIDEO_MP4_EXT
-import com.katorabian.editor.R
 import com.katorabian.editor.core.SUFFIX_TEMP
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
@@ -44,11 +42,12 @@ import com.katorabian.editor.core.presentation.UiHelper.advVisible
 import com.katorabian.editor.core.presentation.UiHelper.getDominantColor
 import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStoragePermission
+import com.katorabian.editor.R
 import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
-import com.katorabian.editor.fragment.story_editor.helper.ImageEditorHelper
-import com.katorabian.editor.fragment.story_editor.FFmpegStoryCreatorServiceManager
 import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.photoeditor.PlayerManagerForStoryEditor
+import com.katorabian.editor.FFmpegStoryCreatorServiceManager
+import com.katorabian.editor.helper.ImageEditorHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

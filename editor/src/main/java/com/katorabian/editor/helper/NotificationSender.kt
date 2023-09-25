@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment.story_editor.helper
+package com.katorabian.editor.helper
 
 interface NotificationSender {
     fun updateProgress(progress: Int, max: Int = MAX_PERCENT)

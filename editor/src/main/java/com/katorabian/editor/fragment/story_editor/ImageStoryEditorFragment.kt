@@ -1,9 +1,10 @@
-package com.katorabian.editor.fragment.story_editor
+package com.katorabian.editor.fragment
 
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.graphics.*
+import android.media.ExifInterface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -13,27 +14,26 @@ import androidx.annotation.RequiresPermission
 import androidx.core.net.toUri
 import androidx.core.view.children
 import androidx.core.view.updatePadding
-import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.common.extensions.collectResultNavigation
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.editor.common.utils.hideSoftKeyboard
-import com.katorabian.editor.R
-import com.katorabian.editor.base.presentation.activity.CreaterPost
 import com.katorabian.editor.core.helpers.BitmapHelper.rotate
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
+import com.katorabian.editor.core.interfaces.CreaterPost
 import com.katorabian.editor.core.presentation.UiHelper.advVisible
 import com.katorabian.editor.core.presentation.UiHelper.getDominantColorByUri
 import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStoragePermission
+import com.katorabian.editor.R
 import com.katorabian.editor.databinding.FragmentImageStoryEditorBinding
-import com.katorabian.editor.fragment.story_editor.helper.ImageEditorHelper
-import com.katorabian.editor.fragment.story_editor.PopupMetaStickerSelectorFragment.*
 import com.katorabian.photoeditor.PhotoEditorView
-import com.katorabian.editor.ucrop.util.BitmapLoadUtils
+import com.katorabian.editor.fragment.PopupMetaStickerSelectorFragment.*
+import com.katorabian.editor.helper.BitmapLoadUtils
+import com.katorabian.editor.helper.ImageEditorHelper
 import com.katorabian.editor.core.helpers.toHexString
 import java.io.File
 import com.katorabian.editor.core.R as CoreR

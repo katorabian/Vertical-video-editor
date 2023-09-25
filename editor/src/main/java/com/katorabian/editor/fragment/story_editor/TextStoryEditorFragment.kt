@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment.story_editor
+package com.katorabian.editor.fragment
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -21,18 +21,18 @@ import androidx.navigation.fragment.findNavController
 import com.katorabian.editor.common.extensions.collectResultNavigation
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.editor.common.utils.hideSoftKeyboard
-import com.katorabian.editor.R
-import com.katorabian.editor.base.presentation.activity.CreaterPost
 import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
+import com.katorabian.editor.core.interfaces.CreaterPost
 import com.katorabian.editor.core.presentation.UiHelper.advVisible
 import com.katorabian.editor.core.presentation.UiHelper.getDominantColor
 import com.katorabian.editor.core.presentation.UiHelper.toBitmap
 import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStoragePermission
+import com.katorabian.editor.R
 import com.katorabian.editor.databinding.FragmentTextStoryEditorBinding
-import com.katorabian.editor.fragment.story_editor.helper.ImageEditorHelper
-import com.katorabian.editor.fragment.story_editor.PopupMetaStickerSelectorFragment.*
 import com.katorabian.photoeditor.PhotoEditorView
+import com.katorabian.editor.fragment.PopupMetaStickerSelectorFragment.*
+import com.katorabian.editor.helper.ImageEditorHelper
 import java.io.File
 import com.katorabian.editor.core.R as CoreR
 

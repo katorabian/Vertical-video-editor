@@ -1,6 +1,5 @@
-package com.katorabian.editor.fragment.file_selection
+package com.katorabian.editor.file_selection
 
-import android.util.Log
 import android.view.View
 import android.widget.AbsListView
 import androidx.camera.view.PreviewView
@@ -9,14 +8,13 @@ import androidx.viewbinding.ViewBinding
 import com.chad.library.adapter.base.BaseMultiItemQuickAdapter
 import com.chad.library.adapter.base.viewholder.BaseViewHolder
 import com.katorabian.editor.common.extensions.loadOnlyUri
-import com.katorabian.editor.base.EMPTY_STRING
+import com.katorabian.base.EMPTY_STRING
 import com.katorabian.photoeditor.player.PlayerManager
-import com.katorabian.editor.model.ItemFileSelectionUi
-import com.katorabian.editor.model.VideoMedia
+import com.katorabian.editor.model.model.ItemFileSelectionUi
+import com.katorabian.editor.model.model.VideoMedia
 import com.katorabian.editor.R
 import com.katorabian.editor.databinding.ItemCameraPreviewBinding
 import com.katorabian.editor.databinding.ItemFileSelectionBinding
-import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -25,7 +23,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class FileSelectionAdapter(
-    private val outerScope: CoroutineScope,
     private val playerManager: PlayerManager,
     private val onInitCamera: (PreviewView) -> Unit,
     private val actionSelect: (ItemFileSelectionUi) -> Unit
@@ -53,14 +50,6 @@ class FileSelectionAdapter(
         private var binding: ViewBinding? = null
         var job: Job? = null
 
-        private val coroutineExceptionHandler = CoroutineExceptionHandler { _, throwable ->
-            Log.e(
-                "FileSelectionAdapter error",
-                null,
-                throwable
-            )
-        }
-
         fun bindCameraPreview() {
             binding = ItemCameraPreviewBinding.bind(itemView).apply {
                 onInitCamera(viewFinder)
@@ -75,12 +64,10 @@ class FileSelectionAdapter(
 
                 ivItemPostProfile.loadOnlyUri(
                     item.mediaContent?.uri.toString(),
-                    com.katorabian.editor.R.drawable.super_placeholder
+                    com.katorabian.editor.core.R.drawable.super_placeholder
                 )
-                val isVideoMedia = item.mediaContent is VideoMedia
-                val contentUri = item.mediaContent?.uri.toString()
-                if (isVideoMedia && contentUri.isNotEmpty()) {
-                    job = outerScope.launch(Dispatchers.IO + coroutineExceptionHandler) {
+                if (item.mediaContent is VideoMedia && item.mediaContent?.uri.toString() != "") {
+                    job = CoroutineScope(Dispatchers.IO).launch {
                         // ждем пока скролл остановится после этого запускаем загрузку видео
                         while (recyclerView.scrollState != AbsListView.OnScrollListener.SCROLL_STATE_IDLE) {
                             delay(TIMEOUT_START_VIDEO)
@@ -88,13 +75,13 @@ class FileSelectionAdapter(
                         withContext(Dispatchers.Main) {
                             playerManager.bindTextureViewWithVideo(
                                 tvItemPostProfile,
-                                contentUri,
+                                item.mediaContent?.uri.toString(),
                             )
                         }
                     }
                 }
                 tvDuration.text =
-                    if (isVideoMedia && contentUri.isNotEmpty())
+                    if (item.mediaContent is VideoMedia && item.mediaContent?.uri.toString() != "")
                         (item.mediaContent as? VideoMedia)?.getDurationVideoString()
                     else
                         EMPTY_STRING

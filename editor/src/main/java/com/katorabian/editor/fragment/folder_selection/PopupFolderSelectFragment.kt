@@ -1,35 +1,33 @@
-package com.katorabian.editor.fragment.story_editor
+package com.katorabian.editor.fragment
 
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.os.bundleOf
+import androidx.core.view.isGone
+import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.katorabian.editor.databinding.FragmentPopupFolderSelectBinding
-import com.katorabian.editor.model.entity.Folder
+import com.katorabian.editor.common.extensions.saveResultPreviousNavigation
 import com.katorabian.editor.core.helpers.PresentationHelpers.queryImagesFolders
 import com.katorabian.editor.core.helpers.PresentationHelpers.queryVideosFolders
-import com.katorabian.editor.fragment.story_editor.adapter.BrvahFolderAdapter
+import com.katorabian.editor.model.model.Folder
+import com.katorabian.editor.databinding.FragmentPopupFolderSelectBinding
+import com.katorabian.editor.adapter.BrvahFolderAdapter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class PopupFolderSelectFragment : BottomSheetDialogFragment() {
     private var _binding: FragmentPopupFolderSelectBinding? = null
-    private val binding get() = checkNotNull(_binding)
+    private val binding
+        get() = checkNotNull(_binding)
 
     private val adapter = BrvahFolderAdapter(::setResultForParent)
 
-    private val galleryFolder = Folder.BASE_FOLDER
-
-    private val foldersSet: MutableSet<Folder> = mutableSetOf()
-
     private fun setResultForParent(folder: Folder) {
-        requireActivity().supportFragmentManager.setFragmentResult(
-            REQUEST_KEY,
-            bundleOf(
-                Folder::class.java.simpleName to folder,
-            )
-        )
+        saveResultPreviousNavigation(folder)
         findNavController().popBackStack()
     }
 
@@ -44,37 +42,33 @@ class PopupFolderSelectFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         init()
     }
 
     private fun init() {
-        binding.apply {
-            rvFolder.adapter = adapter
+        binding.rvFolder.adapter = adapter
+
+        binding.progress.isVisible = true
+        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+            val folders = loadFolders()
+            withContext(Dispatchers.Main) {
+                adapter.setNewInstance(folders.toMutableList())
+                binding.progress.isGone = true
+            }
         }
-        loadFolders()
     }
 
-    private fun loadFolders() {
+    private fun loadFolders(): List<Folder> {
+        val foldersSet = mutableSetOf<Folder>()
         foldersSet += queryVideosFolders(activity?.contentResolver)
         foldersSet += queryImagesFolders(activity?.contentResolver)
-        addDataAdapter()
-    }
-
-    private fun addDataAdapter() {
-        val folderList = foldersSet.toMutableList()
+        val folderList = foldersSet.distinctBy { it.id }.toMutableList()
         folderList.sortBy { it.name }
-        val folders = mutableListOf(galleryFolder) + folderList
-
-        adapter.setNewInstance(folders.toMutableList())
+        return mutableListOf(Folder.BASE_FOLDER) + folderList
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-    }
-
-    companion object {
-        const val REQUEST_KEY = "REQUEST_KEY"
     }
 }

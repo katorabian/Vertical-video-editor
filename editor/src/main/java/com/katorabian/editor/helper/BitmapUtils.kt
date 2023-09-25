@@ -1,4 +1,4 @@
-package com.katorabian.editor.helper
+package com.katorabian.editor.fragment
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -56,7 +56,7 @@ fun PhotoEditorView.drawWithWidget(bitmap: Bitmap, paint: Paint) {
     }.forEach { it.drawOn(canvas, paint) }
 }
 
-public fun Bitmap.toFile(context: Context, fileName: String): File {
+fun Bitmap.toFile(context: Context, fileName: String): File {
     val file = File(context.filesDir?.path + SUFFIX_TEMP, fileName).apply {
         parentFile?.mkdirs()
         deleteOnExit()

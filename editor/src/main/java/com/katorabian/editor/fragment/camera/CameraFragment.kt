@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment.story_editor
+package com.katorabian.editor.fragment
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -27,7 +27,6 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.*
 import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker
-import androidx.core.net.toFile
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
@@ -40,19 +39,18 @@ import com.katorabian.base.VIDEO_MP4_EXT
 import com.katorabian.base.ZERO
 import com.katorabian.base.ZERO_LONG
 import com.katorabian.editor.BuildConfig
-import com.katorabian.editor.core.helpers.PathUtil
 import com.katorabian.editor.core.helpers.PresentationHelpers.safeNavigate
 import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.createMaterialAlertDialogBuilderWithMoreOptions
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.createMultiplePermissionsLauncher
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStorageAndVideoCameraPermission
-import com.katorabian.editor.databinding.FragmentCameraBinding
 import com.katorabian.editor.model.model.Folder
 import com.katorabian.editor.model.model.PhotoMedia
 import com.katorabian.editor.model.model.VideoMedia
-import com.katorabian.editor.fragment.story_editor.helper.TimeIndicatorCallback
-import com.katorabian.editor.fragment.story_editor.adapter.CameraStoriesAdapter
+import com.katorabian.editor.databinding.FragmentCameraBinding
+import com.katorabian.editor.adapter.CameraStoriesAdapter
+import com.katorabian.editor.helper.TimeIndicatorCallback
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.math.ceil

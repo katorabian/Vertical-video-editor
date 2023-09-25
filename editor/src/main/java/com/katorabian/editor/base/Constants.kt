@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment.story_editor.helper
+package com.katorabian.editor.helper
 
 internal const val ZERO_FLOAT = 0F
 internal const val COORD_AXIS_MIN = 0
@@ -24,3 +24,13 @@ internal const val MEDIA_WIDTH = "media_width"
 internal const val MEDIA_HEIGHT = "media_height"
 internal const val VIDEO_SCALE = "video_scale"
 internal const val DOMINANT_COLOR = "dominant_color"
+
+object VideoEditorKeys {
+    const val BROADCAST_ACTION = "com.katorabian.editor_service"
+    const val PARAM_RESULT = "result"
+    const val PARAM_COVER_RESULT = "result_cover"
+    const val SET_USER_TAGS = "set_user_tags"
+    const val META_PATH_RESULT = "meta_uri_result" //TODO Я никуда его не привязал? Оо
+    const val SAVE_TO_STORAGE = "save_to_storage"
+    const val FRIENDS = "friends"
+}

@@ -1,9 +1,9 @@
-package com.katorabian.editor.fragment.file_selection
+package com.katorabian.editor.file_selection
 
 import android.content.ContentResolver
 import com.katorabian.editor.core.helpers.PresentationHelpers
-import com.katorabian.editor.core.presentation.component.media_selector.adapter.Folder
-import com.katorabian.editor.model.MediaContent
+import com.katorabian.editor.model.model.Folder
+import com.katorabian.editor.model.model.MediaContent
 
 interface QueryFiles {
     fun queryImagesFiles(folder: Folder): List<MediaContent>

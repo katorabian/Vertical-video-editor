@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment.story_editor.adapter
+package com.katorabian.editor.adapter
 
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -10,8 +10,8 @@ import com.katorabian.editor.core.adapters.AbstractBindingViewHolder
 import com.katorabian.editor.core.presentation.UiHelper.advVisible
 import com.katorabian.editor.databinding.ItemCameraPageHolderBinding
 import com.katorabian.editor.databinding.ItemTextEditorHolderBinding
-import com.katorabian.editor.fragment.story_editor.helper.TimeIndicatorCallback
-import com.katorabian.editor.fragment.story_editor.CameraFragment.Companion.VIDEO_MAX_DURATION
+import com.katorabian.editor.helper.TimeIndicatorCallback
+import com.katorabian.editor.fragment.CameraFragment.Companion.VIDEO_MAX_DURATION
 
 class CameraStoriesAdapter(
     private val videoTimeCallback: TimeIndicatorCallback,

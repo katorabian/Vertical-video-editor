@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment.story_editor
+package com.katorabian.editor
 
 import android.app.job.JobInfo
 import android.app.job.JobParameters
@@ -19,25 +19,26 @@ import com.katorabian.base.NOT_FOUND
 import com.katorabian.base.SPACE
 import com.katorabian.base.VIDEO_MP4_EXT
 import com.katorabian.base.ZERO
-import com.katorabian.editor.base.presentation.activity.MainActivity
-import com.katorabian.editor.base.presentation.fragment.main.MainFragmentV2
 import com.katorabian.editor.core.SUFFIX_TEMP
 import com.katorabian.editor.core.helpers.PathUtil.extractMimeTypeFromUrl
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.utils.other.Logger
-import com.katorabian.editor.fragment.story_editor.helper.COORD_AXIS_MIN
-import com.katorabian.editor.fragment.story_editor.helper.FFmpegSubscriber
-import com.katorabian.editor.fragment.story_editor.helper.FIRST_PART
-import com.katorabian.editor.fragment.story_editor.helper.MEDIA_HEIGHT
-import com.katorabian.editor.fragment.story_editor.helper.MEDIA_WIDTH
-import com.katorabian.editor.fragment.story_editor.helper.ManagerCalculations
-import com.katorabian.editor.fragment.story_editor.helper.NotificationHelper
-import com.katorabian.editor.fragment.story_editor.helper.NotificationSender
-import com.katorabian.editor.fragment.story_editor.helper.ROOT_VIEW_HEIGHT
-import com.katorabian.editor.fragment.story_editor.helper.ROOT_VIEW_WIDTH
-import com.katorabian.editor.fragment.story_editor.helper.SINGLE_PART
-import com.katorabian.editor.fragment.story_editor.helper.VIDEO_VIEW_HEIGHT
-import com.katorabian.editor.fragment.story_editor.helper.VIDEO_VIEW_WIDTH
+import com.katorabian.editor.helper.COORD_AXIS_MIN
+import com.katorabian.editor.helper.FFmpegSubscriber
+import com.katorabian.editor.helper.FIRST_PART
+import com.katorabian.editor.helper.MEDIA_HEIGHT
+import com.katorabian.editor.helper.MEDIA_WIDTH
+import com.katorabian.editor.helper.ManagerCalculations
+import com.katorabian.editor.helper.NotificationHelper
+import com.katorabian.editor.helper.NotificationSender
+import com.katorabian.editor.helper.ROOT_VIEW_HEIGHT
+import com.katorabian.editor.helper.ROOT_VIEW_WIDTH
+import com.katorabian.editor.helper.SINGLE_PART
+import com.katorabian.editor.helper.VIDEO_VIEW_HEIGHT
+import com.katorabian.editor.helper.VIDEO_VIEW_WIDTH
+import com.katorabian.editor.helper.VideoEditorKeys.BROADCAST_ACTION
+import com.katorabian.editor.helper.VideoEditorKeys.PARAM_COVER_RESULT
+import com.katorabian.editor.helper.VideoEditorKeys.SAVE_TO_STORAGE
 import io.microshow.rxffmpeg.RxFFmpegInvoke
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -354,9 +355,9 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
     }
 
     private fun onVideoStoreComplete() {
-        val intent = Intent(MainFragmentV2.BROADCAST_ACTION)
-        intent.putExtra(MainFragmentV2.PARAM_COVER_RESULT, buildDir?.absolutePath)
-        intent.putExtra(MainFragmentV2.SAVE_TO_STORAGE, true)
+        val intent = Intent(BROADCAST_ACTION)
+        intent.putExtra(PARAM_COVER_RESULT, buildDir?.absolutePath)
+        intent.putExtra(SAVE_TO_STORAGE, true)
         sendBroadcast(intent)
 
         completeCurrentAndGoNext()

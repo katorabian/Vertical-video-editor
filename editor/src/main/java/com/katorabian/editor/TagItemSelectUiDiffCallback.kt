@@ -1,8 +1,8 @@
-package com.katorabian.editor.fragment.story_editor
+package com.katorabian.editor
 
 import androidx.recyclerview.widget.DiffUtil
-import com.katorabian.editor.fragment.story_editor.adapter.HashTag
-import com.katorabian.editor.fragment.story_editor.adapter.UserTag
+import com.katorabian.editor.adapter.HashTag
+import com.katorabian.editor.adapter.UserTag
 
 object UserTagItemSelectUiDiffCallback : DiffUtil.ItemCallback<UserTag>() {
     override fun areItemsTheSame(

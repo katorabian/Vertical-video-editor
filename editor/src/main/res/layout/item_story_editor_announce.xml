@@ -9,7 +9,7 @@
     android:clickable="true"
     android:focusable="true"
     android:foreground="@drawable/rect_ripple"
-    app:cardBackgroundColor="@color/announceTimeLineBgDark"
+    app:cardBackgroundColor="@color/redesign_secondary_background"
     app:cardCornerRadius="10dp"
     app:cardElevation="6dp">
 
@@ -39,30 +39,17 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:src="@drawable/rainbow_background" />
 
-        <com.katorabian.editor.common.presentation.component.HexagonLayout
-            android:id="@+id/hexa_messenger_item_avatar"
-            android:layout_width="44dp"
-            android:layout_height="0dp"
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/imgAvatar"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_marginVertical="8dp"
             android:layout_marginStart="12dp"
-            android:background="@null"
-            android:scaleX="1.15"
-            android:scaleY="1.15"
-            app:layout_constraintDimensionRatio="W,1:0.8695"
+            android:scaleType="centerCrop"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/iv_chat_item_post_image">
-
-            <ImageView
-                android:id="@+id/iv_messenger_avatar"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_marginEnd="-2dp"
-                android:background="?android:attr/colorBackground"
-                android:contentDescription="@null"
-                android:scaleType="centerCrop"
-                app:srcCompat="@drawable/avatar_placeholder" />
-
-        </com.katorabian.editor.common.presentation.component.HexagonLayout>
+            app:layout_constraintTop_toBottomOf="@id/iv_chat_item_post_image"
+            app:shapeAppearanceOverlay="@style/Component.editor.Redesign.ShapeableImageView.Circle"
+            tools:srcCompat="@tools:sample/avatars" />
 
         <TextView
             android:id="@+id/tv_item_announce_author"
@@ -75,10 +62,10 @@
             android:textColor="@color/white"
             android:textSize="14sp"
             android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="@id/hexa_messenger_item_avatar"
+            app:layout_constraintBottom_toBottomOf="@id/imgAvatar"
             app:layout_constraintEnd_toStartOf="@+id/tv_item_announce_people_amount"
-            app:layout_constraintStart_toEndOf="@+id/hexa_messenger_item_avatar"
-            app:layout_constraintTop_toTopOf="@id/hexa_messenger_item_avatar"
+            app:layout_constraintStart_toEndOf="@+id/imgAvatar"
+            app:layout_constraintTop_toTopOf="@id/imgAvatar"
             app:layout_constraintVertical_chainStyle="packed" />
 
         <TextView
@@ -93,9 +80,9 @@
             android:textSize="14sp"
             app:drawableStartCompat="@drawable/ic_profile"
             app:drawableTint="@color/white"
-            app:layout_constraintBottom_toBottomOf="@id/hexa_messenger_item_avatar"
+            app:layout_constraintBottom_toBottomOf="@id/imgAvatar"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/hexa_messenger_item_avatar"
+            app:layout_constraintTop_toTopOf="@id/imgAvatar"
             tools:text="+ 314 чел." />
 
         <TextView
@@ -114,7 +101,7 @@
             app:layout_constraintEnd_toStartOf="@id/tv_item_announce_type"
             app:layout_constraintHorizontal_bias="0"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/hexa_messenger_item_avatar"
+            app:layout_constraintTop_toBottomOf="@id/imgAvatar"
             tools:text="Игра на выживание" />
 
         <TextView

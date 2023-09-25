@@ -7,7 +7,7 @@
     android:background="?attr/newBackgroundColor"
     android:clipChildren="false"
     android:clipToPadding="false"
-    tools:context="com.katorabian.editor.fragment.story_editor.VideoStoryEditorFragment">
+    tools:context="com.katorabian.editor.com.katorabian.editor.fragment.VideoStoryEditorFragment">
 
     <!--    <TextureView-->
     <!--        android:id="@+id/texture_video"-->

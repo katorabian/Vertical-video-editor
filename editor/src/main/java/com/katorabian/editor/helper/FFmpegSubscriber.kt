@@ -1,11 +1,8 @@
-package com.katorabian.editor.fragment.story_editor.helper
+package com.katorabian.editor.helper
 
 import com.katorabian.editor.core.R
 import com.katorabian.editor.core.utils.other.Logger
 import io.microshow.rxffmpeg.RxFFmpegSubscriber
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import java.lang.ref.WeakReference
 import kotlin.coroutines.Continuation
 

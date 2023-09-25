@@ -1,4 +1,4 @@
-package com.katorabian.editor.fragment.story_editor
+package com.katorabian.editor.fragment
 
 import android.app.Dialog
 import android.os.Bundle
@@ -7,8 +7,7 @@ import android.view.*
 import androidx.annotation.Keep
 import androidx.fragment.app.DialogFragment
 import androidx.navigation.fragment.navArgs
-import com.katorabian.editor.R
-import com.katorabian.editor.common.utils.ui.saveResultCurrentNavigation
+import com.katorabian.editor.common.extensions.saveResultCurrentNavigation
 import com.katorabian.editor.databinding.FragmentMetaLocationSelectorBinding
 import kotlinx.parcelize.Parcelize
 
@@ -23,7 +22,8 @@ class MetaLocationSelectorFragment : DialogFragment() {
     private var result: ResultMetaLocationSelectorFragment? = null
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val dialog = Dialog(requireContext(), R.style.DialogBlurred)
+        val dialog =
+            Dialog(requireContext(), com.katorabian.editor.core.R.style.DialogBlurred)
         dialog.window?.requestFeature(Window.FEATURE_NO_TITLE)
         dialog.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         return dialog
@@ -76,7 +76,7 @@ class MetaLocationSelectorFragment : DialogFragment() {
     }
 
     override fun getTheme(): Int {
-        return R.style.DialogTransparentAccent
+        return com.katorabian.editor.core.R.style.DialogTransparentAccent
     }
 
     override fun onStart() {
