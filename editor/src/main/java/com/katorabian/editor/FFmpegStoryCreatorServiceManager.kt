@@ -310,7 +310,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
                 /** QUALITY */
                 .append(C_VIDEO_CODEC).append(' ')
                 .append(C_COLOR_SPACE_FORMAT).append(' ')
-//                .append(C_FRAMERATE_LIMIT).append(' ')
+                .append(C_FRAMERATE_LIMIT).append(' ')
                 /** SOUND */
                 .append(if (!audioFlag) C_MUTE else EMPTY_STRING)
                 .append(C_VIDEO_FILTER).append(' ')
@@ -557,7 +557,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         private const val ONE = 1
 
         /** Commands patterns */
-        private const val C_FRAMERATE_LIMIT = "-r:v 24" //24 fps is too low
+        private const val C_FRAMERATE_LIMIT = "-r:v 30" //30 fps is too low
         private const val C_MAIN_PREFIX = "ffmpeg -y -i "
         private const val C_MAIN_SUFFIX = " -preset superfast -crf 23 " //compress rate from 1 to 51 //1 == no compress
         private const val C_INPUT = "-i"
