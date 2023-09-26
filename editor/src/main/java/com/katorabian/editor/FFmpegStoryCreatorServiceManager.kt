@@ -157,19 +157,6 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     private var fullLength: Int = ZERO
     private var partNumber: Int = ZERO
 
-    private var buildDir: File? = null
-    private suspend fun initAndGetBuildDir(): File? = withContext(ioScope.coroutineContext) {
-        sourceFileCopy(
-            context, File(srcFilePath).toUri(), BUILD_RESULT_STORY_NAME
-        )?.also {
-            buildDir = it
-            if (!it.exists()) {
-                it.parentFile?.mkdirs()
-                it.mkdir()
-            }
-        }
-    }
-
     private var storeDir: File? = null
     private suspend fun initAndGetStoreDir(): File? = withContext(ioScope.coroutineContext) {
         sourceFileCopy(
@@ -307,7 +294,6 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
             commandPrefix.append(C_MAX_QUEUE_SIZE).append(' ')
 
         val outputPath = when (operation) {
-            FFmpegOperation.STICKER -> initAndGetBuildDir()?.absolutePath
             FFmpegOperation.SAVE_TO_STORAGE -> initAndGetStoreDir()?.absolutePath
             else -> srcFilePath
         }
@@ -448,12 +434,10 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
             FFmpegOperation.STICKER -> {
                 if (foregroundNonClickStickerPath != null) {
                     runEditorWithCallbacks(FFmpegOperation.STICKER)
-                } else buildDir.let {
-                    onVideoBuildComplete(
-                        it?.absolutePath ?: srcFilePath,
-                        saveToStorage = saveToStorage
-                    )
-                }
+                } else onVideoBuildComplete(
+                    srcFilePath,
+                    saveToStorage = saveToStorage
+                )
             }
 
             FFmpegOperation.SAVE_TO_STORAGE -> onVideoStoreComplete()
