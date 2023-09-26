@@ -2,12 +2,7 @@ package com.katorabian.editor.helper
 
 import android.content.Intent
 import android.media.MediaMetadataRetriever
-import com.katorabian.base.EMPTY_STRING
 import com.katorabian.base.ZERO
-import com.katorabian.editor.FFmpegVideoCompressorServiceManager
-import kotlin.math.ceil
-import kotlin.math.pow
-import kotlin.math.sqrt
 
 internal class VideoCompressorCalculations {
 
@@ -29,9 +24,10 @@ internal class VideoCompressorCalculations {
                 .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toInt()?: ZERO
             mediaHeight = retriever
                 .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toInt()?: ZERO
+            val metaAngle = retriever
+                .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: ZERO
 
-            val metaAngle = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
-            if (metaAngle == 90 || metaAngle == 270) {
+            if (rotated90degrees(metaAngle)) {
                 mediaWidth = mediaHeight.also {
                     mediaHeight = mediaWidth
                 }
@@ -43,9 +39,9 @@ internal class VideoCompressorCalculations {
         if (mediaWidth != ZERO && mediaHeight != ZERO) {
             // множитель для определния во сколько раз сжимать ширину и высоту
             val greaterSide = maxOf(mediaWidth, mediaHeight)
-            val scaleMultiplier = ONE_FLOAT / greaterSide * 1080
+            val scaleMultiplier = ONE_FLOAT / greaterSide * MAX_SIDE_COMPRESS_LIMIT
 
-            if (scaleMultiplier < 1) {
+            if (scaleMultiplier < ONE) {
                 val rawScaledWidth = (mediaWidth * scaleMultiplier).toInt()
                 scaledWidth = rawScaledWidth - rawScaledWidth % EVEN_DIVIDER
 
@@ -53,5 +49,13 @@ internal class VideoCompressorCalculations {
                 scaledHeight = rawScaledHeight - rawScaledHeight % EVEN_DIVIDER
             }
         }
+    }
+
+    private fun rotated90degrees(angle: Int) = angle == DEGREES_90 || angle == DEGREES_270
+
+    companion object {
+        private const val MAX_SIDE_COMPRESS_LIMIT = 1080 //в будущем этот параметр можно вынести в аргументы
+        private const val DEGREES_90 = 90
+        private const val DEGREES_270 = 270
     }
 }
