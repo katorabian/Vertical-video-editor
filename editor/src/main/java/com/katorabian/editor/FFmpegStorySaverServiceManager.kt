@@ -39,6 +39,7 @@ import com.katorabian.editor.helper.VIDEO_VIEW_WIDTH
 import com.katorabian.editor.helper.VideoEditorKeys.BROADCAST_ACTION
 import com.katorabian.editor.helper.VideoEditorKeys.PARAM_COVER_RESULT
 import com.katorabian.editor.helper.VideoEditorKeys.SAVE_TO_STORAGE
+import com.katorabian.editor.helper.dateFormatPattern
 import io.microshow.rxffmpeg.RxFFmpegInvoke
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -48,7 +49,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.net.URL
+import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.suspendCoroutine
 
@@ -387,7 +390,10 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         private const val TEMP_FILE_NAME_PREFIX = "tempStorySaverFile"
         private const val REGULAR_FILE_NAME_PREFIX = "storySaverFile_"
         private val STORY_COPY_NAME get() = "saved_storyCopy.$currVideoExt"
-        private val STORY_RESULT_NAME get() = "saved_story_video${Date().time}.$currVideoExt"
+        private val STORY_RESULT_NAME: String get() {
+            val sdf = SimpleDateFormat(dateFormatPattern, Locale.ROOT)
+            return "saved_story_video_${sdf.format(Date())}.$currVideoExt"
+        }
 
         private const val ITER = 1
 

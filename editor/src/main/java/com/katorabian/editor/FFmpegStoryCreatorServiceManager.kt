@@ -42,6 +42,7 @@ import com.katorabian.editor.helper.VideoEditorKeys.META_PATH_RESULT
 import com.katorabian.editor.helper.VideoEditorKeys.PARAM_COVER_RESULT
 import com.katorabian.editor.helper.VideoEditorKeys.PARAM_RESULT
 import com.katorabian.editor.helper.ZERO_FLOAT
+import com.katorabian.editor.helper.dateFormatPattern
 import io.microshow.rxffmpeg.RxFFmpegInvoke
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +50,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.suspendCoroutine
 import kotlin.math.PI
@@ -540,8 +543,10 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         @Volatile
         private var currVideoExt: String = VIDEO_MP4_EXT
         private val STORY_COPY_NAME get() = "created_storyCopy.$currVideoExt"
-        private val BUILD_RESULT_STORY_NAME get() = "creator_story_video_${Date().time}.$currVideoExt"
-        private val STORE_RESULT_STORY_NAME get() = "creator_story_with_stickers_${Date().time}.$currVideoExt"
+        private val STORE_RESULT_STORY_NAME: String get() {
+            val sdf = SimpleDateFormat(dateFormatPattern, Locale.ROOT)
+            return "creator_story_with_stickers_${sdf.format(Date())}.$currVideoExt"
+        }
 
         private fun longStoryPart(num: Int): String = "creator_cut_longStory_$num.$currVideoExt"
         private const val MAX_DURATION_MILLIS = 15000
