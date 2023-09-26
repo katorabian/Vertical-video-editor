@@ -25,6 +25,7 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.core.view.children
+import androidx.core.view.postDelayed
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
@@ -60,6 +61,9 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import com.katorabian.editor.core.R as CoreR
 
 class VideoStoryEditorFragment : Fragment() {
@@ -175,11 +179,11 @@ class VideoStoryEditorFragment : Fragment() {
 
             showToast(CoreR.string.waiting_information_story_part1)
             showToast(CoreR.string.waiting_information_story_part2)
-            _binding?.root?.postDelayed({
+            _binding?.root?.postDelayed(500) {
                 kotlin.runCatching {
                     viewModel.goOutFromStoryGraph(this)
                 }
-            }, 500)
+            }
         } ?: showMessageAndGoBack(getString(CoreR.string.failed_to_access_media_file))
         return true
     }
@@ -308,9 +312,10 @@ class VideoStoryEditorFragment : Fragment() {
     }
 
     private fun prepareScreenAndEditor(context: Context) {
+        val sdf = SimpleDateFormat(dateFormatPattern, Locale.ROOT)
         sourceFileCopy(
             Uri.parse(videoUri),
-            "$STORY_EDITOR_VIDEO_SOURCE_NAME.$videoExt"
+            "${STORY_EDITOR_VIDEO_SOURCE_NAME}_${sdf.format(Date())}.$videoExt"
         )?.let {
             retrieveMediaData(it, binding.root.context)
             videoSrcPath = it.absolutePath
@@ -491,5 +496,6 @@ class VideoStoryEditorFragment : Fragment() {
 
     companion object {
         private const val STORY_EDITOR_VIDEO_SOURCE_NAME = "story_editor_video_source"
+        private const val dateFormatPattern = "dd_mm_yyyy__hh_MM_ss"
     }
 }
