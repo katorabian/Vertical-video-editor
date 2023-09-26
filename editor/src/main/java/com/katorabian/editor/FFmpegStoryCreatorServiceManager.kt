@@ -25,7 +25,7 @@ import com.katorabian.editor.helper.FFmpegSubscriber
 import com.katorabian.editor.helper.FIRST_PART
 import com.katorabian.editor.helper.MEDIA_HEIGHT
 import com.katorabian.editor.helper.MEDIA_WIDTH
-import com.katorabian.editor.helper.ManagerCalculations
+import com.katorabian.editor.helper.StoryManagerCalculations
 import com.katorabian.editor.helper.NotificationHelper
 import com.katorabian.editor.helper.NotificationSender
 import com.katorabian.editor.helper.ROOT_VIEW_HEIGHT
@@ -135,7 +135,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
 
     private val context: Context get() = applicationContext
     private var ffmpegSubscriber: FFmpegSubscriber? = null
-    private val calcs = ManagerCalculations()
+    private val calcs = StoryManagerCalculations()
     private val mainScope = CoroutineScope(Dispatchers.Main)
     private val ioScope = CoroutineScope(Dispatchers.IO)
     private val calcScope = CoroutineScope(Dispatchers.Default)
