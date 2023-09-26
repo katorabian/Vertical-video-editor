@@ -49,6 +49,7 @@ import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.photoeditor.PlayerManagerForStoryEditor
 import com.katorabian.editor.FFmpegStoryCreatorServiceManager
 import com.katorabian.editor.fragment.sticker_selection.PopupMetaStickerSelectorFragment
+import com.katorabian.editor.helper.dateFormatPattern
 import com.katorabian.editor.helper.drawWithWidget
 import com.katorabian.editor.helper.drawWithoutWidget
 import kotlinx.coroutines.CoroutineScope
@@ -496,6 +497,5 @@ class VideoStoryEditorFragment : Fragment() {
 
     companion object {
         private const val STORY_EDITOR_VIDEO_SOURCE_NAME = "story_editor_video_source"
-        private const val dateFormatPattern = "dd_mm_yyyy__hh_MM_ss"
     }
 }

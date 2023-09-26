@@ -25,6 +25,8 @@ internal const val MEDIA_HEIGHT = "media_height"
 internal const val VIDEO_SCALE = "video_scale"
 internal const val DOMINANT_COLOR = "dominant_color"
 
+internal const val dateFormatPattern = "dd_mm_yyyy__hh_MM_ss"
+
 object VideoEditorKeys {
     const val BROADCAST_ACTION = "com.katorabian.editor_service"
     const val PARAM_RESULT = "result"
