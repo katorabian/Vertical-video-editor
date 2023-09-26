@@ -14,6 +14,7 @@ internal const val TWO_DOUBLE = 2.0
 
 internal const val VIDX_LOG_TAG = "vidx"
 
+internal const val SRC_FILE_PATH_KEY = "src_file_path"
 internal const val ROOT_VIEW_WIDTH = "root_view_width"
 internal const val ROOT_VIEW_HEIGHT = "root_view_height"
 internal const val VIDEO_X_COORD = "video_x_coord"

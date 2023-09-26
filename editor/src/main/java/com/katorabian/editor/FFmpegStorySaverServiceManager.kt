@@ -34,6 +34,7 @@ import com.katorabian.editor.helper.NotificationSender
 import com.katorabian.editor.helper.ROOT_VIEW_HEIGHT
 import com.katorabian.editor.helper.ROOT_VIEW_WIDTH
 import com.katorabian.editor.helper.SINGLE_PART
+import com.katorabian.editor.helper.SRC_FILE_PATH_KEY
 import com.katorabian.editor.helper.VIDEO_VIEW_HEIGHT
 import com.katorabian.editor.helper.VIDEO_VIEW_WIDTH
 import com.katorabian.editor.helper.VideoEditorKeys.BROADCAST_ACTION
@@ -415,7 +416,6 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         private const val C_OVERLAY = "overlay="
         private const val C_MAX_QUEUE_SIZE = "-max_muxing_queue_size 9999"
 
-        private const val SRC_FILE_PATH_KEY = "src_file_path"
         private const val FOREGROUND_CLICK_STICKER_PATH = "foreground_click_sticker_path"
 
         private const val JOB_ID = 223322

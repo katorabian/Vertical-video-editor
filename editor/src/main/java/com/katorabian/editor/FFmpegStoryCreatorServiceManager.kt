@@ -31,6 +31,7 @@ import com.katorabian.editor.helper.NotificationSender
 import com.katorabian.editor.helper.ROOT_VIEW_HEIGHT
 import com.katorabian.editor.helper.ROOT_VIEW_WIDTH
 import com.katorabian.editor.helper.SINGLE_PART
+import com.katorabian.editor.helper.SRC_FILE_PATH_KEY
 import com.katorabian.editor.helper.VIDEO_SCALE
 import com.katorabian.editor.helper.VIDEO_VIEW_HEIGHT
 import com.katorabian.editor.helper.VIDEO_VIEW_WIDTH
@@ -582,7 +583,6 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         private const val C_TO_SECONDS = " -to "
 
         private const val BACKGROUND_IMAGE_PATH = "background_path"
-        private const val SRC_FILE_PATH_KEY = "src_file_path"
         private const val VIDEO_ANGLE = "video_angle"
         private const val AUDIO_FLAG = "audio_flag"
         private const val FOREGROUND_CLICK_STICKER_PATH = "foreground_click_sticker_path"
