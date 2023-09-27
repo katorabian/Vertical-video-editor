@@ -166,7 +166,8 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         val url = srcFilePath
 
         //инициируем файл для всего сервиса-обработчика
-        val regularSrcFileName = "$REGULAR_FILE_NAME_PREFIX${System.currentTimeMillis()}.$currVideoExt"
+        val sdf = SimpleDateFormat(dateFormatPattern, Locale.ROOT)
+        val regularSrcFileName = "$REGULAR_FILE_NAME_PREFIX${sdf.format(Date())}.$currVideoExt"
         val regularSrcFile = File(context.filesDir.path + SUFFIX_TEMP, regularSrcFileName)
         srcFilePath = regularSrcFile.absolutePath
         if (!regularSrcFile.exists()) {
@@ -179,7 +180,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
 
         //хранилище для изначальной медяхи
         currVideoExt = mimeType?.split('/')?.last()?: VIDEO_MP4_EXT
-        val tempDestinationName = "$TEMP_FILE_NAME_PREFIX.$currVideoExt"
+        val tempDestinationName = TEMP_FILE_PATH
         val tempDestination = File(context.filesDir.path + SUFFIX_TEMP, tempDestinationName)
         if (!tempDestination.exists()) {
             tempDestination.parentFile?.mkdirs()
@@ -359,6 +360,11 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
     }
 
     private fun onVideoStoreComplete() {
+        kotlin.runCatching {
+            File(File(srcFilePath).parentFile, STORY_COPY_NAME).delete()
+            File(File(srcFilePath).parentFile, TEMP_FILE_PATH).delete()
+            File(srcFilePath).delete()
+        }
         val intent = Intent(BROADCAST_ACTION)
         intent.putExtra(PARAM_COVER_RESULT, buildDir?.absolutePath)
         intent.putExtra(SAVE_TO_STORAGE, true)
@@ -388,6 +394,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
     companion object {
         @Volatile
         private var currVideoExt: String = VIDEO_MP4_EXT
+        private val TEMP_FILE_PATH get() = "$TEMP_FILE_NAME_PREFIX.$currVideoExt"
         private const val TEMP_FILE_NAME_PREFIX = "tempStorySaverFile"
         private const val REGULAR_FILE_NAME_PREFIX = "storySaverFile_"
         private val STORY_COPY_NAME get() = "saved_storyCopy.$currVideoExt"
