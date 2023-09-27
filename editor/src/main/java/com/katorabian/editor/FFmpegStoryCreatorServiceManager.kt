@@ -383,7 +383,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         loge(command.toString())
 
         if (command.isBlank()) {
-            onVideoBuildComplete(srcFilePath)
+            onVideoBuildComplete()
             return@launch
         }
 
@@ -418,34 +418,39 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
      * */
     private fun toggleServiceStageFrom(operation: FFmpegOperation) {
         when (operation) {
-            FFmpegOperation.QUALITY -> runEditorWithCallbacks(FFmpegOperation.SRC_ROTATE)
+            FFmpegOperation.QUALITY -> {
+                runEditorWithCallbacks(FFmpegOperation.SRC_ROTATE)
+            }
+
             FFmpegOperation.SRC_ROTATE -> {
                 if (foregroundNonClickStickerPath != null) {
                     runEditorWithCallbacks(FFmpegOperation.INSERT)
-                } else {
-                    onVideoBuildComplete(srcFilePath)
-                }
+                } else onVideoBuildComplete()
             }
 
             FFmpegOperation.INSERT -> {
                 if (foregroundNonClickStickerPath != null) {
                     runEditorWithCallbacks(FFmpegOperation.STICKER)
-                } else {
-                    onVideoBuildComplete(srcFilePath)
-                }
+                } else onVideoBuildComplete()
             }
 
             FFmpegOperation.STICKER -> {
                 if (foregroundNonClickStickerPath != null) {
                     runEditorWithCallbacks(FFmpegOperation.STICKER)
-                } else onVideoBuildComplete(srcFilePath)
+                } else onVideoBuildComplete()
             }
 
-            FFmpegOperation.SAVE_TO_STORAGE -> onVideoStoreComplete()
+            FFmpegOperation.SAVE_TO_STORAGE -> {
+                onVideoStoreComplete()
+            }
         }
     }
 
     private fun onVideoStoreComplete() {
+        kotlin.runCatching {
+            File(File(srcFilePath).parentFile, STORY_COPY_NAME).delete()
+        }
+
         val intent = Intent(BROADCAST_ACTION)
         intent.putExtra(PARAM_COVER_RESULT, storeDir?.absolutePath)
         intent.putExtra(SAVE_TO_STORAGE, true)
@@ -456,10 +461,13 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     }
 
     private fun onVideoBuildComplete(
-        newFilePath: String,
+        newFilePath: String = srcFilePath,
         newFilePathCover: String = newFilePath
     ) {
         if (isSend.compareAndSet(false, true)) {
+            if (!saveToStorage) kotlin.runCatching {
+                File(File(srcFilePath).parentFile, STORY_COPY_NAME).delete()
+            }
             logd("onVideoBuildComplete")
             val intent = Intent(BROADCAST_ACTION)
             intent.putExtra(PARAM_RESULT, newFilePath)
