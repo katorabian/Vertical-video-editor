@@ -383,7 +383,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         loge(command.toString())
 
         if (command.isBlank()) {
-            onVideoBuildComplete(srcFilePath, saveToStorage = saveToStorage)
+            onVideoBuildComplete(srcFilePath)
             return@launch
         }
 
@@ -423,7 +423,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
                 if (foregroundNonClickStickerPath != null) {
                     runEditorWithCallbacks(FFmpegOperation.INSERT)
                 } else {
-                    onVideoBuildComplete(srcFilePath, saveToStorage = saveToStorage)
+                    onVideoBuildComplete(srcFilePath)
                 }
             }
 
@@ -431,17 +431,14 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
                 if (foregroundNonClickStickerPath != null) {
                     runEditorWithCallbacks(FFmpegOperation.STICKER)
                 } else {
-                    onVideoBuildComplete(srcFilePath, saveToStorage = saveToStorage)
+                    onVideoBuildComplete(srcFilePath)
                 }
             }
 
             FFmpegOperation.STICKER -> {
                 if (foregroundNonClickStickerPath != null) {
                     runEditorWithCallbacks(FFmpegOperation.STICKER)
-                } else onVideoBuildComplete(
-                    srcFilePath,
-                    saveToStorage = saveToStorage
-                )
+                } else onVideoBuildComplete(srcFilePath)
             }
 
             FFmpegOperation.SAVE_TO_STORAGE -> onVideoStoreComplete()
@@ -449,21 +446,18 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     }
 
     private fun onVideoStoreComplete() {
-        if (saveToStorage) {
-            val intent = Intent(BROADCAST_ACTION)
-            intent.putExtra(PARAM_COVER_RESULT, storeDir?.absolutePath)
-            intent.putExtra(SAVE_TO_STORAGE, true)
-            intent.putExtra(FRIENDS, friends)
-            sendBroadcast(intent)
-        }
+        val intent = Intent(BROADCAST_ACTION)
+        intent.putExtra(PARAM_COVER_RESULT, storeDir?.absolutePath)
+        intent.putExtra(SAVE_TO_STORAGE, true)
+        intent.putExtra(FRIENDS, friends)
+        sendBroadcast(intent)
 
         completeCurrentAndGoNext()
     }
 
     private fun onVideoBuildComplete(
         newFilePath: String,
-        newFilePathCover: String = newFilePath,
-        saveToStorage: Boolean
+        newFilePathCover: String = newFilePath
     ) {
         if (isSend.compareAndSet(false, true)) {
             logd("onVideoBuildComplete")
@@ -473,18 +467,19 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
             intent.putExtra(SET_USER_TAGS, setUserTags)
             intent.putExtra(FRIENDS, friends)
 
+            // сохранить в память + нет кликабельных стикеров
             if (saveToStorage && foregroundClickStickerPath == null) {
                 intent.putExtra(PARAM_COVER_RESULT, newFilePathCover)
                 intent.putExtra(SAVE_TO_STORAGE, true)
                 sendBroadcast(intent)
-            } else if (!saveToStorage) {
+
+            } else if (!saveToStorage) { // не надо сохранять в память - отправляем как есть
                 sendBroadcast(intent)
 
-                // оставим этот варнинг чтоб всем понятно было
-            } else if (saveToStorage && foregroundClickStickerPath != null) {
+            } else { // надо сохранить в память, но нужно приклеить ещё кликабельные стикеры
                 sendBroadcast(intent)
                 runEditorWithCallbacks(FFmpegOperation.SAVE_TO_STORAGE)
-                return@onVideoBuildComplete
+                return
             }
         }
         completeCurrentAndGoNext()
