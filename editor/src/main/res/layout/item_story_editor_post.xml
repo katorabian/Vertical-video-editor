@@ -96,6 +96,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="4dp"
+            android:importantForAccessibility="no"
             android:scaleType="centerCrop"
             app:layout_constraintBottom_toTopOf="@id/tv_item_post_description"
             app:layout_constraintDimensionRatio="1:1"
@@ -103,6 +104,17 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/iv_messenger_avatar"
             tools:src="@drawable/rainbow_background" />
+
+        <TextureView
+            android:id="@+id/tv_chat_item_post_video"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="4dp"
+            app:layout_constraintBottom_toTopOf="@id/tv_item_post_description"
+            app:layout_constraintDimensionRatio="1:1"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/iv_messenger_avatar" />
 
         <com.katorabian.editor.core.presentation.component.NonScrollingTextView
             android:id="@+id/tv_item_post_description"
