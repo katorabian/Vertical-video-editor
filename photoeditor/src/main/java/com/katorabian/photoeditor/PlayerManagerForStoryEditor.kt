@@ -51,7 +51,7 @@ class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
 
     override fun bindTextureViewWithVideo(tv: TextureView, url: String) {
         tv.surfaceTextureListener = getSurfaceTextureListener(tv, Uri.parse(url), ScaleType.NoScale)
-//        tv.visibility = View.VISIBLE
+        tv.visibility = View.VISIBLE
     }
 
     fun bindTextureViewWithVideo(
@@ -61,8 +61,7 @@ class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
         resultCallback: (Boolean) -> Unit = {}
     ) {
         tv.surfaceTextureListener = getSurfaceTextureListener(tv, uri, scaleType, resultCallback)
-//        tv.visibility = View.VISIBLE
-
+        tv.visibility = View.VISIBLE
     }
 
     private fun getSurfaceTextureListener(
