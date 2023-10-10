@@ -51,22 +51,25 @@ class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
 
     override fun bindTextureViewWithVideo(tv: TextureView, url: String) {
         tv.surfaceTextureListener = getSurfaceTextureListener(tv, Uri.parse(url), ScaleType.NoScale)
-        tv.visibility = View.VISIBLE
+//        tv.visibility = View.VISIBLE
     }
 
     fun bindTextureViewWithVideo(
         tv: TextureView,
         uri: Uri,
-        scaleType: ScaleType
+        scaleType: ScaleType,
+        resultCallback: (Boolean) -> Unit = {}
     ) {
-        tv.surfaceTextureListener = getSurfaceTextureListener(tv, uri, scaleType)
-        tv.visibility = View.VISIBLE
+        tv.surfaceTextureListener = getSurfaceTextureListener(tv, uri, scaleType, resultCallback)
+//        tv.visibility = View.VISIBLE
+
     }
 
     private fun getSurfaceTextureListener(
         tv: TextureView,
         uri: Uri,
-        scaleType: ScaleType
+        scaleType: ScaleType,
+        resultCallback: (Boolean) -> Unit = {}
     ) = object : TextureView.SurfaceTextureListener {
         override fun onSurfaceTextureAvailable(
             surface: SurfaceTexture,
@@ -94,10 +97,12 @@ class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
                         )
                         tv.setTransform(matrix)
                         it.start()
+                        resultCallback.invoke(true)
                     }
                     setOnErrorListener { _, _, _ ->
                         Log.d("Video", "setOnErrorListener")
                         tv.visibility = View.INVISIBLE
+                        resultCallback.invoke(true)
                         true
                     }
                     prepareAsync()
