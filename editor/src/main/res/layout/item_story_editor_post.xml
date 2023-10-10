@@ -14,19 +14,10 @@
     app:cardCornerRadius="10dp"
     app:cardElevation="6dp">
 
-    <ImageView
-        android:id="@+id/iv_screenshot"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@null" />
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/iv_original"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:clickable="false"
-        android:clipToPadding="false"
-        android:focusable="false">
+        android:layout_height="match_parent">
 
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/iv_messenger_avatar"
@@ -105,18 +96,7 @@
             app:layout_constraintTop_toBottomOf="@id/iv_messenger_avatar"
             tools:src="@drawable/rainbow_background" />
 
-        <TextureView
-            android:id="@+id/tv_chat_item_post_video"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="4dp"
-            app:layout_constraintBottom_toTopOf="@id/tv_item_post_description"
-            app:layout_constraintDimensionRatio="1:1"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/iv_messenger_avatar" />
-
-        <com.katorabian.editor.core.presentation.component.NonScrollingTextView
+        <TextView
             android:id="@+id/tv_item_post_description"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -132,20 +112,6 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/iv_chat_item_post_image" />
-
-        <!--            <TextView-->
-        <!--                android:id="@+id/tv_chat_message_time"-->
-        <!--                android:layout_width="wrap_content"-->
-        <!--                android:layout_height="wrap_content"-->
-        <!--                android:layout_marginTop="4dp"-->
-        <!--                android:layout_marginEnd="12dp"-->
-        <!--                android:layout_marginBottom="4dp"-->
-        <!--                android:textColor="@color/their_message_time_dark"-->
-        <!--                android:textSize="12sp"-->
-        <!--                app:layout_constraintBottom_toBottomOf="parent"-->
-        <!--                app:layout_constraintEnd_toEndOf="parent"-->
-        <!--                app:layout_constraintTop_toBottomOf="@id/tv_item_post_description"-->
-        <!--                tools:tex="22:10" />-->
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.cardview.widget.CardView>

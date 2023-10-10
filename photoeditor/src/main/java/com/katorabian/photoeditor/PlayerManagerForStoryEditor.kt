@@ -1,6 +1,5 @@
 package com.katorabian.photoeditor
 
-import android.graphics.Matrix
 import android.graphics.SurfaceTexture
 import android.media.MediaCodec
 import android.media.MediaPlayer
@@ -15,6 +14,7 @@ import androidx.lifecycle.LifecycleOwner
 import com.katorabian.photoeditor.player.PlayerManager
 import com.katorabian.photoeditor.player.VideoHelper
 import com.katorabian.photoeditor.player.models.ScaleType
+import com.katorabian.editor.core.utils.other.Logger.loge
 
 class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
     private val countMaxPlayer: Int = 1
@@ -93,7 +93,7 @@ class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
                             scaleType
                         )
                         tv.setTransform(matrix)
-                        start()
+                        it.start()
                     }
                     setOnErrorListener { _, _, _ ->
                         Log.d("Video", "setOnErrorListener")
