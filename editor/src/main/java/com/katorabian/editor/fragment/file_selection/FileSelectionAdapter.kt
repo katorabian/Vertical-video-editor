@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class FileSelectionAdapter(
+    private val outerScope: CoroutineScope,
     private val playerManager: PlayerManager,
     private val onInitCamera: (PreviewView) -> Unit,
     private val actionSelect: (ItemFileSelectionUi) -> Unit
@@ -66,8 +67,10 @@ class FileSelectionAdapter(
                     item.mediaContent?.uri.toString(),
                     com.katorabian.editor.core.R.drawable.super_placeholder
                 )
-                if (item.mediaContent is VideoMedia && item.mediaContent?.uri.toString() != "") {
-                    job = CoroutineScope(Dispatchers.IO).launch {
+                val isVideoMedia = item.mediaContent is VideoMedia
+                val contentUri = item.mediaContent?.uri.toString()
+                if (isVideoMedia && contentUri.isNotEmpty()) {
+                    job = outerScope.launch(Dispatchers.IO) {
                         // ждем пока скролл остановится после этого запускаем загрузку видео
                         while (recyclerView.scrollState != AbsListView.OnScrollListener.SCROLL_STATE_IDLE) {
                             delay(TIMEOUT_START_VIDEO)
@@ -75,13 +78,13 @@ class FileSelectionAdapter(
                         withContext(Dispatchers.Main) {
                             playerManager.bindTextureViewWithVideo(
                                 tvItemPostProfile,
-                                item.mediaContent?.uri.toString(),
+                                contentUri,
                             )
                         }
                     }
                 }
                 tvDuration.text =
-                    if (item.mediaContent is VideoMedia && item.mediaContent?.uri.toString() != "")
+                    if (isVideoMedia && contentUri.isNotEmpty())
                         (item.mediaContent as? VideoMedia)?.getDurationVideoString()
                     else
                         EMPTY_STRING
