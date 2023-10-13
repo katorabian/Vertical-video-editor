@@ -18,7 +18,6 @@ import android.text.style.ClickableSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.URLSpan
 import android.text.style.UnderlineSpan
-import android.util.Log
 import android.view.*
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -56,8 +55,16 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.tabs.TabLayout
 import com.katorabian.base.BASE_URL_EVENT
 import com.katorabian.base.BASE_URL_POST
-import com.katorabian.base.BASE_URL_USER
+import com.katorabian.base.BASE_URL
+import com.katorabian.base.COLOR_INT_TRANSPARENT
 import com.katorabian.base.COMMA
+import com.katorabian.base.MIMETYPE_TEXT_PLAIN
+import com.katorabian.base.NOT_FOUND
+import com.katorabian.base.ONE
+import com.katorabian.base.ONE_FLOAT
+import com.katorabian.base.URL_SUFFIX_COVER
+import com.katorabian.base.ZERO
+import com.katorabian.base.ZERO_FLOAT
 import com.katorabian.editor.core.TAG
 import com.katorabian.editor.core.annotations.UsingViewTag
 import com.katorabian.editor.core.helpers.PathUtil
@@ -98,7 +105,7 @@ object UiHelper {
     }
 
     fun View.advAlphaVisible(_visibility: Boolean) {
-        alpha = if (_visibility) 1F else 0F
+        alpha = if (_visibility) ONE_FLOAT else ZERO_FLOAT
     }
 
     fun View.advClickable(activate: Boolean) {
@@ -126,7 +133,7 @@ object UiHelper {
         url: String?,
         @DrawableRes placeHolderId: Int? = null,
         onError: (ImageView.() -> Unit)? = null,
-        cornersRadius: Int = 0,
+        cornersRadius: Int = ZERO,
         cacheStrategy: DiskCacheStrategy = DiskCacheStrategy.ALL
     ) = loadPicWithBaseUrl(null, url, placeHolderId, onError, cornersRadius, cacheStrategy)
 
@@ -150,7 +157,7 @@ object UiHelper {
         url: String?,
         @DrawableRes placeHolderId: Int? = null,
         onError: (ImageView.() -> Unit)? = null,
-        cornersRadius: Int = 0,
+        cornersRadius: Int = ZERO,
         cacheStrategy: DiskCacheStrategy = DiskCacheStrategy.ALL
     ) {
         var glideBuilder =
@@ -162,9 +169,10 @@ object UiHelper {
                         target: Target<Drawable>?,
                         isFirstResource: Boolean
                     ): Boolean {
-                        Log.d(
-                            TAG,
-                            "Glide loading exception." + "\nContext: $fragment" + "\nPicUrl: $url"
+                        Timber.tag(TAG).d(
+                            "Glide loading exception." +
+                                    "\nContext: $fragment" +
+                                    "\nPicUrl: $url"
                         )
                         onError?.invoke(this@loadPicWithBaseUrl)
                         return false
@@ -183,7 +191,7 @@ object UiHelper {
                 })
 
 
-        if (cornersRadius != 0) {
+        if (cornersRadius != ZERO) {
             glideBuilder = glideBuilder.transform(RoundedCorners(cornersRadius))
         }
 
@@ -208,8 +216,11 @@ object UiHelper {
                     target: Target<Drawable>?,
                     isFirstResource: Boolean
                 ): Boolean {
-                    Timber.tag(TAG)
-                        .d("Glide loading exception." + "\n" + "Context: " + context + "\n" + "PicUrl: " + url)
+                    Timber.tag(TAG).d(
+                        "Glide loading exception." +
+                                "\n" + "Context: " + context +
+                                "\n" + "PicUrl: " + url
+                    )
                     onError.invoke(this@loadPicWithBaseUrlWithHandling)
                     return false
                 }
@@ -323,7 +334,7 @@ object UiHelper {
         imageUrl: String?,
         onSuccess: () -> Unit = {},
     ) {
-        @ColorInt val transparent = 0x00000000
+        @ColorInt val transparent = COLOR_INT_TRANSPARENT
         val transpHolder = ColorDrawable(transparent)
         val featureStart = System.currentTimeMillis()
         mainIv.setTag(CoreR.id.glide_helper_time_start, featureStart)
@@ -338,7 +349,7 @@ object UiHelper {
                     //если пикча берется из инета
                     val fromStorage = source != DataSource.REMOTE
                     //мы юзаем скрытие
-                    if (!fromStorage) bgIv.alpha = 0F
+                    if (!fromStorage) bgIv.alpha = ZERO_FLOAT
 
                     Blurry.with(bgIv.context).from(it).into(bgIv)
                     //и анимацию появления
@@ -348,7 +359,7 @@ object UiHelper {
                     }
                 }
 
-                Glide.with(mainIv.context).load(imageUrl?.removeSuffix("_cover"))
+                Glide.with(mainIv.context).load(imageUrl?.removeSuffix(URL_SUFFIX_COVER))
                     .addDrawableListener(onSuccess = { drawable, _ ->
                         val lastStart = mainIv.getTag(CoreR.id.glide_helper_time_start) as Long
                         if (lastStart <= featureStart) {
@@ -356,7 +367,7 @@ object UiHelper {
                         }
                     }).into(mainIv)
             }, onFailure = {
-                val fullLink = imageUrl?.removeSuffix("_cover")
+                val fullLink = imageUrl?.removeSuffix(URL_SUFFIX_COVER)
                 if (fullLink != imageUrl) {
                     bgIv.post {
                         if (!fullLink.equals(imageUrl)) loadPics(mainIv, bgIv, fullLink, onSuccess)
@@ -420,11 +431,11 @@ object UiHelper {
         actionUp: () -> Unit,
         generalAdditional: (() -> Unit)? = null
     ) {
-        var downX = 0f
-        var upX = 0f
-        var downY = 0f
-        var upY = 0f
-        val swipe_min_distance = 40f
+        var downX = ZERO_FLOAT
+        var upX = ZERO_FLOAT
+        var downY = ZERO_FLOAT
+        var upY = ZERO_FLOAT
+        val swipeMinDistance = 40f
         var time = System.currentTimeMillis()
         setOnTouchListener { v, event ->
             generalAdditional?.invoke()
@@ -443,7 +454,7 @@ object UiHelper {
 
                     val deltaX: Float = downX - upX
                     val deltaY: Float = downY - upY
-                    if (deltaY < 0 && abs(deltaY) > swipe_min_distance) {
+                    if (deltaY < ZERO && abs(deltaY) > swipeMinDistance) {
                         actionSwipeDown()
                         return@setOnTouchListener true
                     }
@@ -467,7 +478,7 @@ object UiHelper {
 
                     val deltaX: Float = downX - upX
                     val deltaY: Float = downY - upY
-                    if (deltaY < 0 && abs(deltaY) > swipe_min_distance) {
+                    if (deltaY < ZERO && abs(deltaY) > swipeMinDistance) {
                         actionSwipeDown()
                         return@setOnTouchListener true
                     }
@@ -496,8 +507,8 @@ object UiHelper {
             val currentString: String = text.substring(from)
             val tagPos: Int = currentString.indexOf("#")
             run cycle@{
-                if (tagPos != -1) {
-                    var currentPointer = tagPos + 1
+                if (tagPos != NOT_FOUND) {
+                    var currentPointer = tagPos + ONE
                     while (currentPointer < currentString.length && currentString[currentPointer] != ' ' && currentString[currentPointer] != '\t' && currentString[currentPointer] != '\n' && currentString[currentPointer] != '#') {
                         currentPointer++
                     }
@@ -511,7 +522,7 @@ object UiHelper {
             { // только тут мы задаем цвет. Логика - идем с начала строки -находим хештег, обрезаем строку от первого хештега - идем дальше до конца
                 var rtn: SpannableString = SpannableString(it)
                 run cycle@{
-                    var leftPtr = 0
+                    var leftPtr = ZERO
                     var forceBreak: Boolean = false
                     while (leftPtr < it.length && !forceBreak) {
                         val hashtag = findHashTag(it, leftPtr)
@@ -636,7 +647,7 @@ object UiHelper {
                     span.setSpan(
                         TouchableSpan(
                             normalTextColor, pressedTextColor, pressedBackgroundColor
-                        ), it.first, it.second + 1, Spanned.SPAN_INCLUSIVE_INCLUSIVE
+                        ), it.first, it.second + ONE, Spanned.SPAN_INCLUSIVE_INCLUSIVE
                     )
                 }
             }
@@ -647,7 +658,7 @@ object UiHelper {
                     span.setSpan(
                         TouchableSpan(
                             normalTextColor, pressedTextColor, pressedBackgroundColor
-                        ), it.first, it.second + 1, Spanned.SPAN_INCLUSIVE_INCLUSIVE
+                        ), it.first, it.second + ONE, Spanned.SPAN_INCLUSIVE_INCLUSIVE
                     )
                 }
             }
@@ -660,12 +671,12 @@ object UiHelper {
                         setSpan(
                             TouchableSpan(
                                 normalTextColor, pressedTextColor, pressedBackgroundColor
-                            ), it.first, it.second + 1, Spanned.SPAN_INCLUSIVE_INCLUSIVE
+                            ), it.first, it.second + ONE, Spanned.SPAN_INCLUSIVE_INCLUSIVE
                         )
                         setSpan(
                             UnderlineSpan(),
                             it.first,
-                            it.second + 1,
+                            it.second + ONE,
                             Spanned.SPAN_INCLUSIVE_INCLUSIVE
                         )
                     }
@@ -700,7 +711,7 @@ object UiHelper {
         val resultList = toMutableList()
         return resultList.map { indexes ->
             var newEndIndex = indexes.second
-            val rawSubsequence = builder.subSequence(indexes.first, indexes.second + 1)
+            val rawSubsequence = builder.subSequence(indexes.first, indexes.second + ONE)
             if (rawSubsequence.endsWith(COMMA)) {
 
                 while (builder[newEndIndex].toString() == COMMA) {
@@ -712,16 +723,16 @@ object UiHelper {
     }
 
     private fun TextView.getVisibleText(): CharSequence {
-        val lastLine = if (maxLines < 1 || maxLines > lineCount) lineCount
+        val lastLine = if (maxLines < ONE || maxLines > lineCount) lineCount
         else maxLines
 
         return if (ellipsize != null && ellipsize == TextUtils.TruncateAt.END) {
-            val ellCount = layout.getEllipsisCount(lastLine - 1)
-            if (ellCount > 0 && length() > ellCount) text.subSequence(0, text.length - ellCount)
+            val ellCount = layout.getEllipsisCount(lastLine - ONE)
+            if (ellCount > ZERO && length() > ellCount) text.subSequence(ZERO, text.length - ellCount)
             else text
         } else {
-            val end = layout.getLineEnd(lastLine - 1)
-            text.subSequence(0, end)
+            val end = layout.getLineEnd(lastLine - ONE)
+            text.subSequence(ZERO, end)
         }
     }
 
@@ -732,9 +743,9 @@ object UiHelper {
                 return drawable.bitmap
             }
         }
-        val bitmap: Bitmap = if (drawable.intrinsicWidth <= 0 || drawable.intrinsicHeight <= 0) {
+        val bitmap: Bitmap = if (drawable.intrinsicWidth <= ZERO || drawable.intrinsicHeight <= ZERO) {
             Bitmap.createBitmap(
-                1, 1, Bitmap.Config.ARGB_8888
+                ONE, ONE, Bitmap.Config.ARGB_8888
             ) // Single color bitmap will be created of 1x1 pixel
         } else {
             Bitmap.createBitmap(
@@ -742,7 +753,7 @@ object UiHelper {
             )
         }
         val canvas = Canvas(bitmap)
-        drawable.setBounds(0, 0, canvas.width, canvas.height)
+        drawable.setBounds(ZERO, ZERO, canvas.width, canvas.height)
         drawable.draw(canvas)
         return bitmap
     }
@@ -767,8 +778,8 @@ object UiHelper {
 
     @ColorInt
     fun Bitmap.getDominantColor(): Int {
-        val newBitmap = Bitmap.createScaledBitmap(this, 1, 1, true)
-        val color = newBitmap.getPixel(0, 0)
+        val newBitmap = Bitmap.createScaledBitmap(this, ONE, ONE, true)
+        val color = newBitmap.getPixel(ZERO, ZERO)
         newBitmap.recycle()
         return color
     }
@@ -804,7 +815,7 @@ object UiHelper {
 
     @ColorInt
     fun ImageView.getDominantColor(): Int {
-        val bitmapSource = (drawable as? BitmapDrawable)?.bitmap ?: drawable.toBitmap(1, 1)
+        val bitmapSource = (drawable as? BitmapDrawable)?.bitmap ?: drawable.toBitmap(ONE, ONE)
 
         return bitmapSource.getDominantColor()
     }
@@ -873,7 +884,7 @@ object UiHelper {
     }
 
     fun View.startAnimateAlphaInvis(duration: Long) {
-        val animator = ValueAnimator.ofFloat(1f, 0f)
+        val animator = ValueAnimator.ofFloat(ONE_FLOAT, ZERO_FLOAT)
         animator.duration = duration
         animator.addUpdateListener { valueAnimator ->
             val animatedValue = valueAnimator.animatedValue as Float
@@ -883,12 +894,12 @@ object UiHelper {
     }
 
     fun View.startAnimateAlphaVis(duration: Long, breakConditions: () -> Boolean = { false }) {
-        val animator = ValueAnimator.ofFloat(0f, 1f)
+        val animator = ValueAnimator.ofFloat(ZERO_FLOAT, ONE_FLOAT)
         animator.duration = duration
         animator.addUpdateListener { valueAnimator ->
             val animatedValue = valueAnimator.animatedValue as Float
 
-            if (animatedValue != 0F && breakConditions()) animator.cancel()
+            if (animatedValue != ZERO_FLOAT && breakConditions()) animator.cancel()
             alpha = animatedValue
         }
         animator.start()
@@ -921,12 +932,12 @@ object UiHelper {
                     ShareType.USER -> {
                         yandexMetrica.reportEvent(YandexMetricaConsts.SHARE_PROFILE)
                         getString(
-                            CoreR.string.share_intent_text_user, "$BASE_URL_USER$itemId"
+                            CoreR.string.share_intent_text_user, "$BASE_URL$itemId"
                         )
                     }
                 }
             )
-            type = "text/plain"
+            type = MIMETYPE_TEXT_PLAIN
         }
 
         if (intent.resolveActivity(packageManager) != null) {
@@ -939,7 +950,7 @@ object UiHelper {
     }
 
     fun ImageView.setBadgeImg(count: Int) {
-        if (count > 0) {
+        if (count > ZERO) {
             setImageResource(CoreR.drawable.ic_notifications)
         } else setImageResource(CoreR.drawable.ic_empty_notification)
     }
@@ -968,7 +979,7 @@ object UiHelper {
         matrix.postRotate(tvContainer.rotation)
         matrix.postScale(tvContainer.scaleX, tvContainer.scaleY)
         return Bitmap.createBitmap(
-            bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true
+            bitmap, ZERO, ZERO, bitmap.width, bitmap.height, matrix, true
         )
     }
 
@@ -1031,7 +1042,7 @@ object UiHelper {
             ).attach()
         }
         this.clearOnTabSelectedListeners()
-        this.isVisible = data.count() > 1
+        this.isVisible = data.count() > ONE
         if (prevSelected <= data.size) this.selectTab(this.getTabAt(prevSelected))
     }
 
@@ -1040,7 +1051,7 @@ object UiHelper {
         //create span builder and replaces current text with it
         text = SpannableStringBuilder.valueOf(text).apply {
             //search for all URL spans and replace all spans with our own clickable spans
-            getSpans(0, length, URLSpan::class.java).forEach {
+            getSpans(ZERO, length, URLSpan::class.java).forEach {
                 //add new clickable span at the same position
                 setSpan(
                     object : ClickableSpan() {
