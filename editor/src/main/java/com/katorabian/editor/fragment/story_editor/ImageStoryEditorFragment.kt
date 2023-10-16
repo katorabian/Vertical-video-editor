@@ -4,19 +4,19 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.graphics.*
-import android.media.ExifInterface
+import androidx.exifinterface.media.ExifInterface
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import androidx.annotation.Keep
 import androidx.annotation.RequiresPermission
 import androidx.core.net.toUri
 import androidx.core.view.children
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.fragment.findNavController
 import com.katorabian.editor.common.extensions.collectResultNavigation
 import com.katorabian.editor.common.extensions.showToast
@@ -24,12 +24,11 @@ import com.katorabian.editor.common.utils.hideSoftKeyboard
 import com.katorabian.editor.core.helpers.BitmapHelper.rotate
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
-import com.katorabian.editor.core.interfaces.CreaterPost
 import com.katorabian.editor.core.presentation.UiHelper.advVisible
 import com.katorabian.editor.core.presentation.UiHelper.getDominantColorByUri
+import com.katorabian.editor.core.presentation.activity_viewmodels.UserPostsViewModel
 import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStoragePermission
-import com.katorabian.editor.model.model.PhotoMedia
 import com.katorabian.editor.R
 import com.katorabian.editor.databinding.FragmentImageStoryEditorBinding
 import com.katorabian.photoeditor.PhotoEditorView
@@ -40,14 +39,16 @@ import com.katorabian.editor.helper.drawWithWidget
 import com.katorabian.editor.helper.drawWithoutWidget
 import com.katorabian.editor.helper.toFile
 import com.katorabian.editor.core.helpers.toHexString
+import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.io.File
 import com.katorabian.editor.core.R as CoreR
 
 
 class ImageStoryEditorFragment : Fragment() {
-    private val imageUri: String? get() = arguments?.getString("imageUri")
+    private val imageUri: String? get() = arguments?.getString(IMAGE_URI_KEY)
     private val viewModel by viewModel<StoryEditorViewModel>()
+    private val postViewModel by activityViewModel<UserPostsViewModel>()
 
     private var _binding: FragmentImageStoryEditorBinding? = null
     private val binding get() = checkNotNull(_binding)
@@ -114,7 +115,8 @@ class ImageStoryEditorFragment : Fragment() {
                             imageEditorHelper?.setPhotoEditorBackground(bitmapBackground)
                             val bitmap = decodeBitmapFile(file) ?: return@post
                             imageEditorHelper?.addImageSticker(bitmap)
-                        } ?: showMessageAndGoBack(getString(CoreR.string.failed_to_access_media_file))
+                        }
+                            ?: showMessageAndGoBack(getString(CoreR.string.failed_to_access_media_file))
 //                        imageEditorHelper?.addTextView()
                     }
                 }
@@ -177,15 +179,15 @@ class ImageStoryEditorFragment : Fragment() {
         photoEditorView.drawWithWidget(bitmapCover, paint)
         val fileCover = bitmapCover.toFile(context ?: return, "coverResult.png")
 
-        (activity as? CreaterPost)?.apply {
-            if (saveToStorage) saveToStorage(fileCover.absolutePath)
-            createStory(
-                file.absolutePath,
-                metafile?.absolutePath,
-                setUserTags?.toList(),
-                friends
-            )
-        }
+        postViewModel.createStory(
+            path = file.absolutePath,
+            metaPath = metafile?.absolutePath,
+            userIds = setUserTags?.toList(),
+            friends = friends,
+            fullBitmapPath = fileCover.absolutePath.takeIf {
+                saveToStorage
+            }
+        )
 
         showToast(CoreR.string.waiting_information_story_part1)
         showToast(CoreR.string.waiting_information_story_part2)
@@ -220,6 +222,11 @@ class ImageStoryEditorFragment : Fragment() {
     override fun onDetach() {
         super.onDetach()
         imageEditorHelper = null
+    }
+
+    companion object {
+        @Keep
+        private const val IMAGE_URI_KEY = "imageUri"
     }
 }
 

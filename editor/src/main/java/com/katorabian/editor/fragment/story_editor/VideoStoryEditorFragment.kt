@@ -24,6 +24,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageView
+import androidx.annotation.Keep
 import androidx.core.view.children
 import androidx.core.view.postDelayed
 import androidx.core.view.updateLayoutParams
@@ -68,9 +69,9 @@ import java.util.Locale
 import com.katorabian.editor.core.R as CoreR
 
 class VideoStoryEditorFragment : Fragment() {
-    private val videoUri: String? get() = arguments?.getString("videoUri")
-    private val fromCamera: Boolean get() = arguments?.getBoolean("fromCamera")?: false
-    private val videoExt: String? get() = arguments?.getString("videoExt")
+    private val videoUri: String? get() = arguments?.getString(VIDEO_URI_KEY)
+    private val fromCamera: Boolean get() = arguments?.getBoolean(FROM_CAMERA_KEY)?: false
+    private val videoExt: String? get() = arguments?.getString(VIDEO_EXT_KEY)
 
     private val viewModel by viewModel<StoryEditorViewModel>()
     private var _binding: FragmentVideoStoryEditorBinding? = null
@@ -496,6 +497,13 @@ class VideoStoryEditorFragment : Fragment() {
     }
 
     companion object {
+        @Keep
         private const val STORY_EDITOR_VIDEO_SOURCE_NAME = "story_editor_video_source"
+        @Keep
+        private const val VIDEO_URI_KEY = "videoUri"
+        @Keep
+        private const val FROM_CAMERA_KEY = "fromCamera"
+        @Keep
+        private const val VIDEO_EXT_KEY = "videoExt"
     }
 }

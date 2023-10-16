@@ -12,7 +12,7 @@ import com.katorabian.editor.databinding.FragmentMetaLocationSelectorBinding
 import kotlinx.parcelize.Parcelize
 
 class MetaLocationSelectorFragment : DialogFragment() {
-    val address get() = arguments?.getString("address").toString()
+    val address get() = arguments?.getString(ADDRESS_KEY).toString()
 
     private var _binding: FragmentMetaLocationSelectorBinding? = null
     private val binding get() = checkNotNull(_binding)
@@ -95,6 +95,11 @@ class MetaLocationSelectorFragment : DialogFragment() {
         super.onDestroy()
         saveResultCurrentNavigation(result)
         _binding = null
+    }
+
+    companion object {
+        @Keep
+        private const val ADDRESS_KEY = "address"
     }
 }
 
