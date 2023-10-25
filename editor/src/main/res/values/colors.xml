@@ -2,8 +2,11 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="black_transparency">#00000033</color>
     <color name="transparentWhite">#7DFFFFFF</color>
+    <color name="transparentWhite2">#DDFFFFFF</color>
     <color name="green">#46EE7A</color>
+    <color name="green2">#60D17D</color>
     <color name="dark_theme_text_color">#FFFFFF</color>
     <color name="dark_theme_text_hint_color">#4E7382</color>
     <color name="light_theme_text_color">#3C3C3C</color>
@@ -11,10 +14,13 @@
     <color name="custom_theme_text_color">#FFFFFF</color>
     <color name="custom_theme_text_hint_color">#B3FFFFFF</color>
     <color name="divider">#E9E9E9</color>
+    <color name="separator">#667F7F7F</color>
     <color name="transparent_accent">#1AADADAD</color>
+    <color name="ic_notification_general">#7D50FF</color>
 
     <!-- Story Editor -->
-    <color name="se_color_picker_0">@color/transparent</color> <!--create drawable like transparent mosaic-->
+    <color name="se_color_picker_0">@color/transparent
+    </color> <!--create drawable like transparent mosaic-->
     <color name="se_color_picker_1">@color/white</color>
     <color name="se_color_picker_2">@color/black</color>
     <color name="se_color_picker_3">#5395E9</color>
@@ -96,23 +102,33 @@
 
     <!-- Edit User Fragment -->
     <color name="background_photo_default">#031921</color>
+    <color name="background_photo_default_light">#E2E2E2</color>
 
     <!-- Nav Home -->
     <color name="announce_background_dark">#0B4054</color>
     <color name="announce_background_light">#0DFFFFFF</color>
     <color name="announce_background_custom">#0DFFFFFF</color>
+    <color name="announce_category_color">#46EE7A</color>
 
     <!-- Messenger -->
+    <color name="chat_clip_media_background">#174A5F</color>
     <color name="their_message_time_dark">#ADADAD</color>
     <color name="your_message_time_dark">#DBDBDB</color>
     <color name="your_message_bg_dark">#2A5CA7</color>
     <color name="others_message_bg_dark">#174A5F</color>
     <color name="location_dark">#3488D5</color>
-    <color name="link_background">#093343</color>
 
-    <!-- Unmarked -->
+    <!-- Popup Theme -->
+    <color name="popup_background_themed_dark">#0B4054</color>
+    <color name="popup_background_themed_light">#F5F5F5</color>
+
+    <!-- Popup Theme -->
+    <color name="cv_slightly_contrast_background_dark">#0B4054</color>
+    <color name="cv_slightly_contrast_background_light">#FFFFFF</color>
+
     <!-- announce card -->
     <color name="announce_category">#DD3FBB</color>
+    <color name="announceTimeLineBgDark">#094054</color>
 
     <!--Hashtags-->
     <color name="hashtag_color">#3488D5</color>
@@ -124,18 +140,37 @@
     <color name="colorBottomDialogDefaultButton">#3983f1</color>
 
     <color name="announceBottomPanel">#093E52</color>
-    <color name="announceTimeLineBgDark">#094054</color>
 
     <color name="bg_coming_soon">#BB12485E</color>
 
     <color name="location_black">#062A38</color>
     <color name="location_white">#FF2222</color>
 
-    <!--For Theme Auth -->
+    <!--For Theme Auth V1 -->
     <color name="dark_purple">#0C0C0C</color>
+    <color name="app_purple">#410055</color>
     <color name="edit_underground">#80FFFFFF</color>
     <color name="edit_underground_error">#FF0000</color>
 
     <color name="main_purple">#FF976FFE</color>
+    <color name="white_translucent">#88FFFFFF</color>
 
+    <color name="app_color_f6">#f6f6f6</color>
+
+    <color name="ucrop_color_default_dimmed">#8c000000</color>
+    <color name="lightGray">#C4C4C4</color>
+    <color name="subActionColorDarkTheme">#80FFFFFF</color>
+    <color name="subActionColorLightTheme">#997F7F7F</color>
+    <color name="gradientStartPink">#A520BE</color>
+
+    <color name="whiteFade10">#1AFFFFFF</color>
+    <color name="blackFade10">#1A444444</color>
+    <color name="light_blue_400">#FF29B6F6</color>
+    <color name="light_blue_600">#FF039BE5</color>
+    <color name="gray_400">#FFBDBDBD</color>
+    <color name="gray_600">#FF757575</color>
+
+    <color name="gray_30">#4DEBEBF5</color>
+    <color name="grey_888888">#888888</color>
+    <color name="lavender">#D8CAFF</color>
 </resources>
