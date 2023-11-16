@@ -313,7 +313,9 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
                 .append(C_COLOR_SPACE_FORMAT).append(' ')
                 .append(C_FRAMERATE_LIMIT).append(' ')
                 /** SOUND */
-                .append(if (!audioFlag) C_MUTE else EMPTY_STRING)
+                .also {
+                    if (!audioFlag) it.append(C_MUTE).append(' ')
+                }
                 .append(C_VIDEO_FILTER).append(' ')
                 .append(C_SAVE_LENGTH).append(',')
                 /** CROP CAMERA RATIO */
@@ -574,7 +576,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         private const val C_SAVE_LENGTH = "setpts=PTS"
         private const val C_CLEAR_TIMESTAMPTS = "setpts=PTS-STARTPTS" //need to avoid video-track freezing
         private const val C_SCALE = "scale="
-        private const val C_MUTE = " -an"
+        private const val C_MUTE = "-an"
         private const val C_PAD = "pad="
         private const val C_COLOR = "color="
         private const val C_COLOR_SHORT = "c="
