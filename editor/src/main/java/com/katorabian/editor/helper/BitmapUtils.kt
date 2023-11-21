@@ -56,7 +56,7 @@ fun PhotoEditorView.drawWithWidget(bitmap: Bitmap, paint: Paint) {
     }.forEach { it.drawOn(canvas, paint) }
 }
 
-fun Bitmap.toFile(context: Context, fileName: String): File {
+public fun Bitmap.toFile(context: Context, fileName: String): File {
     val file = File(context.filesDir?.path + SUFFIX_TEMP, fileName).apply {
         parentFile?.mkdirs()
         deleteOnExit()
