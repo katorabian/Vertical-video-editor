@@ -20,6 +20,10 @@ import com.katorabian.editor.common.extensions.collectResultNavigation
 import com.katorabian.editor.common.extensions.collectUiState
 import com.katorabian.editor.common.extensions.popBackStack
 import com.katorabian.editor.common.extensions.showToast
+import com.katorabian.base.DOT
+import com.katorabian.base.IMAGE_EXT
+import com.katorabian.base.VIDEO_EXT
+import com.katorabian.editor.core.helpers.PathUtil
 import com.katorabian.photoeditor.player.PlayerManagerForPreviewLocal
 import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions
@@ -76,6 +80,22 @@ class FileSelectionFragment : Fragment() {
     }
 
     private fun onItemClick(mediaContent: ItemFileSelectionUi) {
+        val contentExt = mediaContent.mediaContent?.let define@{ media ->
+            val mimeType = media.mimeType.takeIf { it.isNotEmpty() }
+                ?: context?.let { ctx -> PathUtil.extractMimeType(ctx, media.uri) }
+
+            val ext = mimeType?.let {
+                PathUtil.extensionFromMimeType(mimeType)
+            } ?: media.name.substringAfterLast(DOT)
+
+            return@define ext
+        }
+
+        if (contentExt !in VIDEO_EXT && contentExt !in IMAGE_EXT) {
+            showToast(CoreR.string.unsupported_media_format)
+            return
+        }
+
         when (mediaContent.mediaContent) {
             null -> {
                 popBackStack()

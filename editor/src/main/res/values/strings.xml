@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="comma" translatable="false">,\u0020</string>
     <string name="skip">Skip</string>
     <string name="next">Continue</string>
     <string name="clear">clear</string>
@@ -12,6 +13,7 @@
     <string name="channel_id_story" translatable="false">Истории</string>
     <string name="channel_id_comment" translatable="false">Комментарии</string>
     <!-- Time Elapsed -->
+
     <plurals name="years">
         <item quantity="zero">less than a year ago</item>
         <item quantity="one">%d year ago</item>
@@ -20,6 +22,7 @@
         <item quantity="many">%d years ago</item>
         <item quantity="other">%d years ago</item>
     </plurals>
+
     <plurals name="months">
         <item quantity="zero">less than a month ago</item>
         <item quantity="one">%d month ago</item>
@@ -28,47 +31,68 @@
         <item quantity="many">%d months ago</item>
         <item quantity="other">%d months ago</item>
     </plurals>
-    <plurals name="days">
-        <item quantity="zero">less than a day ago</item>
-        <item quantity="one">%d day ago</item>
-        <item quantity="two">%d days ago</item>
-        <item quantity="few">%d days ago</item>
-        <item quantity="many">%d days ago</item>
-        <item quantity="other">%d days ago</item>
-    </plurals>
-    <plurals name="hours">
-        <item quantity="zero">less than a hour ago</item>
-        <item quantity="one">%d hour ago</item>
-        <item quantity="two">%d hours ago</item>
-        <item quantity="few">%d hours ago</item>
-        <item quantity="many">%d hours ago</item>
-        <item quantity="other">%d hours ago</item>
-    </plurals>
-    <plurals name="minutes">
-        <item quantity="zero">less than a minute ago</item>
-        <item quantity="one">%d minute ago</item>
-        <item quantity="two">%d minutes ago</item>
-        <item quantity="few">%d minutes ago</item>
-        <item quantity="many">%d minutes ago</item>
-        <item quantity="other">%d minutes ago</item>
-    </plurals>
-    <plurals name="seconds">
-        <item quantity="zero">just now</item>
-        <item quantity="one">%d second ago</item>
-        <item quantity="two">%d seconds ago</item>
-        <item quantity="few">%d seconds ago</item>
-        <item quantity="many">%d seconds ago</item>
-        <item quantity="other">%d seconds ago</item>
-    </plurals>
+   <plurals name="days">
+       <item quantity="zero">less than a day ago</item>
+       <item quantity="one">%d day ago</item>
+       <item quantity="two">%d days ago</item>
+       <item quantity="few">%d days ago</item>
+       <item quantity="many">%d days ago</item>
+       <item quantity="other">%d days ago</item>
+   </plurals>
+   <plurals name="hours">
+       <item quantity="zero">less than a hour ago</item>
+       <item quantity="one">%d hour ago</item>
+       <item quantity="two">%d hours ago</item>
+       <item quantity="few">%d hours ago</item>
+       <item quantity="many">%d hours ago</item>
+       <item quantity="other">%d hours ago</item>
+   </plurals>
+   <plurals name="minutes">
+       <item quantity="zero">less than a minute ago</item>
+       <item quantity="one">%d minute ago</item>
+       <item quantity="two">%d minutes ago</item>
+       <item quantity="few">%d minutes ago</item>
+       <item quantity="many">%d minutes ago</item>
+       <item quantity="other">%d minutes ago</item>
+   </plurals>
+   <plurals name="seconds">
+       <item quantity="zero">just now</item>
+       <item quantity="one">%d second ago</item>
+       <item quantity="two">%d seconds ago</item>
+       <item quantity="few">%d seconds ago</item>
+       <item quantity="many">%d seconds ago</item>
+       <item quantity="other">%d seconds ago</item>
+   </plurals>
     <string name="just_now">just now</string>
+    <plurals name="was_online_days_ago">
+        <item quantity="one">was online %d day ago</item>
+        <item quantity="few">was online %d days ago</item>
+        <item quantity="many">was online %d days ago</item>
+        <item quantity="other">was online less than a day ago</item>
+    </plurals>
+    <plurals name="was_online_hours_ago">
+        <item quantity="one">was online %d hour ago</item>
+        <item quantity="few">was online %d hours ago</item>
+        <item quantity="many">was online %d hours ago</item>
+        <item quantity="other">was online less than an hour ago</item>
+    </plurals>
+    <plurals name="was_online_minutes_ago">
+        <item quantity="one">was online %d a minute ago</item>
+        <item quantity="few">was online %d minutes ago</item>
+        <item quantity="many">was online %d minutes ago</item>
+        <item quantity="other">was online less than a minute ago</item>
+    </plurals>
+    <string name="was_online_just_now">was online just now</string>
+    <string name="was_online_week_ago">was online 1 week ago</string>
+    <string name="was_online_args">was online %s</string>
 
     <string name="report_ty">Thank you for letting us know</string>
     <string name="report_close">Close</string>
 
     <string name="search">Search</string>
-    <string name="cancel">Cancel</string>
+    <string name="to_cancel">Cancel</string>
 
-    <string name="app_name" translatable="false">editor</string>
+    <string name="app_name" translatable="false">QR\'ME</string>
     <string name="logo_name" translatable="false">QR\'me</string>
     <string name="online" translatable="false">online</string>
     <string name="default_notification_channel_id" translatable="false">Default channel</string>
@@ -142,10 +166,6 @@
     <string name="change_profile_picture">Change profile picture</string>
     <string name="background_image">Background image</string>
     <string name="add_at_least_one_feedback_method">You must add at least one feedback method</string>
-    <string name="nav_home_label">Main</string>
-    <string name="nav_life_label" translatable="false">Life</string>
-    <string name="nav_post_label">Post</string>
-    <string name="nav_chat_label">Chat</string>
     <string name="create_new_dialog">Create new dialog</string>
     <string name="nav_profile_label">Profile</string>
     <string name="career">career</string>
@@ -155,11 +175,14 @@
     <string name="posts">Posts</string>
     <string name="location_sample">Novosibirskaya obl, Novosibirsk,</string>
     <string name="followers">Followers</string>
+    <string name="followers_arg">Followers %d</string>
     <string name="following">Following</string>
+    <string name="following_arg">Following %d</string>
     <string name="follow_message">You are followed</string>
     <string name="unfollow_message">Follow canceled</string>
     <string name="follow_request_message">Cancel request</string>
-    <string name="requested">Requested</string>
+    <string name="requested">Запрошено</string>
+    <!--    <string name="requested">Requested</string>-->
     <string name="settings">Settings</string>
     <string name="calendar">Calendar</string>
     <string name="qr_announce">Announce</string>
@@ -191,6 +214,8 @@
     <string name="you">you</string>
     <string name="your_story">Your story</string>
     <string name="more">More</string>
+    <string name="expand">Expand</string>
+    <string name="collapse">Collapse</string>
     <string name="report_a_violation">Report</string>
     <string name="repost">Repost</string>
     <string name="count_example" translatable="false">251</string>
@@ -198,9 +223,10 @@
     <string name="language">Language</string>
     <string name="closed_account">Closed account</string>
     <string name="remove_account">Delete account</string>
-    <string name="hidedStories">Скрытые истории</string>
-    <string name="blockAccounts">Заблокированные аккаунты</string>
-    <string name="disabledMessages">Запрет сообщений</string>
+    <string name="hidedStories">Hidden History</string>
+    <string name="blockAccounts">Blocked accounts</string>
+    <string name="disabledMessages">Blocked messages</string>
+    <string name="enabledMessages">Allow сообщения</string>
     <string name="contact_sync">Contact sync</string>
     <string name="data_transfer_from_instagram">Data transfer from Instagram</string>
     <string name="decor">Decor</string>
@@ -215,12 +241,15 @@
 
     <!-- Popup Post -->
     <string name="create">Create</string>
-    <string name="post">Post</string>
     <string name="story">Story</string>
     <string name="story_v2">Сторис</string>
+    <string name="event">Event</string>
+    <string name="post">Post</string>
     <string name="stories">Stories</string>
     <string name="announce">Announce</string>
-    <string name="bind_to_qr_post">Bind to QR-post</string>
+    <string name="stories_archive">Stories archive</string>
+    <string name="announce_archive">Announcement archive</string>
+    <string name="post_archive">Posts archive</string>
 
     <!-- Popup Report -->
     <string name="report">Report</string>
@@ -258,9 +287,11 @@
     <string name="photo_video">Photo/video</string>
 
     <!-- Search -->
-    <string name="already_following">Following</string>
+    <string name="already_following">Вы подписаны</string>
+    <!--    <string name="already_following">Following</string>-->
     <string name="no_content">No content</string>
     <string name="publishments">%s Publishments</string>
+    <string name="count_events_arg">%d Events</string>
 
     <!--Comments-->
     <string name="comments">Comments: %d</string>
@@ -268,10 +299,16 @@
 
     <!--Post Create-->
     <string name="new_publication">New publication</string>
+    <string name="hidden_publication">Hidden publication</string>
     <string name="description">Description</string>
     <string name="type_description">Type description</string>
     <string name="publish">Publish</string>
     <string name="location">Location</string>
+    <string name="n_of_m_arg" translatable="false">(%s/%s)</string>
+
+    <!--Post Edit-->
+    <string name="edit_post_publishments_count" translatable="false">Публикаций %d</string>
+    <string name="edit_post_location" translatable="false">Добавить местоположение</string>
 
     <!--InstaPicker-->
     <string name="picture_camera_roll">Gallery</string>
@@ -390,15 +427,26 @@
     </plurals>
 
     <!--Journal (actions) -->
-    <string name="action_undefined">unknown event</string>
-    <string name="action_like">liked your post</string>
-    <string name="action_follow">started following you</string>
-    <string name="action_comment">wrote a comment on the post:%s</string>
+    <string name="action_undefined">Unknown event</string>
+    <string name="action_like"><font color="#FFFFFF">Like</font> your post</string>
+    <string name="action_follow">Started following you</string>
+    <string name="action_comment">Wrote a comment on the post:%s</string>
+    <string name="action_comment_response">Replied to your comment:%s</string>
     <string name="action_follow_intent">Made a follow request</string>
-    <string name="action_follow_announce">joined the announce</string>
-    <string name="action_like_announce">liked your announce</string>
-    <string name="subscribe_in_response">Subscribe\nin response</string>
-    <string name="block_event">The post was blocked</string>
+    <string name="action_follow_announce">Put <font color="#FFFFFF">“Follow”</font> to your event</string>
+    <string name="action_like_announce">Put <font color="#FFFFFF">“Interested”</font> to your event</string>
+    <string name="action_referral_link" translatable="false">Зарегистировался(-ась) по вашей <font color="#FFFFFF">реферальной ссылке</font></string>
+    <string name="action_reaction_on_comment_arg">Reacted to your comment: </string>
+    <string name="action_reaction_on_message_arg">Left a reaction to the message</string>
+    <string name="subscribe_in_response">Подписаться</string>
+    <!--    <string name="subscribe_in_response">Subscribe</string>-->
+    <string name="block_event">Post blocked</string>
+    <string name="action_group_like" translatable="false">И другие %s поставили <font color="#FFFFFF">“Нравится”</font> на публикацию</string>
+    <string name="action_group_follow" translatable="false">И другие %s <font color="#FFFFFF">“Подписались”</font> на вас</string>
+    <string name="action_group_like_announce" translatable="false">И другие %s <font color="#FFFFFF">“Интересуются”</font> вашим мероприятием</string>
+    <string name="action_group_follow_announce" translatable="false">И другие %s <font color="#FFFFFF">“Пойдут”</font> на ваше мероприятие</string>
+    <string name="action_group_reaction_on_comment" translatable="false">И другие %s <font color="#FFFFFF">“Отреагировали”</font> на ваш комментарий</string>
+    <string name="action_group_referral_link" translatable="false">И другие %s <font color="#FFFFFF">“Реферальные регистрации”</font></string>
 
     <!--search History-->
     <string name="clear_history">Clear</string>
@@ -513,40 +561,38 @@
     <string name="faq_text_question_thirteen"> To share the announcement, you need to open it and click on “share”, located in the upper right corner (represented as an arrow pointing to the right). After clicking, you can choose the method by which you want to share the announcement. </string>
     <string name="faq_title_question_fourteen"> 14. How do I post a story? </string>
     <string name="faq_text_question_fourteen"> In order to publish a story, you need to click on "+" from the "Profile" or "Home" section. Next, select “History”, as a result of which you will be taken to the photo/video selection window from the gallery. You can also switch to the phone\'s camera using the corresponding button at the bottom of the screen.\nPlease note that the application needs to be given access to your gallery and phone camera.\nFor your convenience, access to your phone\'s albums has been implemented.\nAfter selecting a photo and clicking on “next”, which is located in the upper right corner, you can edit the photo/video using the built-in editor. After editing is complete, click on “Publish". Your story is now visible to your friends. </string>
-    <string name="faq_title_question_fifteen"> 15. How do I change the theme in the app? </string>
-    <string name="faq_text_question_fifteen"> In order to change the theme in the application, you need to go to the settings from the “Profile" section. The settings section is located in the upper right corner of the profile and is presented in the form of a hexagon.\nIn the settings section in the design column, you can choose a theme that you like. </string>
-    <string name="faq_title_question_sixteen"> 16. How do I delete an account that I have lost access to?</string>
-    <string name="faq_text_question_sixteen"> If it was not possible to restore access to the account, and you want to delete it from QR\'ME, you need to contact support at the email address helpdesk@localhost . The letter must provide proof that this account belongs to you, as well as indicate the reasons for the loss of access to this account. </string>
-    <string name="faq_title_question_seventeen"> 17. How do I find out what content is prohibited from being posted in QR\'ME? </string>
-    <string name="faq_text_question_seventeen"> To learn about the rules of using the social network, which contain a section on prohibited content, you need to familiarize yourself with the content of the user agreement, which is located at the link: helpdesk@localhost </string>
-    <string name="faq_title_question_eighteen"> 18. How do I ask a question to support? </string>
-    <string name="faq_text_question_eighteen"> You can contact support via telegram chat or by e-mail helpdesk@localhost\nIn order to get into the chat with support, you need to go to the settings from the “Profile" section. The "settings" section is located in the upper right corner of the profile and is presented in the form of a hexagon. Then click on “Chat with support". </string>
-    <string name="faq_title_question_nineteen"> 19. What is an announcement and what is it for? </string>
-    <string name="faq_text_question_nineteen"> QR\'ME has a special section “Announcements”, which allows you to make any event you hold popular or find an event that is interesting for you to attend.\nThe announcement is a published event, with all the information that is necessary to determine whether you are interested in the event or not. By subscribing to the announcement, you can track it in the calendar. The calendar is located in the “Profile" section.\nCreate announcements to make your events popular or just find a company for the evening. Do you want to go to the cinema and are you looking for company? Create an announcement. Do you want to gather a party and you need more people? Create an announcement!\nWhen creating each announcement, you can adjust the privacy settings depending on who you want to see at your event. </string>
-    <string name="faq_title_question_twenty"> 20. How do I delete chat messages or the entire chat?</string>
-    <string name="faq_text_question_twenty"> To delete an individual message in a chat, you need to tap and hold the specific message you want to delete. Next, in the menu that appears, click on “Delete”. The message is deleted from both you and your interlocutor.\nTo delete the entire chat, you need to swipe the chat you want to delete to the left in the “Messages” section. The chat is deleted from both you and your interlocutor. </string>
-    <string name="faq_title_question_twenty_one"> 21. Do I have an idea for development? How to convey it to the Administration?</string>
-    <string name="faq_text_question_twenty_one"> Write to support by email: helpdesk@localhost </string>
-    <string name="faq_title_question_twenty_two"> 22. How can I change my profile data?</string>
-    <string name="faq_text_question_twenty_two"> In order to change the profile data, you need to go to the “Profile" and click on “Edit". In this section, you can edit your last name and first name, your profile description, as well as change your profile photo and profile background. </string>
-    <string name="faq_title_question_twenty_three"> 23. How to delete your account?</string>
-    <string name="faq_text_question_twenty_three"> If you want to delete your account from QR\'ME, you need to contact support at the email address helpdesk@localhost </string>
-    <string name="faq_title_question_twenty_four"> 24. I found a bug. What to do? </string>
-    <string name="faq_text_question_twenty_four"> If you find a bug in QR\'ME, you can write about it in the chat support or contact support by email helpdesk@localhost . We will fix the error as soon as possible. </string>
-    <string name="faq_title_question_twenty_five"> 25. SMS / email is not sent to the mail during registration. </string>
-    <string name="faq_text_question_twenty_five"> If you do not receive an email with a confirmation code when registering your account, check the spam folder.\nIf the spam folder is empty, click on the “Send code again" button.\nIf the code has not arrived, contact the support service via a support chat or by writing an email to: helpdesk@localhost </string>
-    <string name="faq_title_question_twenty_six"> 26. How can I track the events I plan to participate in? </string>
-    <string name="faq_text_question_twenty_six"> For the convenience of tracking events that you have subscribed to, we have created a special calendar, which you can access through the profile section by clicking on the "calendar" in the upper left corner of the screen. Events are sorted as their dates approach. </string>
-    <string name="faq_title_question_twenty_seven"> 27. Will new features be added to the app?</string>
-    <string name="faq_text_question_twenty_seven"> Yes, we regularly release new updates constantly adding new functionality to the application. </string>
-    <string name="faq_title_question_twenty_eight"> 28. How do I delete the content/story/announcement that I posted?</string>
-    <string name="faq_text_question_twenty_eight"> If you want to delete a publication, story or announcement, you need to click on the three dots located in the upper right corner of the publication/story/announcement. Then click on “delete". </string>
-    <string name="faq_title_question_twenty_nine"> 29. I want to buy ads in QR\'ME.</string>
-    <string name="faq_text_question_twenty_nine"> Contact us by email: helpdesk@localhost </string>
-    <string name="faq_title_question_thirty"> 30. How do I crop a video when it is published?</string>
-    <string name="faq_text_question_thirty"> When publishing a video, after selecting it from the gallery, click on the “edit” icon, which is located on the thumbnail of the video. You are in the editor. Next, click on the “crop” button at the bottom of the screen. Then click on the thumbnail of the published video again.\nBy dragging the left and right ends of the tape, you crop the video. After the cropping is complete, click on the “Next" button. </string>
-    <string name="faq_title_question_thirty_one"> 31. I didn\'t find the answer to my question in this list. What to do?</string>
-    <string name="faq_text_question_thirty_one"> Contact the support service via live chat with support or by writing to the email address: helpdesk@localhost </string>
+    <string name="faq_title_question_fifteen"> 15. How do I delete an account that I have lost access to?</string>
+    <string name="faq_text_question_fifteen"> If it was not possible to restore access to the account, and you want to delete it from QR\'ME, you need to contact support at the email address helpdesk@localhost . The letter must provide proof that this account belongs to you, as well as indicate the reasons for the loss of access to this account. </string>
+    <string name="faq_title_question_sixteen"> 16. How do I find out what content is prohibited from being posted in QR\'ME? </string>
+    <string name="faq_text_question_sixteen"> To learn about the rules of using the social network, which contain a section on prohibited content, you need to familiarize yourself with the content of the user agreement, which is located at the link: helpdesk@localhost </string>
+    <string name="faq_title_question_seventeen"> 17. How do I ask a question to support? </string>
+    <string name="faq_text_question_seventeen"> You can contact support via telegram chat or by e-mail helpdesk@localhost\nIn order to get into the chat with support, you need to go to the settings from the “Profile" section. The "settings" section is located in the upper right corner of the profile and is presented in the form of a hexagon. Then click on “Chat with support". </string>
+    <string name="faq_title_question_eighteen"> 18. What is an announcement and what is it for? </string>
+    <string name="faq_text_question_eighteen"> QR\'ME has a special section “Announcements”, which allows you to make any event you hold popular or find an event that is interesting for you to attend.\nThe announcement is a published event, with all the information that is necessary to determine whether you are interested in the event or not. By subscribing to the announcement, you can track it in the calendar. The calendar is located in the “Profile" section.\nCreate announcements to make your events popular or just find a company for the evening. Do you want to go to the cinema and are you looking for company? Create an announcement. Do you want to gather a party and you need more people? Create an announcement!\nWhen creating each announcement, you can adjust the privacy settings depending on who you want to see at your event. </string>
+    <string name="faq_title_question_nineteen"> 19. How do I delete chat messages or the entire chat?</string>
+    <string name="faq_text_question_nineteen"> To delete an individual message in a chat, you need to tap and hold the specific message you want to delete. Next, in the menu that appears, click on “Delete”. The message is deleted from both you and your interlocutor.\nTo delete the entire chat, you need to swipe the chat you want to delete to the left in the “Messages” section. The chat is deleted from both you and your interlocutor. </string>
+    <string name="faq_title_question_twenty"> 20. Do I have an idea for development? How to convey it to the Administration?</string>
+    <string name="faq_text_question_twenty"> Write to support by email: helpdesk@localhost </string>
+    <string name="faq_title_question_twenty_one"> 21. How can I change my profile data?</string>
+    <string name="faq_text_question_twenty_one"> In order to change the profile data, you need to go to the “Profile" and click on “Edit". In this section, you can edit your last name and first name, your profile description, as well as change your profile photo and profile background. </string>
+    <string name="faq_title_question_twenty_two"> 22. How to delete your account?</string>
+    <string name="faq_text_question_twenty_two"> If you want to delete your account from QR\'ME, you need to contact support at the email address helpdesk@localhost </string>
+    <string name="faq_title_question_twenty_three"> 23. I found a bug. What to do? </string>
+    <string name="faq_text_question_twenty_three"> If you find a bug in QR\'ME, you can write about it in the chat support or contact support by email helpdesk@localhost . We will fix the error as soon as possible. </string>
+    <string name="faq_title_question_twenty_four"> 24. SMS / email is not sent to the mail during registration. </string>
+    <string name="faq_text_question_twenty_four"> If you do not receive an email with a confirmation code when registering your account, check the spam folder.\nIf the spam folder is empty, click on the “Send code again" button.\nIf the code has not arrived, contact the support service via a support chat or by writing an email to: helpdesk@localhost </string>
+    <string name="faq_title_question_twenty_five"> 25. How can I track the events I plan to participate in? </string>
+    <string name="faq_text_question_twenty_five"> For the convenience of tracking events that you have subscribed to, we have created a special calendar, which you can access through the profile section by clicking on the "calendar" in the upper left corner of the screen. Events are sorted as their dates approach. </string>
+    <string name="faq_title_question_twenty_six"> 26. Will new features be added to the app?</string>
+    <string name="faq_text_question_twenty_six"> Yes, we regularly release new updates constantly adding new functionality to the application. </string>
+    <string name="faq_title_question_twenty_seven"> 27. How do I delete the content/story/announcement that I posted?</string>
+    <string name="faq_text_question_twenty_seven"> If you want to delete a publication, story or announcement, you need to click on the three dots located in the upper right corner of the publication/story/announcement. Then click on “delete". </string>
+    <string name="faq_title_question_twenty_eight"> 28. I want to buy ads in QR\'ME.</string>
+    <string name="faq_text_question_twenty_eight"> Contact us by email: helpdesk@localhost </string>
+    <string name="faq_title_question_twenty_nine"> 29. How do I crop a video when it is published?</string>
+    <string name="faq_text_question_twenty_nine"> When publishing a video, after selecting it from the gallery, click on the “edit” icon, which is located on the thumbnail of the video. You are in the editor. Next, click on the “crop” button at the bottom of the screen. Then click on the thumbnail of the published video again.\nBy dragging the left and right ends of the tape, you crop the video. After the cropping is complete, click on the “Next" button. </string>
+    <string name="faq_title_question_thirty"> 30. I didn\'t find the answer to my question in this list. What to do?</string>
+    <string name="faq_text_question_thirty"> Contact the support service via live chat with support or by writing to the email address: helpdesk@localhost </string>
     <string name="error_create_announce">Not all data is filled in. The announcement has not been created</string>
 
     <!-- Maps -->
@@ -569,6 +615,7 @@
     <string name="views_arg">Views: %d</string>
     <string name="add_post_to_your_story">Add post to your story</string>
     <string name="action_follow_story_sticker">Follow</string>
+    <string name="unsupported_media_format">Unsupported media format</string>
 
     <!-- Sticker -->
     <string name="add_location">Add location</string>
@@ -594,6 +641,7 @@
 
     <string name="license_agreement">License Agreement</string>
     <string name="community_rules">Community Rules</string>
+    <string name="user_verification">User verification</string>
 
     <string name="error_license">Please accept the license agreement</string>
     <string name="error_rules">Please accept the community rules</string>
@@ -637,6 +685,8 @@
     <string name="video_compilation_canceled">Video compilation canceled</string>
     <string name="part_n_of_m">Part %d of %d</string>
     <string name="video_manufacturing_process">Video manufacturing process</string>
+    <string name="preparing">Preparing</string>
+    <string name="successfully_published">Successfully published</string>
 
     <string name="my_announces">My announces</string>
     <string name="retry_request">Retry request</string>
@@ -658,6 +708,7 @@
     <string name="sunglass" translatable="false">😎</string>
     <string name="sad" translatable="false">😔</string>
     <string name="go_stream">Go to Stream</string>
+    <string name="stream_link_missed">Stream link missed</string>
     <string name="message_send">The message has been sent</string>
     <string name="share_success">You have successfully shared the story</string>
     <string name="your_reaction_story">Your reaction to the story</string>
@@ -678,9 +729,34 @@
     <string name="close">Close</string>
     <string name="success_save">The data has been saved successfully!</string>
     <string name="please_wait">Another video story is being processed, please wait until the end and start again</string>
-    <string name="block_user">Block a user</string>
-    <string name="unblock_user">Разблокировать пользователя</string>
+
+    <!-- Block Requests -->
+    <string name="cancel">Cancel</string>
+    <!-- Block Account -->
     <string name="block_content">Block</string>
+    <string name="block_user">Block a user</string>
+    <string name="block_user_title">Are you sure you want to block this user?</string>
+    <string name="block_user_text">This user will not be able to send you private messages or view content on your page.</string>
+    <string name="unblock_user">Unblock user</string>
+    <string name="unblock_user_title">Do you really want to Unblock this user?</string>
+    <string name="unblock_user_text">This user will be able to send you private messages or view content on your page.</string>
+    <!-- Block Stories -->
+    <string name="block_stories_title_arg">Hide stories from <font color="#60D17D">@</font>%s?</string>
+    <string name="block_stories_text">The user can\'t see the photos and videos you added to your stories</string>
+    <string name="block_stories_accept">Hide stories</string>
+    <string name="block_stories_notification">User <font color="#60D17D">@</font>%s can now see your stories!</string>
+    <string name="unblock_stories_notification">Now user <font color="#60D17D">@</font>%s can see your stories!</string>
+    <!-- Block Messages -->
+    <string name="block_messages_title_arg">Prevent <font color="#60D17D">@</font>%s from sending messages?</string>
+    <string name="block_messages_text">This user will not be able to send you private messages</string>
+    <string name="block_messages_accept">Prohibit</string>
+    <string name="block_messages_notification"><font color="#60D17D">@</font>%s will no longer be able to send you private messages</string>
+    <string name="unblock_messages_title_arg">Allow messages to be sent to <font color="#60D17D">@</font>%s?</string>
+    <string name="unblock_messages_text">This user will be able to send you private messages</string>
+    <string name="unblock_messages_accept">Allow</string>
+    <string name="unblock_messages_notification">User <font color="#60D17D">@</font>%s can now send you private messages</string>
+
+
     <string name="report_user">Report a user</string>
     <string name="share_user">Share User Profile</string>
     <string name="select_photo">Select photo</string>
@@ -688,8 +764,11 @@
 
     <string name="qr_rename">Rename</string>
     <string name="qr_edit_photo">Edit photo</string>
+    <string name="qr_hand_over">Hand over</string>
     <string name="qr_detach_code">Detach QR-code</string>
+    <string name="qr_detach">Detach</string>
     <string name="qr_download_qr_code">Download QR-code</string>
+    <string name="qr_download">Download</string>
     <string name="edit_image">Edit image</string>
     <string name="message_success">The message has been sent</string>
     <string name="dialog_accept">Apply</string>
@@ -755,7 +834,7 @@
     <string name="auth_header_restore_title">Let\'s get your access back!</string>
     <string name="auth_header_sent_sms_title">Sent you an SMS</string>
     <string name="auth_header_come_up_title">It remains to come up with a new password</string>
-    <string name="auth_header_password_up_title">Left just a little bit</string>
+ <string name="auth_header_password_up_title">Create a password</string>
     <string name="auth_header_sent_gender_and_age">Left just a little bit</string>
     <string name="auth_enter_your_phone_number">Enter your phone number</string>
     <string name="auth_enter_your_nickname">Enter your nickname</string>
@@ -779,6 +858,7 @@
     <string name="auth_login_with_phone">Login with phone number</string>
     <string name="auth_incorrect_phone_or_nickname">Phone number or nickname entered incorrectly</string>
     <string name="auth_tag_nickname" translatable="false"><![CDATA[<font color="#FFFFFF">@%s</font>]]></string>
+    <string name="write_to_support">Write to support</string>
 
     <string name="video_capture_stopped">Video capture was stopped</string>
 
@@ -838,8 +918,6 @@
     <string name="info_myqr_bar_title">My QR Help</string>
     <string name="action_archive">Archive</string>
     <string name="mark_user">You have been marked</string>
-    <string name="reaction_on_comment_arg">%s leave reaction on your comment</string>
-    <string name="reaction_on_message_arg">%s leave reaction on your message</string>
     <plurals name="you_sent_count_of_media_arg">
         <item quantity="one">You have sent %d media file</item>
         <item quantity="two">You have sent %d media files</item>
@@ -876,6 +954,7 @@
     <string name="post_description_more">&#032;more</string>
     <string name="ellipsis" translatable="false">…</string>
 
+    <string name="story_storaged">A copy of the story saved in the Gallery</string>
     <string name="story_will_be_storaged">A copy of the story will be saved in the Gallery</string>
     <string name="story_wont_be_storaged">A copy of the story won\'t be saved in the Gallery</string>
 
@@ -963,7 +1042,7 @@
     <string name="error_hapanned">An error has occurred</string>
     <string name="retention_month_come">Came within a month</string>
     <string name="statistics">Statistics</string>
-    <string name="retention_statistics_description">This is the user\'s projected income\nat the end of the current month in rubles</string>
+    <string name="retention_statistics_description">This is the projected revenue of users based on the results of the current month in points. The payment is made to the first 50 participants.</string>
     <string name="retention_program">Retention program</string>
     <string name="join_variant_2">Join</string>
     <string name="retention_you_are_not_joined">You are not participating\nin the retention program yet</string>
@@ -996,11 +1075,14 @@
     <string name="comment_of_username_and_text_arg" formatted="true" translatable="false"><![CDATA[<font color="#FFFFFF"><b>%s</b></font>: <font color="#E3E3E3">%s</font>]]></string>
 
     <string name="name_event">Event name</string>
+    <string name="event_published">Event published</string>
     <string name="start_date_event">The beginning of the event</string>
     <string name="start_time_event">Start time</string>
     <string name="end_date_event">Completion date</string>
     <string name="end_time_event">Completion time</string>
     <string name="add_date_time_event">Add end date and time</string>
+    <string name="show_event_time_end">Display end date and time</string>
+    <string name="hide_event_time_end">Hide end date and time</string>
     <string name="who_see_event">Who can see him?</string>
     <string name="venue_event">Venue</string>
     <string name="hint_enter_address">Enter the address</string>
@@ -1054,19 +1136,117 @@
     <string name="event_button_interest">Interested</string>
     <string name="event_button_join">I\'ll go</string>
     <string name="item_event_join_and_interest_format_back_trouble">Will go %d</string>
+    <string name="item_event_join_and_interest_format">Interesting %d | Will go %d</string>
     <string name="event_item_date_format">from %s to %s</string>
 
     <string name="calendrar_title">Your events</string>
-    <string name="actions_journal_title">Activity</string>
-
+    <string name="actions_journal_title">Notifications</string>
+    <string name="actions_group_marks_like">Отметки “Нравится”</string>
+    <string name="actions_group_marks_join">Отметки “Пойду”</string>
+    <string name="actions_group_marks_interested">Отметки “Интересует”</string>
+    <string name="referral_registrations">Реферальные регистрации</string>
+    <string name="reactions_to_comment">Реакции на комментарий</string>
 
     <string name="journal_selection_group_today">Today</string>
     <string name="journal_selection_group_week">This week</string>
     <string name="journal_selection_group_month">This month</string>
     <string name="journal_selection_group_other">Later</string>
 
-    <string name="lang_russian">Russian</string>
-    <string name="lang_english">English</string>
+    <string name="lang_russian" translatable="false">Русский</string>
+    <string name="lang_english" translatable="false">English</string>
+
+    <!-- System Requirements Screen-->
+    <string name="sys_req_title">Let me get a little closer</string>
+    <string name="sys_req_desc">To get the most out of QR’ME, please provide the appropriate permissions:</string>
+    <string name="sys_req_contacts_title">Contacts access</string>
+    <string name="sys_req_contacts_text">To make it easier for you to add friends and acquaintances</string>
+    <string name="sys_req_notif_title">Notification access</string>
+    <string name="sys_req_notif_text">You will know about new followers, likes, comments and messages</string>
+    <string name="sys_req_location_title">Location access</string>
+    <string name="sys_req_location_text">We can find the best events near you</string>
 
 
+    <string name="publishments_count">publishments: %d</string>
+
+    <string name="participants">Participants</string>
+    <string name="interested_with_count">Interested %s</string>
+    <string name="will_go_with_count">Will go %s</string>
+
+    <string name="see_content">See the content</string>
+    <string name="bind_qr_code_title_post">Linking publication</string>
+    <string name="bind_qr_code_title_event">Linking event</string>
+    <string name="bind_qr_code_title_story">Linking stories</string>
+    <string name="qr_legal_information"><b>QR codes: why and for whom</b>\n\nQR codes help promote personal blogs, events or businesses. They make it easier to reach a wide audience both online and offline. \n\nIf the person who scans the code does not have a QR\'ME profile, it\'s okay. He or she will see your content on the web. \n\n<b>How to use QR codes</b>\n\nYou have 3 personal QR codes. Attach any content that you post inside QR\'ME to them. Codes are reusable: you can endlessly link new content to them. \n\nPrint your QR codes and transfer them to any physical media. Or buy ready-made merch with your QR. \n\n<b>QR merch</b>\n\nRight now you can buy hoodies, sweatshirts, t-shirts or sticker packs with your personal QR codes. Visit our flagship store on Ozon to see the available designs. \n\nIf you have a promo code for a discount, enter it on Ozon at checkout. \n\n<b>Do you have any questions?</b> \n\nWrite to the support chat in Telegram:\n@editor_help_desk. We\'ll try to help as soon as possible 💜</string>
+
+    <string name="share_post_format" translatable="false">https://localhost/post/%s</string>
+
+    <string name="sys_contacts_not">We will not be able to synchronize contacts:(</string>
+    <string name="sys_notification_not">We will not be able to work correctly with QR codes:(</string>
+    <string name="sys_location_not">We will not be able to work correctly with notifications:(</string>
+
+    <string name="sys_message">Give at least one permission!</string>
+    <string name="recent">Recent</string>
+    <string name="event_item_full_date_format">%s</string>
+    <string name="address_string_format">%s, %s</string>
+    <string name="no_stories_in_the_archive">There are no stories in the archive</string>
+    <string name="no_post_in_the_archive">There are no posts in the archive</string>
+    <string name="no_announce_in_the_archive">There are no announcements in the archive</string>
+    <string name="try_changing_location_filters_and_event_categories">Try changing the location, filters and event categories</string>
+    <string name="full_user_name" translatable="false">%s %s</string>
+    <string name="concat_with_space" translatable="false">%s %s</string>
+    <string name="actions_game_pin_code_title">Enter your PIN code</string>
+
+    <string name="publishing_as_action">Publishing post…</string>
+    <string name="uploading_as_action">Uploading content…</string>
+    <string name="waiting_for_backend_as_action">Handling content</string>
+    <string name="publishing_unsuccess">Publishing unsuccessful</string>
+    <string name="archive_failed">Archiving completed with an error</string>
+
+    <!-- User Verification Grade -->
+    <string name="verification_grade_verified">Verified user</string>
+    <string name="verification_grade_blogger">Blogger</string>
+    <string name="verification_grade_top_blogger">TOP Blogger</string>
+    <string name="verification_grade_celebrity">Celebrity</string>
+
+    <!--    validate User Nick-->
+    <string name="charecters_long">The nickname must support from 5 to 30 characters</string>
+    <string name="contain_cyrillic">The nickname must consist of lowercase Latin letters, numbers and the signs ‘.’ and ‘_’ and must not contain spaces</string>
+    <string name="special_characters">The user\'s nickname cannot contain special characters other than _ and .</string>
+    <string name="nickname_exists">A profile with the nickname \"%s\" already exists</string>
+    <string name="age_error_text" translatable="false">Возраст должен быть не менее 12 и не более 99 лет</string>
+
+    <string name="undefined_location">Location is not defined</string>
+
+    <string name="verification">Verification</string>
+    <string name="verification_error">Верификация не пройдена</string>
+    <string name="do_verification">Пройти верификацию</string>
+    <string name="verification_default_description">После верификации ваш аккаунт будет выделяться среди других и вы сможете участвовать в монетизации</string>
+    <string name="verification_fail_post_desc">Подать заявку можно при достижении 1 000 подписчиков. Если у вас большая аудитория, но вы только зарегистрировались, напишите нам на почту: Bloger@localhost</string>
+    <string name="verification_content_category">Категории контента</string>
+    <string name="verification_acc_type">Тип аккаунта</string>
+    <string name="upload_documents" translatable="false">Загрузите документы</string>
+    <string name="verification_upload_document_text" translatable="false">Эта информация необходима для проверки подлинности указанных данных. QR`ME надежно хранит и не передает данную информацию 3-им лицам.</string>
+    <string name="verification_upload_document_spread" translatable="false">Разворот главной страницы паспорта с фотографией и ФИО</string>
+    <string name="verification_upload_document_selfie" translatable="false">Ваше селфи с паспортом в руке</string>
+    <string name="verification_upload_document_long_text" translatable="false">Фон должен быть однотонный, светлый, без посторонних предметов, теней и бликов.  Все паспортные данные на фото должны быть  видимы и читаемы. Вес файла не должен превышать 30 МБ</string>
+    <string name="verification_acc_choice_type">Тип вашего аккаунта</string>
+    <string name="choice_acc_type_desc">Выберите тип, который наиболее соответствует вашей деятельности.</string>
+    <string name="choice_category">Какая категория лучше всего характеризует контент вашего аккаунта?</string>
+    <string name="choice_category_desc">Выберите до 3 категорий, чтобы ваш аккаунт было проще найти.</string>
+    <string name="verification_already_send">Вы уже отправили форму верификации на проверку или уже прошли верификацию</string>
+
+    <string name="can_be_interesting">Может быть интересно</string>
+    <string name="verification_in_review">Мы проверим ваши данные в ближайшее время.Как только все будет готово, мы пришлем вам сообщение.</string>
+    <string name="verification_done">Верификация завершена</string>
+
+    <string name="recommendation_technology">Применение рекоммендательных технологий</string>
+    <string name="unsubscribe">отписаться</string>
+    <string name="unsubscribe_capitalized">Отписаться</string>
+    <string name="senders_first_nike_name" translatable="false">%s,</string>
+    <string name="senders_second_nike_name" translatable="false">%s</string>
+
+ <string name="referral_info_link" translatable="false">чат-поддержку</string>
+
+ <string name="events_empty_holder">Пока нет мероприятий</string>
+ <string name="no_content_v2">No content</string>
 </resources>

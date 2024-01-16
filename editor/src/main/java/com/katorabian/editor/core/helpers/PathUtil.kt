@@ -17,10 +17,11 @@ import androidx.core.net.toFile
 import androidx.fragment.app.Fragment
 import com.katorabian.base.DOT
 import com.katorabian.base.NOT_FOUND
+import com.katorabian.base.ONE
 import com.katorabian.base.ZERO
 import com.katorabian.editor.core.SUFFIX_TEMP
 import com.katorabian.editor.core.presentation.helpers.IOUtils
-import com.katorabian.editor.core.utils.other.Logger.loge
+import com.katorabian.editor.core.utils.other.Logger.logd
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileNotFoundException
@@ -193,6 +194,7 @@ object PathUtil {
     }
 
     private const val HEAD_KEY = "HEAD"
+    private const val MIN_EXTENSION_LENGTH = 5
     fun extractMimeTypeFromUrl(link: String): String? {
         return kotlin.runCatching {
             val url = URL(link)
@@ -203,8 +205,14 @@ object PathUtil {
             // Получаем MIME-тип файла из HTTP-заголовков
             connection.contentType
         }.getOrElse {
-            loge(Log.getStackTraceString(it))
-            null
+            logd("PathUtil::extractMimeTypeFromUrl ${Log.getStackTraceString(it)}")
+
+            val dotIndex = link.lastIndexOf(DOT)
+            if (dotIndex != NOT_FOUND && dotIndex - link.length <= MIN_EXTENSION_LENGTH) {
+                val extension = link.subSequence(dotIndex + ONE, link.length).toString()
+                mimeTypeFromExtension(extension)
+            } else
+                null
         }
     }
 
@@ -252,9 +260,7 @@ object PathUtil {
             val fileExtension = MimeTypeMap.getFileExtensionFromUrl(uri.toString())
             if (fileExtension != null) {
                 mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(
-                    fileExtension.lowercase(
-                        Locale.getDefault()
-                    )
+                    fileExtension.lowercase(Locale.ENGLISH)
                 )
             }
         }
@@ -265,52 +271,70 @@ object PathUtil {
     private fun tryExtractMimeTypeManually(file: File): String? {
         val path = file.absolutePath
         val initialSuffix = path
-            .substringAfterLast('.')
+            .substringAfterLast(DOT)
             .lowercase()
         val isDefSuffixSafe = initialSuffix.length != path.length
 
-        val manualSortedMimeType: String? = if (isDefSuffixSafe) {
-            when (initialSuffix) {
-                "mkv" -> "video/x-matroska"
-                "mp4", "mpeg4" -> "video/mp4"
-                "avi" -> "video/avi"
-                "mov" -> "video/mov"
-                "jpg", "jpeg" -> "image/jpg"
-                "png" -> "image/png"
-                "svg" -> "image/svg+xml"
-                "gif" -> "image/gif"
-                "heic" -> "image/heic"
-                else -> null
-            }
-        } else null
+        val manualSortedMimeType: String? = run {
+            if (isDefSuffixSafe)
+                mimeTypeFromExtension(initialSuffix)
+            else
+                null
+        }
         return manualSortedMimeType
+    }
+
+    fun mimeTypeFromExtension(extSuffix: String): String? {
+        return when (extSuffix.lowercase()) {
+            "mkv" -> "video/x-matroska"
+            "webm" -> "video/webm"
+            "mp4", "mpeg4" -> "video/mp4"
+            "avi" -> "video/avi"
+            "mov" -> "video/mov"
+
+            "jpg", "jpeg" -> "image/jpg"
+            "png" -> "image/png"
+            "svg" -> "image/svg+xml"
+            "gif" -> "image/gif"
+            "heic" -> "image/heic"
+            else -> null
+        }
     }
 
     fun correctFileNameWithExt(mimeType: String?, expectedFileName: String): String {
         return kotlin.runCatching {
             val nameWithNoSuffix = expectedFileName.split(DOT).let {
-                if (it.count() > 1 && it.last().length <= 5)
+                if (it.count() > 1 && it.last().length <= MIN_EXTENSION_LENGTH)
                     it.minus(it.last()).joinToString(DOT)
                 else expectedFileName
             }
 
             val nameChanged = mimeType?.let {
-                when (it.lowercase()) {
-                    "video/x-matroska", "video/mkv" -> "$nameWithNoSuffix.mkv"
-                    "video/mp4", "video/mpeg4" -> "$nameWithNoSuffix.mp4"
-                    "video/avi" -> "$nameWithNoSuffix.avi"
-                    "video/mov" -> "$nameWithNoSuffix.mov"
-                    "image/jpg", "image/jpeg" -> "$nameWithNoSuffix.jpg"
-                    "image/png" -> "$nameWithNoSuffix.png"
-                    "image/svg+xml", "image/svg" -> "$nameWithNoSuffix.svg"
-                    "image/gif" -> "$nameWithNoSuffix.gif"
-                    "image/heic" -> "$nameWithNoSuffix.heic"
-                    else -> expectedFileName
-                }
+
+                val ext = extensionFromMimeType(it)
+                if (ext == null) expectedFileName
+                else "$nameWithNoSuffix.$it"
             }
             nameChanged
         }.getOrDefault(expectedFileName) ?: expectedFileName
     }
+
+    fun extensionFromMimeType(mimeType: String): String? {
+        return when (mimeType.lowercase()) {
+            "video/x-matroska", "video/mkv" -> "mkv"
+            "video/webm" -> "webm"
+            "video/mp4", "video/mpeg4" -> "mp4"
+            "video/avi" -> "avi"
+            "video/mov" -> "mov"
+            "image/jpg", "image/jpeg" -> "jpg"
+            "image/png" -> "png"
+            "image/svg+xml", "image/svg" -> "svg"
+            "image/gif" -> "gif"
+            "image/heic" -> "heic"
+            else -> null
+        }
+    }
+
     fun correctFileNameWithExt(context: Context, uri: Uri, expectedFileName: String): String {
         val mimeType = extractMimeType(context, uri)
         return correctFileNameWithExt(mimeType, expectedFileName)
