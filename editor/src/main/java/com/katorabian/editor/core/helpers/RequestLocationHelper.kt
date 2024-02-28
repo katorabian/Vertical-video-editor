@@ -2,24 +2,23 @@ package com.katorabian.editor.core.helpers
 
 import android.location.LocationManager
 import androidx.fragment.app.Fragment
-import com.katorabian.editor.common.utils.GetBuildConfig
+import com.katorabian.editor.core.R
 import com.katorabian.editor.core.utils.other.PermissionGranted
 import com.katorabian.editor.core.utils.other.PermissionsExtensions
+import com.katorabian.editor.core.utils.other.PermissionsExtensions.createMaterialAlertDialogBuilderWithMoreOptions
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.registerMultiplePermissionsLocationWithCancel
-import org.koin.java.KoinJavaComponent.inject
 import java.lang.ref.WeakReference
 
-class RequestLocationHelper(owner: Fragment) {
-
-    private val fragment: WeakReference<Fragment> = WeakReference(owner)
-    private val getBuildConfig: GetBuildConfig by inject(GetBuildConfig::class.java)
-
+class RequestLocationHelper(
+    private val fragment: WeakReference<Fragment>,
+    private val applicationID: String
+) {
     private var onSuccess: () -> Unit = {}
     private var onFailure: () -> Unit = {}
 
     fun requestPermissions(
-        onSuccess: () -> Unit = {},
-        onFailure: () -> Unit = {}
+        onSuccess: () -> Unit,
+        onFailure: () -> Unit
     ) {
         this.onSuccess = onSuccess
         this.onFailure = onFailure
@@ -31,7 +30,7 @@ class RequestLocationHelper(owner: Fragment) {
 
     private val permissionsRequestLauncher =
         fragment.get()?.registerMultiplePermissionsLocationWithCancel(
-            appId = getBuildConfig.getApplicationId(),
+            appId = applicationID,
             positiveAction = { checkGPS(it) },
             negativeAction = { onFailure() }
         )
@@ -43,9 +42,20 @@ class RequestLocationHelper(owner: Fragment) {
                 onFailure()
                 return
             }
+
         val isGPSEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
         if (!isGPSEnabled) {
-            onFailure()
+            fragment.get()?.let {
+                it.createMaterialAlertDialogBuilderWithMoreOptions(
+                    appId = applicationID,
+                    messageId = R.string.hint_enable_GPS,
+                    actionForNegative = onFailure,
+                    negativeButtonText = it.resources.getString(R.string.cancel2)
+                )
+            }?: run {
+                onFailure()
+                return
+            }
         } else {
             onSuccess()
         }

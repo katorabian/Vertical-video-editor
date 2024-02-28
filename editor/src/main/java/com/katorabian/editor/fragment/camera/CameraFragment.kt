@@ -32,14 +32,12 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import com.google.android.material.tabs.TabLayoutMediator
-import com.katorabian.editor.common.extensions.safeNavigate
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.base.EMPTY_STRING
 import com.katorabian.base.MIMETYPE_IMAGE_JPG
 import com.katorabian.base.VIDEO_MP4_EXT
 import com.katorabian.base.ZERO
 import com.katorabian.base.ZERO_LONG
-import com.katorabian.editor.core.helpers.PresentationHelpers.safeNavigate
 import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.createMaterialAlertDialogBuilderWithMoreOptions
