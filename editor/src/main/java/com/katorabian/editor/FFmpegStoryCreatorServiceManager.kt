@@ -18,7 +18,6 @@ import com.katorabian.base.EMPTY_STRING
 import com.katorabian.base.SPACE
 import com.katorabian.base.VIDEO_MP4_EXT
 import com.katorabian.base.ZERO
-import com.katorabian.base.ZERO_FLOAT
 import com.katorabian.editor.core.helpers.PathUtil.extractMimeType
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.utils.other.Logger
@@ -45,6 +44,7 @@ import com.katorabian.editor.helper.VideoEditorKeys.BROADCAST_ACTION
 import com.katorabian.editor.helper.VideoEditorKeys.META_PATH_RESULT
 import com.katorabian.editor.helper.VideoEditorKeys.PARAM_COVER_RESULT
 import com.katorabian.editor.helper.VideoEditorKeys.PARAM_RESULT
+import com.katorabian.editor.helper.ZERO_FLOAT
 import com.katorabian.editor.helper.dateFormatPattern
 import io.microshow.rxffmpeg.RxFFmpegInvoke
 import kotlinx.coroutines.CoroutineScope
@@ -101,10 +101,6 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         return true
     }
 
-    /**
-     * Нарезка (первичная / добавлено в процессе формирования первой) /
-     * Обработка следующего отрезка
-     * */
     private fun completeCurrentAndGoNext() {
         calcScope.launch {
             loge("completeCurrentAndGoNext")
@@ -532,11 +528,8 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         currVideoExt = mimeType?.split('/')?.last()?: VIDEO_MP4_EXT
 
         /** Runs just once */
-        if (fullLength > MAX_DURATION_MILLIS && partNumber == ZERO) {
-            runVideoCutter()
-        } else {
-            runVideoCreator()
-        }
+        if (fullLength > MAX_DURATION_MILLIS && partNumber == ZERO) runVideoCutter()
+        else runVideoCreator()
     }
 
     override fun updateProgress(progress: Int, max: Int) {
@@ -622,7 +615,6 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
             val componentName =
                 ComponentName(context, FFmpegStoryCreatorServiceManager::class.java)
             val jobInfo = JobInfo.Builder(JOB_ID, componentName)
-                .setRequiresBatteryNotLow(true)
                 .build()
             val jobScheduler = context.getSystemService(JOB_SCHEDULER_SERVICE) as JobScheduler
 

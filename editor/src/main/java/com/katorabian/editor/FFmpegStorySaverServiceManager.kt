@@ -20,7 +20,7 @@ import com.katorabian.base.SPACE
 import com.katorabian.base.VIDEO_MP4_EXT
 import com.katorabian.base.ZERO
 import com.katorabian.editor.core.SUFFIX_TEMP
-import com.katorabian.editor.core.helpers.PathUtil.extractMimeTypeFromUrl
+import com.katorabian.editor.core.helpers.PathUtil.extractMimeType
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.utils.other.Logger
 import com.katorabian.editor.helper.COORD_AXIS_MIN
@@ -28,13 +28,13 @@ import com.katorabian.editor.helper.FFmpegSubscriber
 import com.katorabian.editor.helper.FIRST_PART
 import com.katorabian.editor.helper.MEDIA_HEIGHT
 import com.katorabian.editor.helper.MEDIA_WIDTH
-import com.katorabian.editor.helper.StoryManagerCalculations
 import com.katorabian.editor.helper.NotificationHelper
 import com.katorabian.editor.helper.NotificationSender
 import com.katorabian.editor.helper.ROOT_VIEW_HEIGHT
 import com.katorabian.editor.helper.ROOT_VIEW_WIDTH
 import com.katorabian.editor.helper.SINGLE_PART
 import com.katorabian.editor.helper.SRC_FILE_PATH_KEY
+import com.katorabian.editor.helper.StoryManagerCalculations
 import com.katorabian.editor.helper.VIDEO_VIEW_HEIGHT
 import com.katorabian.editor.helper.VIDEO_VIEW_WIDTH
 import com.katorabian.editor.helper.VideoEditorKeys.BROADCAST_ACTION
@@ -115,7 +115,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
     override fun onStopJob(params: JobParameters?): Boolean {
         loge("onStopJob")
         notifHelper.notifyProcessEnded(this, NotificationHelper.Purpose.CANCEL)
-        return false //TODO Возобновлять в случае ошибки?
+        return true
     }
 
     override fun onDestroy() {
@@ -175,7 +175,8 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         }
 
         //определяем тип изначальной медяхи. вдруг это картинка а не видео
-        val mimeType = extractMimeTypeFromUrl(url)
+        val mimeType = extractMimeType(File(url))
+        Logger.loge("mimeType: ", mimeType.toString())
         srcMimeType = mimeType
 
         //хранилище для изначальной медяхи
@@ -430,7 +431,6 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
             val componentName =
                 ComponentName(context, FFmpegStorySaverServiceManager::class.java)
             val jobInfo = JobInfo.Builder(JOB_ID, componentName)
-                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                 .build()
             val jobScheduler = context.getSystemService(JOB_SCHEDULER_SERVICE) as JobScheduler
 

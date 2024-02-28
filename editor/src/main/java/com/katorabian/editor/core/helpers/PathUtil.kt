@@ -16,8 +16,15 @@ import android.webkit.MimeTypeMap
 import androidx.core.net.toFile
 import androidx.fragment.app.Fragment
 import com.katorabian.base.DOT
+import com.katorabian.base.MIMETYPE_TEXT_editor
+import com.katorabian.base.MIMETYPE_VIDEO_AVI
+import com.katorabian.base.MIMETYPE_VIDEO_MOV
+import com.katorabian.base.MIMETYPE_VIDEO_MP4
 import com.katorabian.base.NOT_FOUND
 import com.katorabian.base.ONE
+import com.katorabian.base.VIDEO_AVI_EXT
+import com.katorabian.base.VIDEO_MOV_EXT
+import com.katorabian.base.VIDEO_MP4_EXT
 import com.katorabian.base.ZERO
 import com.katorabian.editor.core.SUFFIX_TEMP
 import com.katorabian.editor.core.presentation.helpers.IOUtils
@@ -195,7 +202,9 @@ object PathUtil {
 
     private const val HEAD_KEY = "HEAD"
     private const val MIN_EXTENSION_LENGTH = 5
-    fun extractMimeTypeFromUrl(link: String): String? {
+
+    @Deprecated("Требуется интернет подключение")
+    fun extractMimeTypeFromWebUrl(link: String): String? {
         return kotlin.runCatching {
             val url = URL(link)
             val connection = url.openConnection() as HttpURLConnection
@@ -288,15 +297,17 @@ object PathUtil {
         return when (extSuffix.lowercase()) {
             "mkv" -> "video/x-matroska"
             "webm" -> "video/webm"
-            "mp4", "mpeg4" -> "video/mp4"
-            "avi" -> "video/avi"
-            "mov" -> "video/mov"
+            VIDEO_MP4_EXT, "mpeg4" -> MIMETYPE_VIDEO_MP4
+            VIDEO_AVI_EXT -> MIMETYPE_VIDEO_AVI
+            VIDEO_MOV_EXT -> MIMETYPE_VIDEO_MOV
 
             "jpg", "jpeg" -> "image/jpg"
             "png" -> "image/png"
             "svg" -> "image/svg+xml"
             "gif" -> "image/gif"
             "heic" -> "image/heic"
+
+            "editor" -> MIMETYPE_TEXT_editor
             else -> null
         }
     }
@@ -313,7 +324,7 @@ object PathUtil {
 
                 val ext = extensionFromMimeType(it)
                 if (ext == null) expectedFileName
-                else "$nameWithNoSuffix.$it"
+                else "$nameWithNoSuffix.$ext"
             }
             nameChanged
         }.getOrDefault(expectedFileName) ?: expectedFileName
