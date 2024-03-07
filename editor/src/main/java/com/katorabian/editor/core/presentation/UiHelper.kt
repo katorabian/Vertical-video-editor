@@ -1017,7 +1017,7 @@ object UiHelper {
             putExtra(
                 Intent.EXTRA_TEXT, when (shareType) {
                     ShareType.POST -> {
-                        yandexMetrica.reportEvent(YandexMetricaConsts.SHARE_POST)
+                        yandexMetrica.reportSingleEvent(YandexMetricaConsts.SHARE_POST)
                         getString(
                             CoreR.string.share_intent_text_post, "$BASE_URL_POST$itemId"
                         )
@@ -1036,7 +1036,7 @@ object UiHelper {
                     }
 
                     ShareType.USER -> {
-                        yandexMetrica.reportEvent(YandexMetricaConsts.SHARE_PROFILE)
+                        yandexMetrica.reportSingleEvent(YandexMetricaConsts.SHARE_PROFILE)
                         getString(
                             CoreR.string.share_intent_text_user, "$BASE_URL$itemId"
                         )
