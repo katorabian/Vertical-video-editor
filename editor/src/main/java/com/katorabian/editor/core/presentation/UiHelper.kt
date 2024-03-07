@@ -94,7 +94,7 @@ import com.katorabian.editor.core.R as CoreR
 
 
 object UiHelper {
-    private val yandexMetrica: AnalyticsUseCase by inject(AnalyticsUseCase::class.java)
+    private val analyticsUseCase: AnalyticsUseCase by inject(AnalyticsUseCase::class.java)
 
     fun FragmentTransaction.setPrettyAnimations() = setCustomAnimations(
         CoreR.anim.enter, CoreR.anim.exit, CoreR.anim.pop_enter, CoreR.anim.pop_exit
@@ -1017,7 +1017,7 @@ object UiHelper {
             putExtra(
                 Intent.EXTRA_TEXT, when (shareType) {
                     ShareType.POST -> {
-                        yandexMetrica.reportSingleEvent(YandexMetricaConsts.SHARE_POST)
+                        analyticsUseCase.reportSingleEvent(YandexMetricaConsts.SHARE_POST)
                         getString(
                             CoreR.string.share_intent_text_post, "$BASE_URL_POST$itemId"
                         )
@@ -1036,7 +1036,7 @@ object UiHelper {
                     }
 
                     ShareType.USER -> {
-                        yandexMetrica.reportSingleEvent(YandexMetricaConsts.SHARE_PROFILE)
+                        analyticsUseCase.reportSingleEvent(YandexMetricaConsts.SHARE_PROFILE)
                         getString(
                             CoreR.string.share_intent_text_user, "$BASE_URL$itemId"
                         )
