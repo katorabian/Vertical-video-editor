@@ -16,6 +16,7 @@ import android.text.method.LinkMovementMethod
 import android.text.method.MovementMethod
 import android.text.style.ClickableSpan
 import android.text.style.ForegroundColorSpan
+import android.text.style.TextAppearanceSpan
 import android.text.style.URLSpan
 import android.text.style.UnderlineSpan
 import android.view.*
@@ -33,6 +34,8 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.core.view.ViewCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
+import androidx.core.view.marginLeft
+import androidx.core.view.marginRight
 import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentTransaction
@@ -40,12 +43,12 @@ import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.RecyclerView
 import com.ahmadhamwi.tabsync.TabbedListMediator
 import com.bumptech.glide.Glide
-import com.bumptech.glide.RequestBuilder
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestListener
+import com.bumptech.glide.request.RequestOptions
 import com.bumptech.glide.request.target.CustomViewTarget
 import com.bumptech.glide.request.target.Target
 import com.bumptech.glide.request.transition.Transition
@@ -53,15 +56,19 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.tabs.TabLayout
+import com.katorabian.base.BASE_URL
+import com.katorabian.editor.common.extensions.addBitmapListener
+import com.katorabian.editor.common.extensions.addDrawableListener
 import com.katorabian.base.BASE_URL_EVENT
 import com.katorabian.base.BASE_URL_POST
-import com.katorabian.base.BASE_URL
 import com.katorabian.base.COLOR_INT_TRANSPARENT
 import com.katorabian.base.COMMA
+import com.katorabian.base.EMPTY_STRING
 import com.katorabian.base.MIMETYPE_TEXT_PLAIN
 import com.katorabian.base.NOT_FOUND
 import com.katorabian.base.ONE
 import com.katorabian.base.ONE_FLOAT
+import com.katorabian.base.SPACE
 import com.katorabian.base.URL_SUFFIX_COVER
 import com.katorabian.base.ZERO
 import com.katorabian.base.ZERO_FLOAT
@@ -73,11 +80,12 @@ import com.katorabian.editor.core.presentation.component.NonScrollingTextView
 import com.katorabian.editor.core.presentation.component.spanHelper.LinkClickHandler
 import com.katorabian.editor.core.presentation.component.spanHelper.LinkTouchMovementMethod
 import com.katorabian.editor.core.presentation.component.spanHelper.TouchableSpan
+import com.katorabian.editor.core.utils.other.Logger.loge
 import com.katorabian.editor.core.utils.ui.backgroundColor
 import com.katorabian.editor.model.model.Attachment
 import com.katorabian.editor.model.model.GeneralAppTheme
 import com.katorabian.editor.model.model.ShareType
-import com.katorabian.editor.model.usecase.YandexMetricaUseCase
+import com.katorabian.editor.model.usecase.AnalyticsUseCase
 import jp.wasabeef.blurry.Blurry
 import org.koin.java.KoinJavaComponent.inject
 import timber.log.Timber
@@ -86,7 +94,7 @@ import com.katorabian.editor.core.R as CoreR
 
 
 object UiHelper {
-    private val yandexMetrica: YandexMetricaUseCase by inject(YandexMetricaUseCase::class.java)
+    private val yandexMetrica: AnalyticsUseCase by inject(AnalyticsUseCase::class.java)
 
     fun FragmentTransaction.setPrettyAnimations() = setCustomAnimations(
         CoreR.anim.enter, CoreR.anim.exit, CoreR.anim.pop_enter, CoreR.anim.pop_exit
@@ -161,33 +169,12 @@ object UiHelper {
         cacheStrategy: DiskCacheStrategy = DiskCacheStrategy.ALL
     ) {
         var glideBuilder =
-            Glide.with(fragment ?: context).load(url.toString()).diskCacheStrategy(cacheStrategy)
-                .listener(object : RequestListener<Drawable> {
-                    override fun onLoadFailed(
-                        e: GlideException?,
-                        model: Any?,
-                        target: Target<Drawable>?,
-                        isFirstResource: Boolean
-                    ): Boolean {
-                        Timber.tag(TAG).d(
-                            "Glide loading exception." +
-                                    "\nContext: $fragment" +
-                                    "\nPicUrl: $url"
-                        )
-                        onError?.invoke(this@loadPicWithBaseUrl)
-                        return false
-                    }
-
-                    override fun onResourceReady(
-                        resource: Drawable?,
-                        model: Any?,
-                        target: Target<Drawable>?,
-                        dataSource: DataSource?,
-                        isFirstResource: Boolean
-                    ): Boolean {
-                        return false
-                    }
-
+            Glide.with(fragment ?: context)
+                .load(url.toString())
+                .diskCacheStrategy(cacheStrategy)
+                .addDrawableListener(onFailure = {
+                    loge(TAG, "Glide loading exception.\nContext: $fragment\nPicUrl: $url")
+                    onError?.invoke(this@loadPicWithBaseUrl)
                 })
 
 
@@ -327,6 +314,52 @@ object UiHelper {
         }
     }
 
+    fun ImageView.loadVideoPicAtMs(url: String?, seek: Long) {
+        val interval: Long = seek * 1000
+        val options: RequestOptions = RequestOptions().frame(interval)
+        Glide.with(this)
+            .load(url)
+            .apply(options)
+            .diskCacheStrategy(DiskCacheStrategy.NONE)
+            .into(this)
+    }
+
+    fun ImageView.loadVideoPicAtMsWithBg(
+        url: String?, seek: Long,
+        bgImageView: ImageView
+    ) {
+        val interval: Long = seek * 1000
+        val options: RequestOptions = RequestOptions().frame(interval)
+        Glide.with(context).asBitmap().load(url).apply(options).addListener(object : RequestListener<Bitmap?> {
+            override fun onLoadFailed(
+                e: GlideException?,
+                model: Any?,
+                target: Target<Bitmap?>?,
+                isFirstResource: Boolean
+            ): Boolean {
+                bgImageView.post {
+                    Glide.with(bgImageView.context).load(ColorDrawable(bgImageView.backgroundColor()))
+                        .into(bgImageView)
+                }
+                return false
+            }
+
+            override fun onResourceReady(
+                resource: Bitmap?,
+                model: Any?,
+                target: Target<Bitmap?>?,
+                dataSource: DataSource?,
+                isFirstResource: Boolean
+            ): Boolean {
+                resource?.let {
+                    Glide.with(context).load(it).into(this@loadVideoPicAtMsWithBg)
+                    Blurry.with(bgImageView.context).from(it).into(bgImageView)
+                }
+                return false
+            }
+        }).preload()
+    }
+
     @UsingViewTag("Overrides views tag")
     fun loadPics(
         mainIv: ImageView,
@@ -375,52 +408,6 @@ object UiHelper {
                 }
             }).preload()
     }
-
-    private fun RequestBuilder<Bitmap>.addBitmapListener(
-        onSuccess: (resource: Bitmap?, dataSource: DataSource?) -> Unit = { _, _ -> },
-        onFailure: () -> Unit = {}
-    ) = addListener(object : RequestListener<Bitmap?> {
-        override fun onResourceReady(
-            resource: Bitmap?,
-            model: Any?,
-            target: Target<Bitmap?>?,
-            dataSource: DataSource?,
-            isFirstResource: Boolean
-        ): Boolean {
-            onSuccess(resource, dataSource)
-            return false
-        }
-
-        override fun onLoadFailed(
-            e: GlideException?, model: Any?, target: Target<Bitmap?>?, isFirstResource: Boolean
-        ): Boolean {
-            onFailure()
-            return false
-        }
-    })
-
-    fun RequestBuilder<Drawable>.addDrawableListener(
-        onSuccess: (resource: Drawable?, dataSource: DataSource?) -> Unit = { _, _ -> },
-        onFailure: () -> Unit = {}
-    ) = addListener(object : RequestListener<Drawable?> {
-        override fun onResourceReady(
-            resource: Drawable?,
-            model: Any?,
-            target: Target<Drawable?>?,
-            dataSource: DataSource?,
-            isFirstResource: Boolean
-        ): Boolean {
-            onSuccess(resource, dataSource)
-            return false
-        }
-
-        override fun onLoadFailed(
-            e: GlideException?, model: Any?, target: Target<Drawable?>?, isFirstResource: Boolean
-        ): Boolean {
-            onFailure()
-            return false
-        }
-    })
 
     @SuppressLint("ClickableViewAccessibility")
     fun View.setOnControllerListener(
@@ -577,6 +564,121 @@ object UiHelper {
     fun CharSequence.indexesOf(pattern: Regex): List<Pair<Int, Int>> =
         pattern.findAll(this).map { Pair(it.range.first, it.range.last) }.toList()
 
+    fun NonScrollingTextView.setActionExpandableCollapsed(
+        description: String,
+        maxLine: Int,
+        linkClickHandler: LinkClickHandler
+    ) {
+        var needAddMore: Boolean
+        var sumLength = EMPTY_STRING
+        val textViewLineWidth = context.resources.displayMetrics.widthPixels -
+                paddingLeft - paddingRight - marginLeft - marginRight
+        val staticLayout = StaticLayout.Builder
+            .obtain(description, ZERO, description.length, paint, textViewLineWidth)
+            .setIncludePad(false)
+            .setEllipsize(TextUtils.TruncateAt.END)
+            .setLineSpacing(lineSpacingExtra, lineSpacingMultiplier)
+            .build()
+        if (staticLayout.lineCount > maxLine) {
+            isEnabled = true
+            val sumOfLw = (ZERO until maxLine).sumOf { staticLayout.getLineWidth(it).toInt() }
+            val secondLineWidth = staticLayout.getLineWidth(ONE).toInt()
+            val maxLineWidth = staticLayout.getLineWidth(maxLine - ONE)
+            val getLineEnd = staticLayout.getLineEnd(maxLine - ONE)
+            val expandAction = context.getString(CoreR.string.post_description_more)
+            val hideAction = context.getString(CoreR.string.post_description_hide)
+            val ellipsis = context.getString(CoreR.string.ellipsis)
+            val ellipsisWidth = paint.measureText(context.getString(CoreR.string.ellipsis))
+            val expandActionWidth = paint.measureText(expandAction)
+            val joinText = "$ellipsis$expandAction"
+            val joinWidth = ellipsisWidth + expandActionWidth
+            val truncatedTextWidth =
+                if (secondLineWidth < textViewLineWidth - expandActionWidth - ellipsisWidth) {
+                    sumOfLw.toFloat() + ellipsisWidth
+                } else {
+                    sumOfLw.toFloat() - expandAction.length - ellipsisWidth
+                }
+
+            val sentence =
+                if (maxLineWidth + joinWidth >= maxLineWidth) {
+                    var startSentence = description.substring(ZERO, getLineEnd).trim()
+                    var lastWord = startSentence.substring(startSentence.lastIndexOf(SPACE) + ONE)
+                    sumLength += lastWord
+                    startSentence = startSentence.removeSuffix(lastWord)
+                    while (sumLength.length <= joinText.length && maxLineWidth + expandActionWidth + ellipsisWidth >= maxLineWidth) {
+                        startSentence = startSentence.trimEnd(' ')
+                        lastWord = startSentence.substring(startSentence.lastIndexOf(SPACE) + ONE)
+                        startSentence = startSentence.removeSuffix(lastWord)
+                        sumLength += lastWord
+                        startSentence = startSentence.trimEnd(' ')
+                    }
+                    startSentence = startSentence.trimEnd(' ')
+                    startSentence += joinText
+                    needAddMore = false
+                    startSentence
+                } else {
+                    needAddMore = true
+                    description
+                }
+            val truncatedText = TextUtils.ellipsize(
+                sentence,
+                paint,
+                truncatedTextWidth,
+                TextUtils.TruncateAt.END
+            )
+            val cleanTruncatedtext = truncatedText.removeSuffix("\n$ellipsis")
+            val cleanMoreTruncatedtext = cleanTruncatedtext.removeSuffix(ellipsis)
+            val hideText = SpannableStringBuilder()
+                .append(description)
+                .append(ellipsis)
+                .append(hideAction)
+                .also {
+                    it.setSpan(
+                        TextAppearanceSpan(
+                            context,
+                            CoreR.style.Component_editor_Redesign_Span_PostDesc_MoreAndHide
+                        ),
+                        it.length - hideAction.length, it.length,
+                        Spannable.SPAN_INCLUSIVE_EXCLUSIVE
+                    )
+                }
+            val finalDisplayedText = SpannableStringBuilder()
+                .append(cleanMoreTruncatedtext).apply {
+                    if (needAddMore) {
+                        append(joinText)
+                    }
+                }
+                .also {
+                    it.setSpan(
+                        TextAppearanceSpan(
+                            context,
+                            CoreR.style.Component_editor_Redesign_Span_PostDesc_MoreAndHide
+                        ),
+                        it.length - expandAction.length, it.length,
+                        Spannable.SPAN_INCLUSIVE_EXCLUSIVE
+                    )
+                }
+            var isHideTextVisible = true
+            fun toggleText() {
+                if (isHideTextVisible) {
+                    text = hideText
+                    isHideTextVisible = false
+                    setText(hideText, TextView.BufferType.SPANNABLE)
+                    addLinksHandling(linkClickHandler, handleHyperlinks = true)
+                } else {
+                    isHideTextVisible = true
+                    text = description
+                    setText(finalDisplayedText, TextView.BufferType.SPANNABLE)
+                    addLinksHandling(linkClickHandler, handleHyperlinks = true)
+                }
+            }
+
+            this.setOnClickListener {
+                toggleText()
+            }
+            setText(finalDisplayedText, TextView.BufferType.SPANNABLE)
+        }
+    }
 
     @SuppressLint("ClickableViewAccessibility")
     fun NonScrollingTextView.addLinksHandling(
@@ -642,7 +744,7 @@ object UiHelper {
 
             if (handleHashTags) {
                 builder.indexesOf(
-                    "#[А-ЯЁа-яёA-Za-z\\d_]+[.'’`‘-]?[А-ЯЁа-яёA-Za-z\\d_]*".toRegex()
+                    "#[\\p{L}\\d_]+[.'’`‘-]?[\\p{L}\\d_]*".toRegex()
                 ).forEach {
                     span.setSpan(
                         TouchableSpan(
@@ -653,7 +755,7 @@ object UiHelper {
             }
             if (handleNicknames) {
                 builder.indexesOf(
-                    "@[${EMOJI_RANGES}А-ЯЁа-яёA-Za-z\\d_]+[.'’`‘-]?[${EMOJI_RANGES}А-ЯЁа-яёA-Za-z\\d_]*".toRegex()
+                    "@[${EMOJI_RANGES}\\p{L}\\d_]+[.'’`‘-]?[${EMOJI_RANGES}\\p{L}\\d_]*".toRegex()
                 ).doNotHandleEndCommas(builder).forEach {
                     span.setSpan(
                         TouchableSpan(
@@ -728,7 +830,10 @@ object UiHelper {
 
         return if (ellipsize != null && ellipsize == TextUtils.TruncateAt.END) {
             val ellCount = layout.getEllipsisCount(lastLine - ONE)
-            if (ellCount > ZERO && length() > ellCount) text.subSequence(ZERO, text.length - ellCount)
+            if (ellCount > ZERO && length() > ellCount) text.subSequence(
+                ZERO,
+                text.length - ellCount
+            )
             else text
         } else {
             val end = layout.getLineEnd(lastLine - ONE)
@@ -743,15 +848,16 @@ object UiHelper {
                 return drawable.bitmap
             }
         }
-        val bitmap: Bitmap = if (drawable.intrinsicWidth <= ZERO || drawable.intrinsicHeight <= ZERO) {
-            Bitmap.createBitmap(
-                ONE, ONE, Bitmap.Config.ARGB_8888
-            ) // Single color bitmap will be created of 1x1 pixel
-        } else {
-            Bitmap.createBitmap(
-                drawable.intrinsicWidth, drawable.intrinsicHeight, Bitmap.Config.ARGB_8888
-            )
-        }
+        val bitmap: Bitmap =
+            if (drawable.intrinsicWidth <= ZERO || drawable.intrinsicHeight <= ZERO) {
+                Bitmap.createBitmap(
+                    ONE, ONE, Bitmap.Config.ARGB_8888
+                ) // Single color bitmap will be created of 1x1 pixel
+            } else {
+                Bitmap.createBitmap(
+                    drawable.intrinsicWidth, drawable.intrinsicHeight, Bitmap.Config.ARGB_8888
+                )
+            }
         val canvas = Canvas(bitmap)
         drawable.setBounds(ZERO, ZERO, canvas.width, canvas.height)
         drawable.draw(canvas)
@@ -949,11 +1055,6 @@ object UiHelper {
         }
     }
 
-    fun ImageView.setBadgeImg(count: Int) {
-        if (count > ZERO) {
-            setImageResource(CoreR.drawable.ic_notifications)
-        } else setImageResource(CoreR.drawable.ic_empty_notification)
-    }
 
 
     fun View.toBitmap(width: Int, height: Int): Bitmap {
