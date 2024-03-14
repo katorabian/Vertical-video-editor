@@ -3,7 +3,7 @@ package com.katorabian.editor.fragment.file_selection
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.katorabian.editor.core.presentation.GetBuildConfig
+import com.katorabian.editor.common.utils.GetBuildConfig
 import com.katorabian.editor.core.utils.other.Logger.loge
 import com.katorabian.editor.model.model.Folder
 import com.katorabian.editor.model.model.MediaContent
