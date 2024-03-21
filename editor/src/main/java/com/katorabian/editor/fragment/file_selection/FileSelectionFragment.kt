@@ -21,8 +21,9 @@ import com.katorabian.editor.common.extensions.collectUiState
 import com.katorabian.editor.common.extensions.popBackStack
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.base.DOT
+import com.katorabian.base.FILE_LIMIT_SIZE
 import com.katorabian.base.IMAGE_EXT
-import com.katorabian.base.VIDEO_EXT
+import com.katorabian.base.SUPPORTED_VIDEO_EXT
 import com.katorabian.editor.core.helpers.PathUtil
 import com.katorabian.photoeditor.player.PlayerManagerForPreviewLocal
 import com.katorabian.editor.core.presentation.appbar.appBarController
@@ -49,10 +50,7 @@ class FileSelectionFragment : Fragment() {
 
     private val adapter: FileSelectionAdapter by lazy {
         FileSelectionAdapter(
-            viewLifecycleOwner.lifecycleScope,
-            playerManager,
-            ::initCamera,
-            ::onItemClick
+            viewLifecycleOwner.lifecycleScope, playerManager, ::initCamera, ::onItemClick
         )
     }
 
@@ -62,8 +60,7 @@ class FileSelectionFragment : Fragment() {
 
         cameraProviderFuture.addListener({
             val cameraProvider: ProcessCameraProvider = cameraProviderFuture.get()
-            val preview = Preview.Builder()
-                .build()
+            val preview = Preview.Builder().build()
             preview.setSurfaceProvider(previewView.surfaceProvider)
             val cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
 
@@ -91,8 +88,14 @@ class FileSelectionFragment : Fragment() {
             return@define ext
         }
 
-        if (contentExt !in VIDEO_EXT && contentExt !in IMAGE_EXT) {
+        val isSupportedMediaFormat = contentExt in SUPPORTED_VIDEO_EXT || contentExt in IMAGE_EXT
+        if (mediaContent.mediaContent != null && !isSupportedMediaFormat) {
             showToast(CoreR.string.unsupported_media_format)
+            return
+        }
+        val size = mediaContent.mediaContent?.size
+        if (size != null && size > FILE_LIMIT_SIZE) {
+            showToast(CoreR.string.error_file_too_large)
             return
         }
 
@@ -134,19 +137,15 @@ class FileSelectionFragment : Fragment() {
         binding.navigateUp.setOnClickListener { findNavController().popBackStack() }
 
         requestStorageAndVideoCameraPermission(
-            success = ::onPermissionReceived,
-            partial = {
+            success = ::onPermissionReceived, partial = {
                 context?.let {
-                    if (
-                        PermissionsExtensions.checkStoragePermissionGranted(it) &&
-                        PermissionsExtensions.checkPhotoCameraPermissionGranted(it)
-                    )
-                        onPermissionReceived()
-                    else
-                        showPermissionDialog()
-                }?: onPermissionDenied()
-            },
-            failed = ::onPermissionDenied
+                    if (PermissionsExtensions.checkStoragePermissionGranted(it) && PermissionsExtensions.checkPhotoCameraPermissionGranted(
+                            it
+                        )
+                    ) onPermissionReceived()
+                    else showPermissionDialog()
+                } ?: onPermissionDenied()
+            }, failed = ::onPermissionDenied
         )
 
         binding.spinner.setOnClickListener {
@@ -158,8 +157,7 @@ class FileSelectionFragment : Fragment() {
 
         collectUiState(viewModel.viewState, ::updateScreenState)
         collectResultNavigation(
-            PopupFolderSelectFragment::class.java,
-            viewModel::onPopupFolderSelectFragment
+            PopupFolderSelectFragment::class.java, viewModel::onPopupFolderSelectFragment
         )
     }
 
@@ -171,15 +169,13 @@ class FileSelectionFragment : Fragment() {
     }
 
     private fun showPermissionDialog() {
-        createMaterialAlertDialogBuilderWithMoreOptions(
-            appId = viewModel.getApplicationId(),
+        createMaterialAlertDialogBuilderWithMoreOptions(appId = viewModel.getApplicationId(),
             messageId = CoreR.string.information_disable_storage_picking,
             actionForNegative = {
                 showToast(CoreR.string.error_permission)
                 findNavController().popBackStack()
             },
-            additionalForPositive = { goneToSettings = true }
-        )
+            additionalForPositive = { goneToSettings = true })
     }
 
     private fun onPermissionDenied() {
@@ -210,8 +206,7 @@ class FileSelectionFragment : Fragment() {
         adapter.setNewInstance(
             LIST_ITEM_FIRST_CAMERA.plus(viewState.mediaList.map {
                 ItemFileSelectionUi(it)
-            })
-                .toMutableList()
+            }).toMutableList()
         )
     }
 
@@ -229,6 +224,7 @@ class FileSelectionFragment : Fragment() {
                             playerManager.onResume()
                         }
                     }
+
                     else -> {
                         stateScrolling = true
                         playerManager.onPause()
@@ -244,14 +240,12 @@ class FileSelectionFragment : Fragment() {
             goneToSettings = false
 
             context?.let {
-                if (
-                    PermissionsExtensions.checkStoragePermissionGranted(it) &&
-                    PermissionsExtensions.checkPhotoCameraPermissionGranted(it)
-                )
-                    onPermissionReceived()
-                else
-                    showPermissionDialog()
-            }?: onPermissionDenied()
+                if (PermissionsExtensions.checkStoragePermissionGranted(it) && PermissionsExtensions.checkPhotoCameraPermissionGranted(
+                        it
+                    )
+                ) onPermissionReceived()
+                else showPermissionDialog()
+            } ?: onPermissionDenied()
         }
 
     }
