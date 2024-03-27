@@ -1,6 +1,5 @@
 package com.katorabian.editor.helper
 
-internal const val ZERO_FLOAT = 0F
 internal const val COORD_AXIS_MIN = 0
 internal const val SINGLE_PART = 1 //video less then 15 sec => no need to cut
 internal const val FIRST_PART = 1

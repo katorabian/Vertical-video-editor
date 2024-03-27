@@ -3,6 +3,7 @@ package com.katorabian.editor.helper
 import android.content.Intent
 import com.katorabian.base.EMPTY_STRING
 import com.katorabian.base.ZERO
+import com.katorabian.base.ZERO_FLOAT
 import kotlin.math.ceil
 import kotlin.math.pow
 import kotlin.math.sqrt
