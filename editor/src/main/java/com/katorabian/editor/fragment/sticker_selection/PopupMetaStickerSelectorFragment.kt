@@ -9,10 +9,10 @@ import androidx.annotation.Keep
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.katorabian.editor.common.extensions.popBackStack
 import com.katorabian.editor.common.extensions.saveResultCurrentNavigation
-import com.katorabian.editor.core.R as CoreR
 import com.katorabian.editor.databinding.FragmentPopupMetaStickerSelectorBinding
 import com.katorabian.editor.databinding.ItemMetaStickerSelectorBinding
 import kotlinx.parcelize.Parcelize
+import com.katorabian.editor.R as CoreR
 
 class PopupMetaStickerSelectorFragment : BottomSheetDialogFragment() {
 
@@ -26,7 +26,7 @@ class PopupMetaStickerSelectorFragment : BottomSheetDialogFragment() {
         super.onCreate(savedInstanceState)
         setStyle(
             STYLE_NORMAL,
-            CoreR.style.Theme_editor_Dark_TransparentBottomSheetDialogTheme
+            CoreR.style.Theme_Editor_BottomSheet
         )
     }
 
@@ -87,10 +87,14 @@ class PopupMetaStickerSelectorFragment : BottomSheetDialogFragment() {
         popBackStack()
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        saveResultCurrentNavigation(result)
+    override fun onDestroyView() {
         _binding = null
+        super.onDestroyView()
+    }
+
+    override fun onDestroy() {
+        saveResultCurrentNavigation(result)
+        super.onDestroy()
     }
 }
 
