@@ -12,12 +12,8 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.text.*
-import android.text.method.LinkMovementMethod
 import android.text.method.MovementMethod
-import android.text.style.ClickableSpan
-import android.text.style.ForegroundColorSpan
 import android.text.style.TextAppearanceSpan
-import android.text.style.URLSpan
 import android.text.style.UnderlineSpan
 import android.view.*
 import android.widget.FrameLayout
@@ -27,21 +23,19 @@ import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.DimenRes
 import androidx.annotation.DrawableRes
+import androidx.core.animation.doOnEnd
+import androidx.core.animation.doOnStart
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
-import androidx.core.graphics.drawable.toBitmap
-import androidx.core.view.ViewCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.core.view.marginLeft
 import androidx.core.view.marginRight
 import androidx.core.widget.TextViewCompat
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentTransaction
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.RecyclerView
-import com.ahmadhamwi.tabsync.TabbedListMediator
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.DiskCacheStrategy
@@ -49,52 +43,44 @@ import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.RequestOptions
-import com.bumptech.glide.request.target.CustomViewTarget
 import com.bumptech.glide.request.target.Target
-import com.bumptech.glide.request.transition.Transition
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.android.material.tabs.TabLayout
-import com.katorabian.base.BASE_URL
 import com.katorabian.editor.common.extensions.addBitmapListener
 import com.katorabian.editor.common.extensions.addDrawableListener
+import com.katorabian.base.BASE_URL
 import com.katorabian.base.BASE_URL_EVENT
 import com.katorabian.base.BASE_URL_POST
 import com.katorabian.base.COLOR_INT_TRANSPARENT
 import com.katorabian.base.COMMA
 import com.katorabian.base.EMPTY_STRING
 import com.katorabian.base.MIMETYPE_TEXT_PLAIN
-import com.katorabian.base.NOT_FOUND
 import com.katorabian.base.ONE
 import com.katorabian.base.ONE_FLOAT
 import com.katorabian.base.SPACE
 import com.katorabian.base.URL_SUFFIX_COVER
 import com.katorabian.base.ZERO
 import com.katorabian.base.ZERO_FLOAT
+import com.katorabian.base.ZERO_LONG
 import com.katorabian.editor.core.TAG
-import com.katorabian.editor.core.annotations.UsingViewTag
 import com.katorabian.editor.core.helpers.PathUtil
-import com.katorabian.editor.core.helpers.YandexMetricaConsts
+import com.katorabian.editor.core.helpers.StaticHelpers.Companion.valueAnimator
 import com.katorabian.editor.core.presentation.component.NonScrollingTextView
 import com.katorabian.editor.core.presentation.component.spanHelper.LinkClickHandler
 import com.katorabian.editor.core.presentation.component.spanHelper.LinkTouchMovementMethod
 import com.katorabian.editor.core.presentation.component.spanHelper.TouchableSpan
 import com.katorabian.editor.core.utils.other.Logger.loge
 import com.katorabian.editor.core.utils.ui.backgroundColor
-import com.katorabian.editor.model.model.Attachment
-import com.katorabian.editor.model.model.GeneralAppTheme
+import com.katorabian.editor.model.annotations.UsingViewTag
 import com.katorabian.editor.model.model.ShareType
-import com.katorabian.editor.model.usecase.AnalyticsUseCase
 import jp.wasabeef.blurry.Blurry
-import org.koin.java.KoinJavaComponent.inject
 import timber.log.Timber
 import kotlin.math.abs
 import com.katorabian.editor.core.R as CoreR
 
 
 object UiHelper {
-    private val analyticsUseCase: AnalyticsUseCase by inject(AnalyticsUseCase::class.java)
 
     fun FragmentTransaction.setPrettyAnimations() = setCustomAnimations(
         CoreR.anim.enter, CoreR.anim.exit, CoreR.anim.pop_enter, CoreR.anim.pop_exit
@@ -112,6 +98,39 @@ object UiHelper {
         else View.GONE
     }
 
+    fun View.animateVisible(visibility: Boolean, durationToVis: Long, durationToInvis: Long) {
+        val alphaInResult = if (visibility) ONE_FLOAT else ZERO_FLOAT
+        val noNeed = visibility == isVisible && alpha == alphaInResult
+        if (noNeed) return
+
+        val noNeedToAnim =
+            visibility && durationToVis == ZERO_LONG || // мнговенная видимость
+                    !visibility && durationToInvis == ZERO_LONG // мнгновенный инвиз
+
+        if (noNeedToAnim) {
+            isVisible = visibility
+            return
+        }
+
+        val animator = valueAnimator(
+            from = alpha, to = alphaInResult,
+            duration = if (visibility) durationToVis else durationToInvis
+        ) { value ->
+            alpha = value
+        }.apply {
+            doOnEnd {
+                if (!visibility) isVisible = false
+            }
+            doOnStart {
+                if (visibility) isVisible = true
+            }
+        }
+        animator.start()
+    }
+
+    fun View.animateVisible(visibility: Boolean, duration: Long) =
+        animateVisible(visibility, duration, duration)
+
     fun View.advAlphaVisible(_visibility: Boolean) {
         alpha = if (_visibility) ONE_FLOAT else ZERO_FLOAT
     }
@@ -119,22 +138,6 @@ object UiHelper {
     fun View.advClickable(activate: Boolean) {
         isClickable = activate
         isFocusable = activate
-    }
-
-    fun ImageView.loadPic(bitmap: Bitmap?) {
-        Glide.with(context).load(bitmap).into(this)
-    }
-
-    fun ImageView.loadPic(drawable: Drawable?) {
-        Glide.with(context).load(drawable).into(this)
-    }
-
-    fun <F : Activity> ImageView.loadPicWithResId(
-        fragment: F? = null, @DrawableRes resPic: Int, @DrawableRes placeHolderId: Int?
-    ) {
-        Glide.with(fragment ?: context).load(resPic).apply {
-            placeHolderId?.let { placeholder(it) }
-        }.into(this)
     }
 
     fun ImageView.loadPicWithBaseUrl(
@@ -230,12 +233,6 @@ object UiHelper {
         builder.into(this@loadPicWithBaseUrlWithHandling)
     }
 
-    fun loadPicWithCustomViewTarget(
-        context: Context, url: String?, viewTarget: CustomViewTarget<ImageView, Bitmap>
-    ) {
-        Glide.with(context).asBitmap().load(url).into(viewTarget)
-    }
-
     fun <F : Activity> ImageView.loadPicWithBaseUrl2(
         fragment: F? = null,
         url: String?,
@@ -251,67 +248,6 @@ object UiHelper {
             glideBuilder.error(errorPlaceHolderId)
         }
         glideBuilder.into(this)
-    }
-
-
-    fun ImageView.loadPic(
-        attachment: Attachment?, errorPlaceHolder: TextView
-    ) {
-        attachment?.urlCompressed()?.let { url ->
-            Glide.with(context).asBitmap().load(url)
-                .into(object : CustomViewTarget<ImageView, Bitmap>(this) {
-                    override fun onLoadFailed(errorDrawable: Drawable?) {
-                        errorPlaceHolder.isVisible = true
-                    }
-
-                    override fun onResourceReady(
-                        resource: Bitmap, transition: Transition<in Bitmap>?
-                    ) {
-                        errorPlaceHolder.isVisible = false
-                        setImageBitmap(resource)
-                    }
-
-                    override fun onResourceCleared(placeholder: Drawable?) {
-                        errorPlaceHolder.isVisible = false
-                        setImageDrawable(null)
-                    }
-                })
-        }
-    }
-
-    fun ImageView.loadPics(
-        bgIv: ImageView, attachment: Attachment?
-    ) {
-        attachment?.urlCompressed()?.let { url ->
-            Glide.with(context).asBitmap().load(url).addListener(object : RequestListener<Bitmap?> {
-                override fun onLoadFailed(
-                    e: GlideException?,
-                    model: Any?,
-                    target: Target<Bitmap?>?,
-                    isFirstResource: Boolean
-                ): Boolean {
-                    bgIv.post {
-                        Glide.with(bgIv.context).load(ColorDrawable(bgIv.backgroundColor()))
-                            .into(bgIv)
-                    }
-                    return false
-                }
-
-                override fun onResourceReady(
-                    resource: Bitmap?,
-                    model: Any?,
-                    target: Target<Bitmap?>?,
-                    dataSource: DataSource?,
-                    isFirstResource: Boolean
-                ): Boolean {
-                    resource?.let {
-                        Glide.with(context).load(it).into(this@loadPics)
-                        Blurry.with(bgIv.context).from(it).into(bgIv)
-                    }
-                    return false
-                }
-            }).preload()
-        }
     }
 
     fun ImageView.loadVideoPicAtMs(url: String?, seek: Long) {
@@ -330,34 +266,36 @@ object UiHelper {
     ) {
         val interval: Long = seek * 1000
         val options: RequestOptions = RequestOptions().frame(interval)
-        Glide.with(context).asBitmap().load(url).apply(options).addListener(object : RequestListener<Bitmap?> {
-            override fun onLoadFailed(
-                e: GlideException?,
-                model: Any?,
-                target: Target<Bitmap?>?,
-                isFirstResource: Boolean
-            ): Boolean {
-                bgImageView.post {
-                    Glide.with(bgImageView.context).load(ColorDrawable(bgImageView.backgroundColor()))
-                        .into(bgImageView)
+        Glide.with(context).asBitmap().load(url).apply(options)
+            .addListener(object : RequestListener<Bitmap?> {
+                override fun onLoadFailed(
+                    e: GlideException?,
+                    model: Any?,
+                    target: Target<Bitmap?>?,
+                    isFirstResource: Boolean
+                ): Boolean {
+                    bgImageView.post {
+                        Glide.with(bgImageView.context)
+                            .load(ColorDrawable(bgImageView.backgroundColor()))
+                            .into(bgImageView)
+                    }
+                    return false
                 }
-                return false
-            }
 
-            override fun onResourceReady(
-                resource: Bitmap?,
-                model: Any?,
-                target: Target<Bitmap?>?,
-                dataSource: DataSource?,
-                isFirstResource: Boolean
-            ): Boolean {
-                resource?.let {
-                    Glide.with(context).load(it).into(this@loadVideoPicAtMsWithBg)
-                    Blurry.with(bgImageView.context).from(it).into(bgImageView)
+                override fun onResourceReady(
+                    resource: Bitmap?,
+                    model: Any?,
+                    target: Target<Bitmap?>?,
+                    dataSource: DataSource?,
+                    isFirstResource: Boolean
+                ): Boolean {
+                    resource?.let {
+                        Glide.with(context).load(it).into(this@loadVideoPicAtMsWithBg)
+                        Blurry.with(bgImageView.context).from(it).into(bgImageView)
+                    }
+                    return false
                 }
-                return false
-            }
-        }).preload()
+            }).preload()
     }
 
     @UsingViewTag("Overrides views tag")
@@ -393,7 +331,7 @@ object UiHelper {
                 }
 
                 Glide.with(mainIv.context).load(imageUrl?.removeSuffix(URL_SUFFIX_COVER))
-                    .addDrawableListener(onSuccess = { drawable, _ ->
+                    .addDrawableListener(onSuccess = { _, _ ->
                         val lastStart = mainIv.getTag(CoreR.id.glide_helper_time_start) as Long
                         if (lastStart <= featureStart) {
                             onSuccess()
@@ -478,87 +416,6 @@ object UiHelper {
     fun View.disableFocus() {
         isEnabled = false
         isEnabled = true
-    }
-
-    fun View.isIntesect(view: View): Boolean {
-        val thisRect = Rect(left, top, right, bottom)
-        val viewRect = Rect(view.left, view.top, view.right, view.bottom)
-        return thisRect.intersect(viewRect)
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    fun TextView.addHashTagsHandling(onHashTagClicked: (String) -> Unit) {
-        val findHashTag: (String, Int) -> String? = { text, from ->
-            String //находим часть хештегов в обрезанной строке
-
-            val currentString: String = text.substring(from)
-            val tagPos: Int = currentString.indexOf("#")
-            run cycle@{
-                if (tagPos != NOT_FOUND) {
-                    var currentPointer = tagPos + ONE
-                    while (currentPointer < currentString.length && currentString[currentPointer] != ' ' && currentString[currentPointer] != '\t' && currentString[currentPointer] != '\n' && currentString[currentPointer] != '#') {
-                        currentPointer++
-                    }
-                    return@cycle currentString.substring(tagPos, currentPointer)
-                } else return@cycle null
-            }
-        }
-        val preparedOffsets: HashMap<Int, Int> =
-            HashMap<Int, Int>()//1int = pos, 2int = length of hashtag
-        val parseString: (String) -> SpannableString? =
-            { // только тут мы задаем цвет. Логика - идем с начала строки -находим хештег, обрезаем строку от первого хештега - идем дальше до конца
-                var rtn: SpannableString = SpannableString(it)
-                run cycle@{
-                    var leftPtr = ZERO
-                    var forceBreak: Boolean = false
-                    while (leftPtr < it.length && !forceBreak) {
-                        val hashtag = findHashTag(it, leftPtr)
-                        if (hashtag != null) {
-                            leftPtr = it.indexOf(hashtag, leftPtr)
-                            rtn.setSpan(
-                                ForegroundColorSpan(
-                                    ResourcesCompat.getColor(
-                                        resources, CoreR.color.hashtag_color, null
-                                    )
-                                ),
-                                leftPtr,
-                                leftPtr + hashtag.length,
-                                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
-                            )
-                            preparedOffsets.put(
-                                leftPtr, hashtag.length
-                            )//сохраняем чтоб в будущем не парсить, 1 инт = 4 байт, в списке - 12 байт. Максимум на экране занимает до ~1кб озу
-                            leftPtr += hashtag.length//to break loop if needed
-                        } else forceBreak = true
-                    }
-                    return@cycle rtn
-                }
-            }
-        val spannable = parseString(this.text.toString())
-        this.text = spannable
-        this.setOnTouchListener { p0: View, event: MotionEvent ->
-            when (event.action) {
-                MotionEvent.ACTION_UP -> {
-                    val txtView = p0 as? TextView
-                    txtView?.let {
-                        val offset = txtView.getOffsetForPosition(event.x, event.y)
-                        preparedOffsets.entries.firstOrNull {
-                            it.component1() <= offset && it.component1() + it.component2() >= offset
-                        }?.let {
-                            onHashTagClicked(
-                                txtView.text.substring(
-                                    it.component1(), it.component1() + it.component2()
-                                )
-                            )
-                        }
-                    }
-                }
-
-                MotionEvent.ACTION_DOWN -> p0.performClick()
-                else -> {}
-            }
-            true
-        }
     }
 
     fun CharSequence.indexesOf(pattern: Regex): List<Pair<Int, Int>> =
@@ -809,7 +666,7 @@ object UiHelper {
      * которая отвечает за отображение эмоджи флагов
      * каждый символ флага (флаг состоит из 2х символов), содержит на конце запятую
      * из-за чего регулярка начинает впитывать в себя запятые, и обрабатывать их как часть тега */
-    private fun List<Pair<Int, Int>>.doNotHandleEndCommas(builder: CharSequence): List<Pair<Int, Int>> {
+    fun List<Pair<Int, Int>>.doNotHandleEndCommas(builder: CharSequence): List<Pair<Int, Int>> {
         val resultList = toMutableList()
         return resultList.map { indexes ->
             var newEndIndex = indexes.second
@@ -919,13 +776,6 @@ object UiHelper {
         return ColorUtils.blendARGB(color1, color2, .55F)
     }
 
-    @ColorInt
-    fun ImageView.getDominantColor(): Int {
-        val bitmapSource = (drawable as? BitmapDrawable)?.bitmap ?: drawable.toBitmap(ONE, ONE)
-
-        return bitmapSource.getDominantColor()
-    }
-
     fun View.deleteFocus() {
         this.isEnabled = false
         this.isEnabled = true
@@ -938,12 +788,6 @@ object UiHelper {
                 addItemDecoration(it)
             }
         }
-    }
-
-    fun ImageView.setImageDrawableLike(like: Boolean) {
-        val drawableRes = if (like) CoreR.drawable.ic_like_filled
-        else CoreR.drawable.ic_like
-        setImageDrawable(ContextCompat.getDrawable(context, drawableRes))
     }
 
     fun ImageView.setDrawableStartLikeV2(like: Boolean, tvItemPostLikes: TextView) {
@@ -969,24 +813,12 @@ object UiHelper {
         tvItemPostLikes.setTextColor(stateColor)
     }
 
-    fun ImageView.setImageDrawableSave(save: Boolean) {
-        val drawableRes = if (save) CoreR.drawable.ic_saved
-        else CoreR.drawable.ic_report
-
-        setImageResource(drawableRes)
-    }
 
     fun ImageView.setImageDrawableSaveV2(save: Boolean) {
         val drawableRes = if (save) CoreR.drawable.ic_v2_bookmark_checked_28x28
         else CoreR.drawable.ic_v2_bookmark_unchecked_28x28
 
         setImageResource(drawableRes)
-    }
-
-    fun DialogFragment.setFullScreen() {
-        dialog?.window?.setLayout(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        )
     }
 
     fun View.startAnimateAlphaInvis(duration: Long) {
@@ -1017,7 +849,6 @@ object UiHelper {
             putExtra(
                 Intent.EXTRA_TEXT, when (shareType) {
                     ShareType.POST -> {
-                        analyticsUseCase.reportSingleEvent(YandexMetricaConsts.SHARE_POST)
                         getString(
                             CoreR.string.share_intent_text_post, "$BASE_URL_POST$itemId"
                         )
@@ -1036,7 +867,6 @@ object UiHelper {
                     }
 
                     ShareType.USER -> {
-                        analyticsUseCase.reportSingleEvent(YandexMetricaConsts.SHARE_PROFILE)
                         getString(
                             CoreR.string.share_intent_text_user, "$BASE_URL$itemId"
                         )
@@ -1054,7 +884,6 @@ object UiHelper {
             )
         }
     }
-
 
 
     fun View.toBitmap(width: Int, height: Int): Bitmap {
@@ -1098,74 +927,12 @@ object UiHelper {
         val bottomSheetDialog = dialog as BottomSheetDialog
         val parentLayout =
             bottomSheetDialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-        parentLayout?.let { it ->
+        parentLayout?.let {
             val behaviour = BottomSheetBehavior.from(it)
             val layoutParams = it.layoutParams
             layoutParams.height = WindowManager.LayoutParams.MATCH_PARENT
             it.layoutParams = layoutParams
             behaviour.state = BottomSheetBehavior.STATE_EXPANDED
         }
-    }
-
-    //todo: брать бекграунд табов на тему
-    fun TabLayout.bindTabWithRvAndTheme(
-        rv: RecyclerView, data: List<Any>, prevSelected: Int, theme: GeneralAppTheme
-    ) {
-        this.removeAllTabs()
-        for (elements in data) {
-            val tab = this.newTab()
-            when (theme) {
-                GeneralAppTheme.DARK -> {
-                    ViewCompat.setBackground(
-                        tab.view, ResourcesCompat.getDrawable(
-                            context?.resources ?: return, CoreR.drawable.ic_dot_tab_selector, null
-                        )
-                    )
-                }
-
-                GeneralAppTheme.LIGHT -> {
-                    ViewCompat.setBackground(
-                        tab.view, ResourcesCompat.getDrawable(
-                            context?.resources ?: return,
-                            CoreR.drawable.ic_dot_tab_selector_light,
-                            null
-                        )
-                    )
-                }
-
-                else -> {}
-            }
-            this.addTab(tab)
-        }
-        if (data.isNotEmpty()) {
-            TabbedListMediator(
-                rv, this, data.indices.toList()
-            ).attach()
-        }
-        this.clearOnTabSelectedListeners()
-        this.isVisible = data.count() > ONE
-        if (prevSelected <= data.size) this.selectTab(this.getTabAt(prevSelected))
-    }
-
-    //stackoverflow solution
-    fun TextView.handleUrlClicks(onClicked: ((String) -> Unit)? = null) {
-        //create span builder and replaces current text with it
-        text = SpannableStringBuilder.valueOf(text).apply {
-            //search for all URL spans and replace all spans with our own clickable spans
-            getSpans(ZERO, length, URLSpan::class.java).forEach {
-                //add new clickable span at the same position
-                setSpan(
-                    object : ClickableSpan() {
-                        override fun onClick(widget: View) {
-                            onClicked?.invoke(it.url)
-                        }
-                    }, getSpanStart(it), getSpanEnd(it), Spanned.SPAN_INCLUSIVE_EXCLUSIVE
-                )
-                //remove old URLSpan
-                removeSpan(it)
-            }
-        }
-        //make sure movement method is set
-        movementMethod = LinkMovementMethod.getInstance()
     }
 }
