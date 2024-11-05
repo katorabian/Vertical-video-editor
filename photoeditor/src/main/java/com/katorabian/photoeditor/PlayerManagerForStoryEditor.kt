@@ -11,10 +11,16 @@ import android.view.TextureView
 import android.view.View
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.katorabian.photoeditor.player.PlayerManager
 import com.katorabian.photoeditor.player.VideoHelper
 import com.katorabian.photoeditor.player.models.ScaleType
-import com.katorabian.editor.core.utils.other.Logger.loge
+import com.katorabian.photoeditor.player.models.SyncConditions
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.launch
 
 class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
     private val countMaxPlayer: Int = 1
@@ -59,8 +65,19 @@ class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
         uri: Uri,
         scaleType: ScaleType,
         resultCallback: (Boolean) -> Unit = {}
+    ) = bindTextureViewWithVideo(tv, uri, scaleType, syncCondition = null, resultCallback)
+
+    fun bindTextureViewWithVideo(
+        tv: TextureView,
+        uri: Uri,
+        scaleType: ScaleType,
+        syncCondition: MutableStateFlow<SyncConditions>?,
+        resultCallback: (Boolean) -> Unit = {}
     ) {
-        tv.surfaceTextureListener = getSurfaceTextureListener(tv, uri, scaleType, resultCallback)
+        tv.surfaceTextureListener = getSurfaceTextureListener(
+            tv, uri, scaleType,
+            syncCondition, resultCallback
+        )
         tv.visibility = View.VISIBLE
     }
 
@@ -68,6 +85,7 @@ class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
         tv: TextureView,
         uri: Uri,
         scaleType: ScaleType,
+        syncCondition: MutableStateFlow<SyncConditions>? = null,
         resultCallback: (Boolean) -> Unit = {}
     ) = object : TextureView.SurfaceTextureListener {
         override fun onSurfaceTextureAvailable(
@@ -85,18 +103,24 @@ class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
                         setVideoScalingMode(MediaCodec.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING)
                     }
-                    setOnPreparedListener {
-                        Log.d("Video", "setOnPreparedListener")
-                        val matrix = VideoHelper.getMatrix(
-                            width,
-                            height,
-                            videoWidth,
-                            videoHeight,
-                            scaleType
+                    setOnPreparedListener { player ->
+                        fun action() = onPreparedListener(
+                            width, height, scaleType, tv, player, resultCallback
                         )
-                        tv.setTransform(matrix)
-                        it.start()
-                        resultCallback.invoke(true)
+
+                        if (syncCondition != null) {
+                            syncCondition.value = syncCondition.value.copy(
+                                isBackReady = true
+                            )
+                            tv.findViewTreeLifecycleOwner()?.lifecycleScope?.launch {
+                                syncCondition
+                                    .filter { it.isFrontReady }
+                                    .take(1)
+                                    .collect {
+                                        if (tv.context.isAlive()) action()
+                                    }
+                            }
+                        } else action()
                     }
                     setOnErrorListener { _, _, _ ->
                         Log.d("Video", "setOnErrorListener")
@@ -127,16 +151,37 @@ class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
         override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {}
     }
 
+    private fun MediaPlayer.onPreparedListener(
+        width: Int,
+        height: Int,
+        scaleType: ScaleType,
+        textureView: TextureView,
+        mediaPlayer: MediaPlayer,
+        resultCallback: (Boolean) -> Unit
+    ) {
+        Log.d("Video", "setOnPreparedListener")
+        val matrix = VideoHelper.getMatrix(
+            width,
+            height,
+            videoWidth,
+            videoHeight,
+            scaleType
+        )
+        textureView.setTransform(matrix)
+        mediaPlayer.start()
+        resultCallback.invoke(true)
+    }
+
     override fun onStop(owner: LifecycleOwner) {
         players.forEachIndexed { index, mediaPlayer ->
-            if (bindTextureView[index] != null)
+            if (bindTextureView.getOrNull(index) != null)
                 mediaPlayer.pause()
         }
     }
 
     override fun onResume(owner: LifecycleOwner) {
         players.forEachIndexed { index, mediaPlayer ->
-            if (bindTextureView[index] != null)
+            if (bindTextureView.getOrNull(index) != null)
                 mediaPlayer.start()
         }
     }
