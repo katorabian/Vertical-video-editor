@@ -1,5 +1,7 @@
 package com.katorabian.photoeditor
 
+import android.app.Activity
+import android.content.Context
 import android.graphics.SurfaceTexture
 import android.media.MediaCodec
 import android.media.MediaPlayer
@@ -197,5 +199,10 @@ class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
         }
         players = mutableListOf()
     }
+
+    private fun Context.isAlive() = runCatching {
+        val activity = this as? Activity ?: return false
+        return !activity.isFinishing && !activity.isDestroyed
+    }.getOrDefault(false)
 
 }

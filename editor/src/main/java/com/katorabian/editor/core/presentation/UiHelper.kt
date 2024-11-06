@@ -49,6 +49,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.katorabian.editor.common.extensions.addBitmapListener
 import com.katorabian.editor.common.extensions.addDrawableListener
+import com.katorabian.editor.common.extensions.toUrlNotCompressed
 import com.katorabian.base.BASE_URL
 import com.katorabian.base.BASE_URL_EVENT
 import com.katorabian.base.BASE_URL_POST
@@ -59,7 +60,6 @@ import com.katorabian.base.MIMETYPE_TEXT_PLAIN
 import com.katorabian.base.ONE
 import com.katorabian.base.ONE_FLOAT
 import com.katorabian.base.SPACE
-import com.katorabian.base.URL_SUFFIX_COVER
 import com.katorabian.base.ZERO
 import com.katorabian.base.ZERO_FLOAT
 import com.katorabian.base.ZERO_LONG
@@ -76,7 +76,7 @@ import com.katorabian.editor.model.annotations.UsingViewTag
 import com.katorabian.editor.model.model.ShareType
 import jp.wasabeef.blurry.Blurry
 import timber.log.Timber
-import kotlin.math.abs
+import com.google.android.material.R as GoogleR
 import com.katorabian.editor.core.R as CoreR
 
 
@@ -92,6 +92,7 @@ object UiHelper {
         else if (_visibility == null && visibility != View.GONE) visibility = View.GONE
     }
 
+    @Deprecated("Неочевидное, подлежит сносу")
     fun View.advVisible(_visibility: Boolean?) {
         visibility = if (_visibility == true) View.VISIBLE
         else if (_visibility == false) View.INVISIBLE
@@ -298,11 +299,15 @@ object UiHelper {
             }).preload()
     }
 
+    /**
+     * Грузит сперва фон в низком качестве + накидывает на него Blur.
+     * Содержит обработку ошибок
+     * */
     @UsingViewTag("Overrides views tag")
     fun loadPics(
         mainIv: ImageView,
         bgIv: ImageView,
-        imageUrl: String?,
+        urlCompressed: String?,
         onSuccess: () -> Unit = {},
     ) {
         @ColorInt val transparent = COLOR_INT_TRANSPARENT
@@ -314,103 +319,46 @@ object UiHelper {
         bgIv.setImageDrawable(transpHolder)
 
 
-        Glide.with(bgIv.context).asBitmap().load(imageUrl)
-            .addBitmapListener(onSuccess = { resource, source ->
-                resource?.let {
-                    //если пикча берется из инета
-                    val fromStorage = source != DataSource.REMOTE
-                    //мы юзаем скрытие
-                    if (!fromStorage) bgIv.alpha = ZERO_FLOAT
+        Glide.with(bgIv.context)
+            .asBitmap()
+            .load(urlCompressed) // toUrlCompressed() специально убран. Первый прогон со сжатым урлом
+            .addBitmapListener(
+                onSuccess = { resource, source ->
+                    resource?.let {
+                        //если пикча берется из инета
+                        val fromStorage = source != DataSource.REMOTE
+                        //мы юзаем скрытие
+                        if (!fromStorage) bgIv.alpha = ZERO_FLOAT
 
-                    Blurry.with(bgIv.context).from(it).into(bgIv)
-                    //и анимацию появления
-                    if (!fromStorage) bgIv.startAnimateAlphaVis(150) {
-                        val lastStart = bgIv.getTag(CoreR.id.glide_helper_time_start) as Long
-                        lastStart > featureStart
-                    }
-                }
-
-                Glide.with(mainIv.context).load(imageUrl?.removeSuffix(URL_SUFFIX_COVER))
-                    .addDrawableListener(onSuccess = { _, _ ->
-                        val lastStart = mainIv.getTag(CoreR.id.glide_helper_time_start) as Long
-                        if (lastStart <= featureStart) {
-                            onSuccess()
+                        Blurry.with(bgIv.context).from(it).into(bgIv)
+                        //и анимацию появления
+                        if (!fromStorage) bgIv.startAnimateAlphaVis(150) {
+                            val lastStart = bgIv.getTag(CoreR.id.glide_helper_time_start) as Long
+                            lastStart > featureStart
                         }
-                    }).into(mainIv)
-            }, onFailure = {
-                val fullLink = imageUrl?.removeSuffix(URL_SUFFIX_COVER)
-                if (fullLink != imageUrl) {
+                    }
+
+                    Glide.with(mainIv.context)
+                        .load(urlCompressed?.toUrlNotCompressed())
+                        .addDrawableListener(
+                            onSuccess = { _, _ ->
+                                val lastStart = mainIv.getTag(CoreR.id.glide_helper_time_start) as Long
+                                if (lastStart <= featureStart) {
+                                    onSuccess()
+                                }
+                            }
+                        ).into(mainIv)
+                },
+                onFailure = { // Обработка случая когда <imageUrl>_cover не существует
+                    val fullLink = urlCompressed?.toUrlNotCompressed()
+                    if (fullLink == urlCompressed) return@addBitmapListener
+
                     bgIv.post {
-                        if (!fullLink.equals(imageUrl)) loadPics(mainIv, bgIv, fullLink, onSuccess)
+                        if (!mainIv.isAttachedToWindow) return@post
+                        loadPics(mainIv, bgIv, fullLink, onSuccess)
                     }
                 }
-            }).preload()
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    fun View.setOnControllerListener(
-        actionDown: () -> Unit,
-        actionSwipeDown: () -> Unit,
-        actionLeft: () -> Unit,
-        actionRight: () -> Unit,
-        actionUp: () -> Unit,
-        generalAdditional: (() -> Unit)? = null
-    ) {
-        var downX = ZERO_FLOAT
-        var upX = ZERO_FLOAT
-        var downY = ZERO_FLOAT
-        var upY = ZERO_FLOAT
-        val swipeMinDistance = 40f
-        var time = System.currentTimeMillis()
-        setOnTouchListener { v, event ->
-            generalAdditional?.invoke()
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    downX = event.x
-                    downY = event.y
-                    time = System.currentTimeMillis()
-                    actionDown()
-                    return@setOnTouchListener false
-                }
-
-                MotionEvent.ACTION_UP -> {
-                    upX = event.x
-                    upY = event.y
-
-                    val deltaX: Float = downX - upX
-                    val deltaY: Float = downY - upY
-                    if (deltaY < ZERO && abs(deltaY) > swipeMinDistance) {
-                        actionSwipeDown()
-                        return@setOnTouchListener true
-                    }
-                    if (System.currentTimeMillis() - time < 200) {
-                        if (upX / v.width < 0.5) {
-                            actionLeft()
-                            return@setOnTouchListener true
-                        } else {
-                            actionRight()
-                            return@setOnTouchListener true
-                        }
-                    } else {
-                        actionUp()
-                        return@setOnTouchListener true
-                    }
-                }
-
-                MotionEvent.ACTION_CANCEL -> {
-                    upX = event.x
-                    upY = event.y
-
-                    val deltaX: Float = downX - upX
-                    val deltaY: Float = downY - upY
-                    if (deltaY < ZERO && abs(deltaY) > swipeMinDistance) {
-                        actionSwipeDown()
-                        return@setOnTouchListener true
-                    }
-                }
-            }
-            false
-        }
+            ).preload()
     }
 
     fun View.disableFocus() {
@@ -913,20 +861,21 @@ object UiHelper {
         )
     }
 
+
+    /** Для фиксирования BottomSheet на всю высоту экрана*/
     fun BottomSheetDialogFragment.disableBottomSheetDragging() {
-        this.dialog?.let {
-            val bottomSheet =
-                it.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) as FrameLayout
-            val behavior = BottomSheetBehavior.from(bottomSheet)
-            behavior.isDraggable = false
-        }
+        val bottomSheetDialog = dialog as? BottomSheetDialog ?: return
+        val bottomSheet = bottomSheetDialog.findViewById<View>(
+            GoogleR.id.design_bottom_sheet
+        ) as? FrameLayout
+
+        bottomSheet?: return
+        val behavior = BottomSheetBehavior.from(bottomSheet)
+        behavior.isDraggable = false
     }
-
-
     fun BottomSheetDialogFragment.expandDialogForFullHeight() {
-        val bottomSheetDialog = dialog as BottomSheetDialog
-        val parentLayout =
-            bottomSheetDialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+        val bottomSheetDialog = dialog as? BottomSheetDialog ?: return
+        val parentLayout = bottomSheetDialog.findViewById<View>(GoogleR.id.design_bottom_sheet)
         parentLayout?.let {
             val behaviour = BottomSheetBehavior.from(it)
             val layoutParams = it.layoutParams
