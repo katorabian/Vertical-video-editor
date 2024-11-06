@@ -68,7 +68,7 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
     }
 
     override fun addVideo(
-        playerManager: PlayerManagerForStoryEditor,
+        playerManager: com.katorabian.photoeditor.player.PlayerManagerForStoryEditor,
         videoUri: Uri,
         scaleType: ScaleType
     ) {

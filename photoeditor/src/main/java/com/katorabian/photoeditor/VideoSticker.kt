@@ -1,6 +1,5 @@
 package com.katorabian.photoeditor
 
-import android.icu.number.Scale
 import android.net.Uri
 import android.util.Log
 import android.view.TextureView
@@ -31,7 +30,7 @@ internal class VideoSticker(
 
     private var textureView: TextureView? = null
     fun buildView(
-        playerManager: PlayerManagerForStoryEditor,
+        playerManager: com.katorabian.photoeditor.player.PlayerManagerForStoryEditor,
         videoUri: Uri,
         scaleType: ScaleType
     ) {

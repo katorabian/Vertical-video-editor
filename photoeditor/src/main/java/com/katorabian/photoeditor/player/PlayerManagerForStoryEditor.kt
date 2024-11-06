@@ -1,4 +1,4 @@
-package com.katorabian.photoeditor
+package com.katorabian.photoeditor.player
 
 import android.app.Activity
 import android.content.Context
@@ -13,18 +13,13 @@ import android.view.TextureView
 import android.view.View
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.findViewTreeLifecycleOwner
-import androidx.lifecycle.lifecycleScope
 import com.katorabian.photoeditor.player.PlayerManager
 import com.katorabian.photoeditor.player.VideoHelper
-import com.katorabian.photoeditor.player.models.ScaleType
-import com.katorabian.photoeditor.player.models.SyncConditions
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.launch
+import com.katorabian.photoeditor.ScaleType
 
-class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
+class PlayerManagerForStoryEditor(
+    private val autoStart: Boolean = false
+) : PlayerManager, DefaultLifecycleObserver {
     private val countMaxPlayer: Int = 1
 
     private var players: MutableList<MediaPlayer> =
@@ -67,18 +62,9 @@ class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
         uri: Uri,
         scaleType: ScaleType,
         resultCallback: (Boolean) -> Unit = {}
-    ) = bindTextureViewWithVideo(tv, uri, scaleType, syncCondition = null, resultCallback)
-
-    fun bindTextureViewWithVideo(
-        tv: TextureView,
-        uri: Uri,
-        scaleType: ScaleType,
-        syncCondition: MutableStateFlow<SyncConditions>?,
-        resultCallback: (Boolean) -> Unit = {}
     ) {
         tv.surfaceTextureListener = getSurfaceTextureListener(
-            tv, uri, scaleType,
-            syncCondition, resultCallback
+            tv, uri, scaleType, resultCallback
         )
         tv.visibility = View.VISIBLE
     }
@@ -87,7 +73,6 @@ class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
         tv: TextureView,
         uri: Uri,
         scaleType: ScaleType,
-        syncCondition: MutableStateFlow<SyncConditions>? = null,
         resultCallback: (Boolean) -> Unit = {}
     ) = object : TextureView.SurfaceTextureListener {
         override fun onSurfaceTextureAvailable(
@@ -106,23 +91,14 @@ class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
                         setVideoScalingMode(MediaCodec.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING)
                     }
                     setOnPreparedListener { player ->
-                        fun action() = onPreparedListener(
-                            width, height, scaleType, tv, player, resultCallback
+                        onPreparedListener(
+                            width,
+                            height,
+                            scaleType,
+                            tv,
+                            player,
+                            resultCallback
                         )
-
-                        if (syncCondition != null) {
-                            syncCondition.value = syncCondition.value.copy(
-                                isBackReady = true
-                            )
-                            tv.findViewTreeLifecycleOwner()?.lifecycleScope?.launch {
-                                syncCondition
-                                    .filter { it.isFrontReady }
-                                    .take(1)
-                                    .collect {
-                                        if (tv.context.isAlive()) action()
-                                    }
-                            }
-                        } else action()
                     }
                     setOnErrorListener { _, _, _ ->
                         Log.d("Video", "setOnErrorListener")
@@ -170,21 +146,27 @@ class PlayerManagerForStoryEditor : PlayerManager, DefaultLifecycleObserver {
             scaleType
         )
         textureView.setTransform(matrix)
-        mediaPlayer.start()
+        if (autoStart) mediaPlayer.start()
         resultCallback.invoke(true)
     }
 
-    override fun onStop(owner: LifecycleOwner) {
+    override fun onStop(owner: LifecycleOwner) = onStop()
+    fun onStop() {
         players.forEachIndexed { index, mediaPlayer ->
-            if (bindTextureView.getOrNull(index) != null)
+            val textureView = bindTextureView.getOrNull(index)
+            if (textureView != null)
                 mediaPlayer.pause()
         }
     }
 
-    override fun onResume(owner: LifecycleOwner) {
+    override fun onResume(owner: LifecycleOwner) = onResume()
+    fun onResume() {
         players.forEachIndexed { index, mediaPlayer ->
-            if (bindTextureView.getOrNull(index) != null)
+            val textureView = bindTextureView.getOrNull(index)
+            if (textureView != null) {
                 mediaPlayer.start()
+                textureView.alpha = 1F
+            }
         }
     }
 

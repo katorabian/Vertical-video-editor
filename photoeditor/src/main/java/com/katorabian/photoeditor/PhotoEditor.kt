@@ -15,6 +15,7 @@ import androidx.annotation.RequiresPermission
 import androidx.annotation.UiThread
 import com.katorabian.photoeditor.player.models.ScaleType
 import com.katorabian.photoeditor.shape.ShapeBuilder
+import com.katorabian.photoeditor.player.PlayerManagerForStoryEditor
 
 /**
  * Created by Burhanuddin Rashid on 14/05/21.

@@ -30,8 +30,8 @@ import androidx.core.view.postDelayed
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.common.extensions.collectResultNavigation
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.editor.common.utils.hideSoftKeyboard
@@ -47,14 +47,15 @@ import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStora
 import com.katorabian.editor.R
 import com.katorabian.editor.databinding.FragmentVideoStoryEditorBinding
 import com.katorabian.photoeditor.PhotoEditorView
-import com.katorabian.photoeditor.PlayerManagerForStoryEditor
+import com.katorabian.photoeditor.player.PlayerManagerForStoryEditor
 import com.katorabian.editor.FFmpegStoryCreatorServiceManager
 import com.katorabian.editor.fragment.sticker_selection.PopupMetaStickerSelectorFragment
 import com.katorabian.editor.helper.dateFormatPattern
 import com.katorabian.editor.helper.drawWithWidget
 import com.katorabian.editor.helper.drawWithoutWidget
-import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -70,14 +71,14 @@ import com.katorabian.editor.core.R as CoreR
 
 class VideoStoryEditorFragment : Fragment() {
     private val videoUri: String? get() = arguments?.getString(VIDEO_URI_KEY)
-    private val fromCamera: Boolean get() = arguments?.getBoolean(FROM_CAMERA_KEY)?: false
+    private val fromCamera: Boolean get() = arguments?.getBoolean(FROM_CAMERA_KEY) ?: false
     private val videoExt: String? get() = arguments?.getString(VIDEO_EXT_KEY)
 
     private val viewModel by viewModel<StoryEditorViewModel>()
     private var _binding: FragmentVideoStoryEditorBinding? = null
     private val binding get() = checkNotNull(_binding)
 
-    private val playerManager by lazy { PlayerManagerForStoryEditor() }
+    private val playerManager by lazy { com.katorabian.photoeditor.player.PlayerManagerForStoryEditor() }
 
     var videoSrcPath: String? = null
     var videoSrcFile: File? = null
@@ -98,6 +99,15 @@ class VideoStoryEditorFragment : Fragment() {
 
     private var imageEditorHelper: ImageEditorHelper? =
         ImageEditorHelper(this, ::done, ::switchAudio)
+
+    private var resizeVideoViewJob: Job? = null
+    private val coroutineExceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        Log.e(
+            "VideoStoryEditorFragment error",
+            null,
+            throwable
+        )
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -302,7 +312,8 @@ class VideoStoryEditorFragment : Fragment() {
         )
         collectResultNavigation(
             PopupMetaStickerSelectorFragment::class.java,
-            imageEditorHelper!!::handleResultPopupMetaStickerSelectorFragment)
+            imageEditorHelper!!::handleResultPopupMetaStickerSelectorFragment
+        )
 
     }
 
@@ -355,7 +366,8 @@ class VideoStoryEditorFragment : Fragment() {
 
     private fun resizeVideoView() {
         var videoView: TextureView?
-        CoroutineScope(Dispatchers.IO).launch {
+        if (resizeVideoViewJob?.isActive == true) return
+        resizeVideoViewJob = lifecycleScope.launch(Dispatchers.IO + coroutineExceptionHandler) {
             do {
                 withContext(Dispatchers.Main) {
                     videoView = getVideoView()
@@ -432,7 +444,7 @@ class VideoStoryEditorFragment : Fragment() {
         )
         mediaWidth = retriever.extractMetadata(METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
         mediaHeight = retriever.extractMetadata(METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
-        videoLength = retriever.extractMetadata(METADATA_KEY_DURATION)?.toIntOrNull()?: 0
+        videoLength = retriever.extractMetadata(METADATA_KEY_DURATION)?.toIntOrNull() ?: 0
 
         val metaAngle = retriever.extractMetadata(METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
         if (metaAngle == 90 || metaAngle == 270) {
@@ -481,28 +493,27 @@ class VideoStoryEditorFragment : Fragment() {
     }
 
     override fun onDestroy() {
-        super.onDestroy()
+        imageEditorHelper = null
         lifecycle.removeObserver(playerManager)
+        super.onDestroy()
     }
 
     override fun onDestroyView() {
-        super.onDestroyView()
         imageEditorHelper?.cleanBinding()
         _binding = null
-    }
-
-    override fun onDetach() {
-        super.onDetach()
-        imageEditorHelper = null
+        super.onDestroyView()
     }
 
     companion object {
         @Keep
         private const val STORY_EDITOR_VIDEO_SOURCE_NAME = "story_editor_video_source"
+
         @Keep
         private const val VIDEO_URI_KEY = "videoUri"
+
         @Keep
         private const val FROM_CAMERA_KEY = "fromCamera"
+
         @Keep
         private const val VIDEO_EXT_KEY = "videoExt"
     }
