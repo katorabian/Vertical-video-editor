@@ -24,7 +24,14 @@ import androidx.camera.core.ImageCapture.ERROR_FILE_IO
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.camera.video.*
+import androidx.camera.video.FallbackStrategy
+import androidx.camera.video.MediaStoreOutputOptions
+import androidx.camera.video.Quality
+import androidx.camera.video.QualitySelector
+import androidx.camera.video.Recorder
+import androidx.camera.video.Recording
+import androidx.camera.video.VideoCapture
+import androidx.camera.video.VideoRecordEvent
 import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker
 import androidx.core.view.updatePadding
@@ -32,9 +39,11 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import com.google.android.material.tabs.TabLayoutMediator
+import com.katorabian.editor.common.extensions.popBackStack
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.base.EMPTY_STRING
 import com.katorabian.base.MIMETYPE_IMAGE_JPG
+import com.katorabian.base.MIMETYPE_VIDEO_MP4
 import com.katorabian.base.VIDEO_MP4_EXT
 import com.katorabian.base.ZERO
 import com.katorabian.base.ZERO_LONG
@@ -43,7 +52,8 @@ import com.katorabian.editor.core.utils.other.PermissionsExtensions
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.createMaterialAlertDialogBuilderWithMoreOptions
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.createMultiplePermissionsLauncher
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStorageAndVideoCameraPermission
-import com.katorabian.editor.model.model.Folder
+import com.katorabian.editor.core.presentation.component.media_selector.adapter.Folder
+import com.katorabian.editor.core.utils.other.Logger.loge
 import com.katorabian.editor.model.model.PhotoMedia
 import com.katorabian.editor.model.model.VideoMedia
 import com.katorabian.editor.databinding.FragmentCameraBinding
@@ -51,7 +61,7 @@ import com.katorabian.editor.adapter.CameraStoriesAdapter
 import com.katorabian.editor.helper.TimeIndicatorCallback
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Locale
 import kotlin.math.ceil
 import com.katorabian.editor.core.R as CoreR
 
@@ -262,7 +272,8 @@ class CameraFragment : Fragment() {
 
     @SuppressLint("RestrictedApi")
     private fun startCamera(cameraSelector: CameraSelector) {
-        val cameraProviderFuture = ProcessCameraProvider.getInstance(requireActivity())
+        val activitySafe = getActivityOrExit()?: return
+        val cameraProviderFuture = ProcessCameraProvider.getInstance(activitySafe)
 
         cameraProviderFuture.addListener({
             val cameraProvider: ProcessCameraProvider = cameraProviderFuture.get()
@@ -275,11 +286,11 @@ class CameraFragment : Fragment() {
             val (previewWidth, previewHeight) = getPreviewDimension()
             imageCapture = ImageCapture.Builder()
                 .also { builder ->
-                    val cameraManager = activity
-                        ?.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+                    val cameraManager = activitySafe
+                        .getSystemService(Context.CAMERA_SERVICE) as CameraManager
 
                     val maxHeight = getCaptureMaxPossibleHeight(cameraManager, modeCamera)
-                    val correctHeight = maxHeight?: previewHeight
+                    val correctHeight = maxHeight ?: previewHeight
 
                     val calcWidth = correctHeight.toFloat() / previewHeight * previewWidth
                     val correctWidth = ceil(calcWidth).toInt()
@@ -306,10 +317,11 @@ class CameraFragment : Fragment() {
                     viewLifecycleOwner, cameraSelector, preview, imageCapture, videoCapture
                 )
             } catch (exc: Exception) {
+                loge(exc)
                 showToast(CoreR.string.error_camera)
             }
 
-        }, ContextCompat.getMainExecutor(requireActivity()))
+        }, ContextCompat.getMainExecutor(activitySafe))
     }
 
     private fun getCaptureMaxPossibleHeight(
@@ -364,6 +376,7 @@ class CameraFragment : Fragment() {
 
     private fun takePhoto(retry: Boolean = false) {
         val imageCapture = imageCapture ?: return
+        val activitySafe = getActivityOrExit()?: return
 
         val name = SimpleDateFormat(FILENAME_FORMAT, Locale.US)
             .format(System.currentTimeMillis())
@@ -385,14 +398,14 @@ class CameraFragment : Fragment() {
 
         val outputOptions = ImageCapture.OutputFileOptions
             .Builder(
-                requireActivity().contentResolver ?: return,
+                activitySafe.contentResolver ?: return,
                 MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
                 contentValues
             ).build()
 
         imageCapture.takePicture(
             outputOptions,
-            ContextCompat.getMainExecutor(requireActivity()),
+            ContextCompat.getMainExecutor(activitySafe),
             object : ImageCapture.OnImageSavedCallback {
                 override fun onError(exc: ImageCaptureException) {
                     if (exc.imageCaptureError == ERROR_FILE_IO) {
@@ -427,34 +440,37 @@ class CameraFragment : Fragment() {
 
     private fun takeVideo(icLaunchCamera: ImageView) {
         val videoCapture = this.videoCapture ?: return
+        val activitySafe = getActivityOrExit()?: return
 
         // create and start a new recording session
         val name = SimpleDateFormat(FILENAME_FORMAT, Locale.US)
             .format(System.currentTimeMillis())
         val contentValues = ContentValues().apply {
             put(MediaStore.Video.Media.DISPLAY_NAME, name)
-            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+            put(MediaStore.Video.Media.MIME_TYPE, MIMETYPE_VIDEO_MP4)
             put(MediaStore.Video.Media.BUCKET_ID, folder.id)
             put(MediaStore.Video.Media.BUCKET_DISPLAY_NAME, folder.name)
         }
 
         val mediaStoreOutputOptions = MediaStoreOutputOptions
-            .Builder(requireActivity().contentResolver, MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
+            .Builder(
+                activitySafe.contentResolver,
+                MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+            )
             .setContentValues(contentValues)
             .build()
-        recording = videoCapture.output.prepareRecording(requireActivity(), mediaStoreOutputOptions)
+        recording = videoCapture.output.prepareRecording(activitySafe, mediaStoreOutputOptions)
             .apply {
-                if (PermissionChecker.checkSelfPermission(
-                        requireActivity(),
-                        Manifest.permission.RECORD_AUDIO
-                    ) ==
-                    PermissionChecker.PERMISSION_GRANTED
-                ) {
+                val recordAudioPermission = PermissionChecker
+                    .checkSelfPermission(activitySafe, Manifest.permission.RECORD_AUDIO)
+
+                if (recordAudioPermission == PermissionChecker.PERMISSION_GRANTED) {
                     withAudioEnabled()
                 }
             }
-            .start(ContextCompat.getMainExecutor(requireActivity())) { recordEvent ->
+            .start(ContextCompat.getMainExecutor(activitySafe)) { recordEvent ->
                 fun confusedStopRecording(message: Int, vararg args: String) {
+                    recording?.stop()
                     recording?.close()
                     recording = null
                     showToast(message, *args)
@@ -474,7 +490,7 @@ class CameraFragment : Fragment() {
                             ) {
                                 val mediaContent = VideoMedia(
                                     ZERO_LONG, recordEvent.outputResults.outputUri,
-                                    EMPTY_STRING, ZERO, EMPTY_STRING, VIDEO_MP4_EXT, ZERO
+                                    EMPTY_STRING, ZERO, EMPTY_STRING, VIDEO_MP4_EXT, duration = ZERO
                                 )
 
                                 viewModel.goVideoStoryEditor(
@@ -503,22 +519,24 @@ class CameraFragment : Fragment() {
 
                 }
             }
+    }
 
-
+    private fun getActivityOrExit() = activity.also {
+        if (it == null) popBackStack()
     }
 
     override fun onPause() {
-        super.onPause()
         onPageChangeCallback?.let { binding.vpStoriesCamera.unregisterOnPageChangeCallback(it) }
+        super.onPause()
     }
 
     override fun onDestroyView() {
-        super.onDestroyView()
         videoTimerCallback.cancel()
         tabLayoutMediator?.detach()
         tabLayoutMediator = null
         binding.vpStoriesCamera.adapter = null
         _binding = null
+        super.onDestroyView()
     }
 
     companion object {
