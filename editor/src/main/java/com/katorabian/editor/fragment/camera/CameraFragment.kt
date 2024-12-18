@@ -41,6 +41,7 @@ import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import com.google.android.material.tabs.TabLayoutMediator
 import com.katorabian.editor.common.extensions.popBackStack
 import com.katorabian.editor.common.extensions.showToast
+import com.katorabian.editor.common.models.UiText
 import com.katorabian.base.EMPTY_STRING
 import com.katorabian.base.MIMETYPE_IMAGE_JPG
 import com.katorabian.base.MIMETYPE_VIDEO_MP4
@@ -48,12 +49,12 @@ import com.katorabian.base.VIDEO_MP4_EXT
 import com.katorabian.base.ZERO
 import com.katorabian.base.ZERO_LONG
 import com.katorabian.editor.core.presentation.appbar.appBarController
+import com.katorabian.editor.core.presentation.component.media_selector.adapter.Folder
+import com.katorabian.editor.core.utils.other.Logger.loge
 import com.katorabian.editor.core.utils.other.PermissionsExtensions
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.createMaterialAlertDialogBuilderWithMoreOptions
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.createMultiplePermissionsLauncher
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStorageAndVideoCameraPermission
-import com.katorabian.editor.core.presentation.component.media_selector.adapter.Folder
-import com.katorabian.editor.core.utils.other.Logger.loge
 import com.katorabian.editor.model.model.PhotoMedia
 import com.katorabian.editor.model.model.VideoMedia
 import com.katorabian.editor.databinding.FragmentCameraBinding
@@ -62,6 +63,7 @@ import com.katorabian.editor.helper.TimeIndicatorCallback
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.text.SimpleDateFormat
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.ceil
 import com.katorabian.editor.core.R as CoreR
 
@@ -74,6 +76,8 @@ class CameraFragment : Fragment() {
 
     private val folder by lazy { Folder.BASE_FOLDER }
     private var modeCamera = CameraSelector.DEFAULT_BACK_CAMERA
+    private var lastCameraMediaType = CameraMediaType.UNDEFINED
+    private var separateCameraUseCases = AtomicBoolean(false)
 
     private val viewModel by viewModel<CameraViewModel>()
 
@@ -91,7 +95,9 @@ class CameraFragment : Fragment() {
     private val adapter by lazy {
         CameraStoriesAdapter(
             videoTimerCallback,
-            ::takePhotoDelegate, ::startRecording, ::endRecording,
+            ::takePhotoDelegate,
+            ::startRecording,
+            ::endRecording,
             ::goTextStoryEditor
         )
     }
@@ -137,7 +143,7 @@ class CameraFragment : Fragment() {
                 CameraSelector.DEFAULT_FRONT_CAMERA
             else
                 CameraSelector.DEFAULT_BACK_CAMERA
-            startCamera(modeCamera)
+            startCamera(modeCamera, lastCameraMediaType)
         }
         binding.ivGoGallery.setOnClickListener {
             viewModel.goStorySelection(this)
@@ -152,7 +158,7 @@ class CameraFragment : Fragment() {
         binding.root.clipToPadding = false
     }
 
-    private fun onPermissionReceived() = startCamera(modeCamera)
+    private fun onPermissionReceived() = startCamera(modeCamera, lastCameraMediaType)
     private fun checkOrRequestPermissionsAgain() {
         context?.let {
             val storageGranted = PermissionsExtensions.checkStoragePermissionGranted(it)
@@ -213,19 +219,40 @@ class CameraFragment : Fragment() {
             checkOrRequestPermissionsAgain()
         }
 
-        if (onPageChangeCallback == null) onPageChangeCallback = object : OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                super.onPageSelected(position)
-                if (position == CameraStoriesAdapter.VIDEO_CAMERA) {
-                    context?.let {
-                        if (!PermissionsExtensions.checkVideoCameraPermissionGranted(it)) {
-                            audioCallerLauncher.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
-                        }
-                    }
-                } else endRecording()
-            }
-        }
+        if (onPageChangeCallback == null) onPageChangeCallback = createPageChangeCallback()
         onPageChangeCallback?.let { binding.vpStoriesCamera.registerOnPageChangeCallback(it) }
+    }
+
+    private fun createPageChangeCallback() = object : OnPageChangeCallback() {
+        override fun onPageSelected(position: Int) {
+            super.onPageSelected(position)
+            val isVideoPageNow = position == CameraStoriesAdapter.VIDEO_CAMERA
+            if (isVideoPageNow) {
+                context?.let {
+                    if (!PermissionsExtensions.checkVideoCameraPermissionGranted(it)) {
+                        audioCallerLauncher.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
+                    }
+                }
+            } else endRecording()
+
+            val currCameraMediaType = mediaTypeFromPage(position)
+            if (separateCameraUseCases.get()) {
+                val noNeedAnyCamera = currCameraMediaType == CameraMediaType.UNDEFINED
+                val cameraTypeAgain = currCameraMediaType == lastCameraMediaType
+                if (!noNeedAnyCamera && !cameraTypeAgain) {
+                    startCamera(modeCamera, currCameraMediaType)
+                }
+            }
+            lastCameraMediaType = currCameraMediaType
+        }
+    }
+
+    private fun mediaTypeFromPage(pagePos: Int): CameraMediaType {
+        return when (pagePos) {
+            CameraStoriesAdapter.PHOTO_CAMERA -> CameraMediaType.IMAGE
+            CameraStoriesAdapter.VIDEO_CAMERA -> CameraMediaType.VIDEO
+            else -> CameraMediaType.UNDEFINED
+        }
     }
 
     private fun bindViewPager() {
@@ -271,7 +298,7 @@ class CameraFragment : Fragment() {
     }
 
     @SuppressLint("RestrictedApi")
-    private fun startCamera(cameraSelector: CameraSelector) {
+    private fun startCamera(cameraSelector: CameraSelector, mediaType: CameraMediaType) {
         val activitySafe = getActivityOrExit()?: return
         val cameraProviderFuture = ProcessCameraProvider.getInstance(activitySafe)
 
@@ -311,17 +338,53 @@ class CameraFragment : Fragment() {
                 .build()
             videoCapture = VideoCapture.withOutput(recorder)
 
-            try {
-                cameraProvider.unbindAll()
-                cameraProvider.bindToLifecycle(
-                    viewLifecycleOwner, cameraSelector, preview, imageCapture, videoCapture
-                )
-            } catch (exc: Exception) {
-                loge(exc)
-                showToast(CoreR.string.error_camera)
-            }
+            rebindCamera(mediaType, cameraProvider, cameraSelector, preview)
 
         }, ContextCompat.getMainExecutor(activitySafe))
+    }
+
+    // Девайсы Xiaomi с SDK <= 28 могут не суметь запустить камеры с полным набором функций
+    private fun rebindCamera(
+        mediaType: CameraMediaType,
+        cameraProvider: ProcessCameraProvider,
+        cameraSelector: CameraSelector,
+        preview: Preview,
+    ) {
+        cameraProvider.unbindAll()
+        runCatching {
+            val captureUseCase = if (separateCameraUseCases.get()) {
+                if (mediaType == CameraMediaType.VIDEO)
+                    arrayOf(videoCapture)
+                else
+                    arrayOf(imageCapture)
+            } else {
+                arrayOf(imageCapture, videoCapture)
+            }
+
+            cameraProvider.bindToLifecycle(
+                viewLifecycleOwner,
+                cameraSelector,
+                preview,
+                *captureUseCase
+            )
+        }.getOrElse { exception ->
+            loge(exception)
+            if (!separateCameraUseCases.get()) {
+                separateCameraUseCases.set(true)
+                rebindCamera(mediaType, cameraProvider, cameraSelector, preview)
+            } else {
+                showErrorAndGoBack(
+                    UiText.StringResource(CoreR.string.error_camera)
+                )
+            }
+        }
+    }
+
+    private fun showErrorAndGoBack(uiText: UiText? = null) {
+        val message = uiText?: UiText.StringResource(CoreR.string.error_camera)
+
+        showToast(message)
+        popBackStack()
     }
 
     private fun getCaptureMaxPossibleHeight(

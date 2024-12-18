@@ -10,8 +10,8 @@ import com.katorabian.editor.core.adapters.AbstractBindingViewHolder
 import com.katorabian.editor.core.presentation.UiHelper.advVisible
 import com.katorabian.editor.databinding.ItemCameraPageHolderBinding
 import com.katorabian.editor.databinding.ItemTextEditorHolderBinding
-import com.katorabian.editor.helper.TimeIndicatorCallback
 import com.katorabian.editor.fragment.camera.CameraFragment.Companion.VIDEO_MAX_DURATION
+import com.katorabian.editor.helper.TimeIndicatorCallback
 
 class CameraStoriesAdapter(
     private val videoTimeCallback: TimeIndicatorCallback,
@@ -19,7 +19,7 @@ class CameraStoriesAdapter(
     private val startVideoRecording: (ImageView) -> Unit,
     private val _endVideoRecording: () -> Unit,
     private val goTextStoryEditor: () -> Unit,
-): RecyclerView.Adapter<AbstractBindingViewHolder>() {
+) : RecyclerView.Adapter<AbstractBindingViewHolder>() {
 
     internal fun finishPart(binding: ItemCameraPageHolderBinding) {
         _endVideoRecording()
@@ -54,7 +54,7 @@ class CameraStoriesAdapter(
 
     inner class CameraStoriesViewHolder(
         private val binding: ItemCameraPageHolderBinding
-    ): AbstractBindingViewHolder(binding.root) {
+    ) : AbstractBindingViewHolder(binding.root) {
         var videoRecordingActive = false
 
         override fun onBind(itemPosition: Int) {
@@ -90,7 +90,7 @@ class CameraStoriesAdapter(
 
     inner class TextEditorViewHolder(
         private val binding: ItemTextEditorHolderBinding
-    ): AbstractBindingViewHolder(binding.root) {
+    ) : AbstractBindingViewHolder(binding.root) {
         override fun onBind(itemPosition: Int) {
             binding.root.setOnClickListener { goTextStoryEditor() }
         }
@@ -99,7 +99,7 @@ class CameraStoriesAdapter(
     companion object {
         const val PHOTO_CAMERA = 0
         const val TEXT_EDITOR = 1
-        val VIDEO_CAMERA = 2
+        const val VIDEO_CAMERA = 2
     }
 
     fun ItemCameraPageHolderBinding.setStateActive(stateActive: Boolean) {
