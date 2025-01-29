@@ -645,9 +645,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         fun enqueueJob(context: Context, data: Intent) {
             val componentName =
                 ComponentName(context, FFmpegStoryCreatorServiceManager::class.java)
-            val jobInfo = JobInfo.Builder(JOB_ID, componentName)
-                .setRequiresBatteryNotLow(true)
-                .build()
+            val jobInfo = JobInfo.Builder(JOB_ID, componentName).build()
             val jobScheduler = context.getSystemService(JOB_SCHEDULER_SERVICE) as JobScheduler
 
             val workItem = JobWorkItem(data)
