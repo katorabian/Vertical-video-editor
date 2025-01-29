@@ -12,6 +12,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.widget.Toast
 import androidx.core.net.toUri
 import com.katorabian.base.EMPTY_STRING
@@ -47,6 +48,7 @@ import com.katorabian.editor.helper.VideoEditorKeys.PARAM_COVER_RESULT
 import com.katorabian.editor.helper.VideoEditorKeys.PARAM_RESULT
 import com.katorabian.editor.helper.dateFormatPattern
 import io.microshow.rxffmpeg.RxFFmpegInvoke
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -71,10 +73,19 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
 
     @Volatile
     private var jobParams: JobParameters? = null
+
     @Volatile
     private var currentWorkItem: JobWorkItem? = null
 
     private val notifHelper = NotificationHelper(this)
+
+    private val coroutineExceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        Log.e(
+            "FFmpegStoryCreatorServiceManager error",
+            null,
+            throwable
+        )
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -101,6 +112,10 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         return true
     }
 
+    /**
+     * Нарезка (первичная / добавлено в процессе формирования первой) /
+     * Обработка следующего отрезка
+     * */
     private fun completeCurrentAndGoNext() {
         calcScope.launch {
             loge("completeCurrentAndGoNext")
@@ -150,9 +165,9 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
     private val context: Context get() = applicationContext
     private var ffmpegSubscriber: FFmpegSubscriber? = null
     private val calcs = StoryManagerCalculations()
-    private val mainScope = CoroutineScope(Dispatchers.Main)
-    private val ioScope = CoroutineScope(Dispatchers.IO)
-    private val calcScope = CoroutineScope(Dispatchers.Default)
+    private val mainScope = CoroutineScope(Dispatchers.Main + coroutineExceptionHandler)
+    private val ioScope = CoroutineScope(Dispatchers.IO + coroutineExceptionHandler)
+    private val calcScope = CoroutineScope(Dispatchers.Default + coroutineExceptionHandler)
     private var toastHandler: Handler? = null
     private var isSend: AtomicBoolean = AtomicBoolean(false)
 
@@ -204,6 +219,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
 
         val commands = StringBuilder()
             .append(C_MAIN_PREFIX).append(srcFilePath)
+            .append(' ').append(C_MOV_FLAGS)
             .append(' ').append(C_MAX_QUEUE_SIZE)
             .append(C_FROM_SECONDS).append(fromSeconds)
             .append(C_TO_SECONDS).append(toSeconds)
@@ -228,9 +244,11 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
                     enqueueJob(context, intent)
                     cutNextPart(currentPart + ONE, partsCount)
                 }
+
                 FFmpegSubscriber.FFmpegResult.Failure -> {
                     completeCurrentAndGoNext()
                 }
+
                 FFmpegSubscriber.FFmpegResult.Cancel -> {
                     jobFinished(jobParams, false) //Перезапускать?
                 }
@@ -289,141 +307,146 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
             fullPartsCount
     }
 
-    private fun runEditorWithCallbacks(operation: FFmpegOperation) = mainScope.launch {
-        logd("runEditorWithCallbacks::${operation.name}")
-        /** Инициализировать каждый раз! Не исправлять!*/
-        val readFrom: File = withContext(ioScope.coroutineContext) {
-            sourceFileCopy(context, File(srcFilePath).toUri(), STORY_COPY_NAME)
-        } ?: run {
-            jobFinished(jobParams, false)
-            return@launch
-        }
-        if (!readFrom.exists()) {
-            readFrom.parentFile?.mkdirs()
-            readFrom.mkdir()
-        }
+    private fun runEditorWithCallbacks(operation: FFmpegOperation) =
+        mainScope.launch {
+            logd("runEditorWithCallbacks::${operation.name}")
+            /** Инициализировать каждый раз! Не исправлять!*/
+            val readFrom: File = withContext(ioScope.coroutineContext) {
+                sourceFileCopy(context, File(srcFilePath).toUri(), STORY_COPY_NAME)
+            } ?: run {
+                jobFinished(jobParams, false)
+                return@launch
+            }
+            if (!readFrom.exists()) {
+                readFrom.parentFile?.mkdirs()
+                readFrom.mkdir()
+            }
 
-        val commandPrefix = StringBuilder(C_MAIN_PREFIX).append(readFrom).append(' ') // input
-        if (operation !in arrayOf(FFmpegOperation.STICKER, FFmpegOperation.SAVE_TO_STORAGE))
-            commandPrefix.append(C_MAX_QUEUE_SIZE).append(' ')
+            val commandPrefix = StringBuilder(C_MAIN_PREFIX).append(readFrom).append(' ') // input
+            if (operation !in arrayOf(FFmpegOperation.STICKER, FFmpegOperation.SAVE_TO_STORAGE))
+                commandPrefix.append(C_MAX_QUEUE_SIZE).append(' ')
 
-        val outputPath = when (operation) {
-            FFmpegOperation.SAVE_TO_STORAGE -> initAndGetStoreDir()?.absolutePath
-            else -> srcFilePath
-        }
-        val commandSuffix = StringBuilder(C_MAIN_SUFFIX)
-            .append(C_BIT_SPEED_LIMIT).append(' ')
-            .append(outputPath)
+            val outputPath = when (operation) {
+                FFmpegOperation.SAVE_TO_STORAGE -> initAndGetStoreDir()?.absolutePath
+                else -> srcFilePath
+            }
+            val commandSuffix = StringBuilder(C_MAIN_SUFFIX)
+                .append(C_BIT_SPEED_LIMIT).append(' ')
+                .append(outputPath)
 
-        val command = StringBuilder()
-        when (operation) {
-            FFmpegOperation.QUALITY -> command
-                /** QUALITY */
-                .append(C_VIDEO_CODEC).append(' ')
-                .append(C_COLOR_SPACE_FORMAT).append(' ')
-                .append(C_FRAMERATE_LIMIT).append(' ')
-                /** SOUND */
-                .also {
-                    if (!audioFlag) it.append(C_MUTE).append(' ')
+            val command = StringBuilder()
+            when (operation) {
+                FFmpegOperation.QUALITY -> command
+                    /** QUALITY */
+                    .append(C_VIDEO_CODEC).append(' ')
+                    .append(C_COLOR_SPACE_FORMAT).append(' ')
+                    .append(C_FRAMERATE_LIMIT).append(' ')
+                    /** SOUND */
+                    .also {
+                        if (!audioFlag) it.append(C_MUTE).append(' ')
+                    }
+                    .append(C_VIDEO_FILTER).append(' ')
+                    .append(C_SAVE_LENGTH).append(',')
+                    /** CROP CAMERA RATIO */
+                    .logPreCropData()
+                    .append(C_CROP)
+                    .append(calcs.corrMediaWidth).append(':') // width
+                    .append(calcs.corrMediaHeight).append(':') // height
+                    .append((calcs.mediaWidth - calcs.corrMediaWidth) / 2).append(':') // x
+                    .append((calcs.mediaHeight - calcs.corrMediaHeight) / 2) // y
+                    .append(',')
+                    /** SCALE */
+                    .append(C_SCALE)
+                    .append(calcs.scaledWidth.toInt()).append(':')
+                    .append(calcs.scaledHeight.toInt())
+
+                FFmpegOperation.SRC_ROTATE -> command
+                    .append(C_VIDEO_FILTER).append(' ')
+                    /** INSERT IN BACKGROUND */
+                    .append(C_PAD)
+                    .logSqrtData()
+                    .append(calcs.squareSide.toInt()).append(':') // width
+                    .append(calcs.squareSide.toInt()).append(':') // height
+                    .append(((calcs.squareSide - calcs.scaledWidth) / 2).toInt()).append(':') // x
+                    .append(((calcs.squareSide - calcs.scaledHeight) / 2).toInt()).append(':') // y
+                    .append(C_COLOR).append(calcs.averageColorString) // background color
+                    .append(',')
+                    /** ROTATION */
+                    .append(C_ROTATE)
+                    .append(PI / 180 * videoAngle).append(':') // rotation
+                    .append(C_COLOR_SHORT).append(calcs.averageColorString) // background color
+                    .append(',')
+                    /** CROP */
+                    .append(C_CROP)
+                    .append(calcs.newSrcWidth.toInt()).append(':') // width
+                    .append(calcs.newSrcHeight.toInt()).append(':') // height
+                    .append(calcs.cropXfrom.toInt()).append(':') // x
+                    .append(calcs.cropYfrom.toInt()) // y
+                FFmpegOperation.INSERT -> command
+                    .append(C_VIDEO_FILTER).append(' ')
+                    .append(C_PAD)
+                    .append(calcs.rootViewWidth).append(':') // width of back frame
+                    .append(calcs.rootViewHeight).append(':') // height of back frame
+                    .append(calcs.sqrMostLeftPoint.toInt()).append(':') // x
+                    .append(calcs.sqrMostTopPoint.toInt()).append(':') // y
+                    .append(C_COLOR).append(calcs.averageColorString) // background color
+                FFmpegOperation.STICKER -> command.apply {
+                    if (foregroundNonClickStickerPath != null) {
+                        append(C_INPUT).append(' ').append(foregroundNonClickStickerPath)
+                            .append(' ')
+                        append(C_FILTER_COMPLEX).append(' ').append(C_OVERLAY)
+                        append(COORD_AXIS_MIN).append(':')
+                        append(COORD_AXIS_MIN).also {
+                            foregroundNonClickStickerPath = null
+                        }
+                    }
                 }
-                .append(C_VIDEO_FILTER).append(' ')
-                .append(C_SAVE_LENGTH).append(',')
-                /** CROP CAMERA RATIO */
-                .logPreCropData()
-                .append(C_CROP)
-                .append(calcs.corrMediaWidth).append(':') // width
-                .append(calcs.corrMediaHeight).append(':') // height
-                .append((calcs.mediaWidth - calcs.corrMediaWidth) / 2).append(':') // x
-                .append((calcs.mediaHeight - calcs.corrMediaHeight) / 2) // y
-                .append(',')
-                /** SCALE */
-                .append(C_SCALE)
-                .append(calcs.scaledWidth.toInt()).append(':')
-                .append(calcs.scaledHeight.toInt())
 
-            FFmpegOperation.SRC_ROTATE -> command
-                .append(C_VIDEO_FILTER).append(' ')
-                /** INSERT IN BACKGROUND */
-                .append(C_PAD)
-                .logSqrtData()
-                .append(calcs.squareSide.toInt()).append(':') // width
-                .append(calcs.squareSide.toInt()).append(':') // height
-                .append(((calcs.squareSide - calcs.scaledWidth) / 2).toInt()).append(':') // x
-                .append(((calcs.squareSide - calcs.scaledHeight) / 2).toInt()).append(':') // y
-                .append(C_COLOR).append(calcs.averageColorString) // background color
-                .append(',')
-                /** ROTATION */
-                .append(C_ROTATE)
-                .append(PI / 180 * videoAngle).append(':') // rotation
-                .append(C_COLOR_SHORT).append(calcs.averageColorString) // background color
-                .append(',')
-                /** CROP */
-                .append(C_CROP)
-                .append(calcs.newSrcWidth.toInt()).append(':') // width
-                .append(calcs.newSrcHeight.toInt()).append(':') // height
-                .append(calcs.cropXfrom.toInt()).append(':') // x
-                .append(calcs.cropYfrom.toInt()) // y
-            FFmpegOperation.INSERT -> command
-                .append(C_VIDEO_FILTER).append(' ')
-                .append(C_PAD)
-                .append(calcs.rootViewWidth).append(':') // width of back frame
-                .append(calcs.rootViewHeight).append(':') // height of back frame
-                .append(calcs.sqrMostLeftPoint.toInt()).append(':') // x
-                .append(calcs.sqrMostTopPoint.toInt()).append(':') // y
-                .append(C_COLOR).append(calcs.averageColorString) // background color
-            FFmpegOperation.STICKER -> command.apply {
-                if (foregroundNonClickStickerPath != null) {
-                    append(C_INPUT).append(' ').append(foregroundNonClickStickerPath).append(' ')
-                    append(C_FILTER_COMPLEX).append(' ').append(C_OVERLAY)
-                    append(COORD_AXIS_MIN).append(':')
-                    append(COORD_AXIS_MIN).also {
-                        foregroundNonClickStickerPath = null
+                FFmpegOperation.SAVE_TO_STORAGE -> command.apply {
+                    if (foregroundClickStickerPath != null) {
+                        append(C_INPUT).append(' ').append(foregroundClickStickerPath).append(' ')
+                        append(C_FILTER_COMPLEX).append(' ').append(C_OVERLAY)
+                        append(COORD_AXIS_MIN).append(':')
+                        append(COORD_AXIS_MIN).also {
+                            foregroundClickStickerPath = null
+                        }
                     }
                 }
             }
-            FFmpegOperation.SAVE_TO_STORAGE -> command.apply {
-                if (foregroundClickStickerPath != null) {
-                    append(C_INPUT).append(' ').append(foregroundClickStickerPath).append(' ')
-                    append(C_FILTER_COMPLEX).append(' ').append(C_OVERLAY)
-                    append(COORD_AXIS_MIN).append(':')
-                    append(COORD_AXIS_MIN).also {
-                        foregroundClickStickerPath = null
+            loge(command.toString())
+
+            if (command.isBlank()) {
+                onVideoBuildComplete()
+                return@launch
+            }
+
+            val commands: Array<String> = commandPrefix
+                .append(command)
+                .append(commandSuffix)
+                .split(SPACE).toTypedArray()
+
+            calcScope.launch {
+                val ffmpegResult = runFFmpegEditProcess(
+                    arrayOfCommands = commands,
+                    videoEditPhase = operation.ordinal + ONE,
+                    phasesCount = FFmpegOperation.values().count()
+                )
+
+                when (ffmpegResult) {
+                    FFmpegSubscriber.FFmpegResult.Success -> {
+                        toggleServiceStageFrom(operation)
+                    }
+
+                    FFmpegSubscriber.FFmpegResult.Failure -> {
+                        completeCurrentAndGoNext()
+                    }
+
+                    FFmpegSubscriber.FFmpegResult.Cancel -> {
+                        jobFinished(jobParams, false) //Перезапускать?
                     }
                 }
             }
         }
-        loge(command.toString())
-
-        if (command.isBlank()) {
-            onVideoBuildComplete()
-            return@launch
-        }
-
-        val commands: Array<String> = commandPrefix
-            .append(command)
-            .append(commandSuffix)
-            .split(SPACE).toTypedArray()
-
-        calcScope.launch {
-            val ffmpegResult = runFFmpegEditProcess(
-                arrayOfCommands = commands,
-                videoEditPhase = operation.ordinal + ONE,
-                phasesCount = FFmpegOperation.values().count()
-            )
-
-            when (ffmpegResult) {
-                FFmpegSubscriber.FFmpegResult.Success -> {
-                    toggleServiceStageFrom(operation)
-                }
-                FFmpegSubscriber.FFmpegResult.Failure -> {
-                    completeCurrentAndGoNext()
-                }
-                FFmpegSubscriber.FFmpegResult.Cancel -> {
-                    jobFinished(jobParams, false) //Перезапускать?
-                }
-            }
-        }
-    }
 
     /**
      * Переключает состояния основного процесса для одного (15-тисекундного) отрезка видео
@@ -525,11 +548,14 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
 
         val mimeType = extractMimeType(File(srcFilePath))
         Logger.loge("mimeType: ", mimeType.toString())
-        currVideoExt = mimeType?.split('/')?.last()?: VIDEO_MP4_EXT
+        currVideoExt = mimeType?.split('/')?.last() ?: VIDEO_MP4_EXT
 
         /** Runs just once */
-        if (fullLength > MAX_DURATION_MILLIS && partNumber == ZERO) runVideoCutter()
-        else runVideoCreator()
+        if (fullLength > MAX_DURATION_MILLIS && partNumber == ZERO) {
+            runVideoCutter()
+        } else {
+            runVideoCreator()
+        }
     }
 
     override fun updateProgress(progress: Int, max: Int) {
@@ -560,10 +586,11 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         @Volatile
         private var currVideoExt: String = VIDEO_MP4_EXT
         private val STORY_COPY_NAME get() = "created_storyCopy.$currVideoExt"
-        private val STORE_RESULT_STORY_NAME: String get() {
-            val sdf = SimpleDateFormat(dateFormatPattern, Locale.ROOT)
-            return "creator_story_with_stickers_${sdf.format(Date())}.$currVideoExt"
-        }
+        private val STORE_RESULT_STORY_NAME: String
+            get() {
+                val sdf = SimpleDateFormat(dateFormatPattern, Locale.ROOT)
+                return "creator_story_with_stickers_${sdf.format(Date())}.$currVideoExt"
+            }
 
         private fun longStoryPart(num: Int): String = "creator_cut_longStory_$num.$currVideoExt"
         private const val MAX_DURATION_MILLIS = 15000
@@ -576,16 +603,19 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         /** Commands patterns */
         private const val C_FRAMERATE_LIMIT = "-r:v 30" //30 fps is too low
         private const val C_MAIN_PREFIX = "ffmpeg -y -i "
-        private const val C_MAIN_SUFFIX = " -preset superfast -crf 23 " //compress rate from 1 to 51 //1 == no compress
+        private const val C_MAIN_SUFFIX =
+            " -preset superfast -crf 23 " //compress rate from 1 to 51 //1 == no compress
         private const val C_INPUT = "-i"
         private const val C_VIDEO_FILTER = "-vf"
         private const val C_FILTER_COMPLEX = "-filter_complex"
         private const val C_BIT_SPEED_LIMIT = "-b:v 5M -strict -2"
         private const val C_VIDEO_CODEC = "-c:v libx264"
-        private const val C_VIDEO_AUDIO_COPY_SUFFIX_FOR_CODEC = "-c:a aac" //need as optional part of command C_VIDEO_CODEC
+        private const val C_VIDEO_AUDIO_COPY_SUFFIX_FOR_CODEC =
+            "-c:a aac" //need as optional part of command C_VIDEO_CODEC
         private const val C_COLOR_SPACE_FORMAT = "-pix_fmt yuv420p"
         private const val C_SAVE_LENGTH = "setpts=PTS"
-        private const val C_CLEAR_TIMESTAMPTS = "setpts=PTS-STARTPTS" //need to avoid video-track freezing
+        private const val C_CLEAR_TIMESTAMPTS =
+            "setpts=PTS-STARTPTS" //need to avoid video-track freezing
         private const val C_SCALE = "scale="
         private const val C_MUTE = "-an"
         private const val C_PAD = "pad="
@@ -597,6 +627,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
         private const val C_MAX_QUEUE_SIZE = "-max_muxing_queue_size 9999"
         private const val C_FROM_SECONDS = " -ss "
         private const val C_TO_SECONDS = " -to "
+        private const val C_MOV_FLAGS = "-movflags faststart"
 
         private const val BACKGROUND_IMAGE_PATH = "background_path"
         private const val VIDEO_ANGLE = "video_angle"
@@ -666,6 +697,7 @@ class FFmpegStoryCreatorServiceManager : JobService(), NotificationSender {
             VIDX_LOG_TAG,
             "${FFmpegStoryCreatorServiceManager::class.java.simpleName}: $message"
         )
+
         private fun logd(message: String) = Logger.logd(
             VIDX_LOG_TAG,
             "${FFmpegStoryCreatorServiceManager::class.java.simpleName}: $message"
