@@ -9,8 +9,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.media.MediaMetadataRetriever
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.widget.Toast
 import androidx.core.net.toUri
 import com.katorabian.base.EMPTY_STRING
@@ -42,6 +44,7 @@ import com.katorabian.editor.helper.VideoEditorKeys.PARAM_COVER_RESULT
 import com.katorabian.editor.helper.VideoEditorKeys.SAVE_TO_STORAGE
 import com.katorabian.editor.helper.dateFormatPattern
 import io.microshow.rxffmpeg.RxFFmpegInvoke
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -67,10 +70,19 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
 
     @Volatile
     private var jobParams: JobParameters? = null
+
     @Volatile
     private var currentWorkItem: JobWorkItem? = null
 
     private val notifHelper = NotificationHelper(this)
+
+    private val coroutineExceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        Log.e(
+            "FFmpegStorySaverServiceManager error",
+            null,
+            throwable
+        )
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -137,9 +149,9 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
     private val context: Context get() = applicationContext
     private var ffmpegSubscriber: FFmpegSubscriber? = null
     private val calcs = StoryManagerCalculations()
-    private val mainScope = CoroutineScope(Dispatchers.Main)
-    private val calcScope = CoroutineScope(Dispatchers.Default)
-    private val ioScope = CoroutineScope(Dispatchers.IO)
+    private val mainScope = CoroutineScope(Dispatchers.Main + coroutineExceptionHandler)
+    private val calcScope = CoroutineScope(Dispatchers.Default + coroutineExceptionHandler)
+    private val ioScope = CoroutineScope(Dispatchers.IO + coroutineExceptionHandler)
     private var toastHandler: Handler? = null
     private var isSend: AtomicBoolean = AtomicBoolean(false)
 
@@ -180,7 +192,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         srcMimeType = mimeType
 
         //хранилище для изначальной медяхи
-        currVideoExt = mimeType?.split('/')?.last()?: VIDEO_MP4_EXT
+        currVideoExt = mimeType?.split('/')?.last() ?: VIDEO_MP4_EXT
         val tempDestinationName = TEMP_FILE_PATH
         val tempDestination = File(context.filesDir.path + SUFFIX_TEMP, tempDestinationName)
         if (!tempDestination.exists()) {
@@ -204,8 +216,10 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
 
         try {
             retriever.setDataSource(tempDestination.absolutePath)
-            mediaWidth = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toInt()
-            mediaHeight = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toInt()
+            mediaWidth =
+                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toInt()
+            mediaHeight =
+                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toInt()
         } catch (e: Exception) {
             mediaWidth = intent.getIntExtra(ROOT_VIEW_WIDTH, ZERO)
             mediaHeight = intent.getIntExtra(ROOT_VIEW_HEIGHT, ZERO)
@@ -256,6 +270,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
             FFmpegOperation.IMAGE_TO_VIDEO, FFmpegOperation.QUALITY -> {
                 srcFilePath
             }
+
             FFmpegOperation.STICKER, FFmpegOperation.SAVE_TO_STORAGE -> {
                 (buildDir ?: initAndGetBuildDir())?.absolutePath
             }
@@ -266,17 +281,19 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
 
         val command = StringBuilder()
         when (operation) {
-            FFmpegOperation.IMAGE_TO_VIDEO -> { command
-                .append(C_START_COMMAND).append(' ')
-                .append(C_LOOP).append(' ')
-                .append(C_TIME_LIMIT).append(' ')
-                .append(C_INPUT).append(' ').append(initialFile).append(' ')
-                .append(C_VIDEO_CODEC).append(' ')
-                .append(C_COLOR_SPACE_FORMAT).append(' ').append(srcFilePath)
+            FFmpegOperation.IMAGE_TO_VIDEO -> {
+                command
+                    .append(C_START_COMMAND).append(' ')
+                    .append(C_LOOP).append(' ')
+                    .append(C_TIME_LIMIT).append(' ')
+                    .append(C_INPUT).append(' ').append(initialFile).append(' ')
+                    .append(C_VIDEO_CODEC).append(' ')
+                    .append(C_COLOR_SPACE_FORMAT).append(' ').append(srcFilePath)
 
                 commandPrefix.clear()
                 commandSuffix.clear()
             }
+
             FFmpegOperation.QUALITY -> command
                 /** QUALITY */
                 .append(C_VIDEO_CODEC).append(' ')
@@ -288,11 +305,13 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
                 .append(C_SCALE)
                 .append(calcs.scaledWidth.toInt()).append(':')
                 .append(calcs.scaledHeight.toInt())
+
             FFmpegOperation.STICKER -> command
                 .append(C_INPUT).append(' ').append(foregroundClickStickerPath).append(' ')
                 .append(C_FILTER_COMPLEX).append(' ').append(C_OVERLAY)
                 .append(COORD_AXIS_MIN).append(':')
                 .append(COORD_AXIS_MIN)
+
             FFmpegOperation.SAVE_TO_STORAGE -> {
                 onVideoStoreComplete()
                 return@launch
@@ -319,9 +338,11 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
                 FFmpegSubscriber.FFmpegResult.Success -> {
                     toggleServiceStageFrom(operation)
                 }
+
                 FFmpegSubscriber.FFmpegResult.Failure -> {
                     completeCurrentAndGoNext()
                 }
+
                 FFmpegSubscriber.FFmpegResult.Cancel -> {
                     jobFinished(jobParams, false) //Перезапускать?
                 }
@@ -355,6 +376,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
                 else
                     FFmpegOperation.SAVE_TO_STORAGE
             )
+
             FFmpegOperation.STICKER -> runEditorWithCallbacks(FFmpegOperation.SAVE_TO_STORAGE)
             FFmpegOperation.SAVE_TO_STORAGE -> completeCurrentAndGoNext()
         }
@@ -399,10 +421,11 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
         private const val TEMP_FILE_NAME_PREFIX = "tempStorySaverFile"
         private const val REGULAR_FILE_NAME_PREFIX = "storySaverFile_"
         private val STORY_COPY_NAME get() = "saved_storyCopy.$currVideoExt"
-        private val STORY_RESULT_NAME: String get() {
-            val sdf = SimpleDateFormat(dateFormatPattern, Locale.ROOT)
-            return "saved_story_video_${sdf.format(Date())}.$currVideoExt"
-        }
+        private val STORY_RESULT_NAME: String
+            get() {
+                val sdf = SimpleDateFormat(dateFormatPattern, Locale.ROOT)
+                return "saved_story_video_${sdf.format(Date())}.$currVideoExt"
+            }
 
         private const val ITER = 1
 
@@ -431,7 +454,10 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
             val componentName =
                 ComponentName(context, FFmpegStorySaverServiceManager::class.java)
             val jobInfo = JobInfo.Builder(JOB_ID, componentName)
-                .build()
+                .apply {
+                    if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q) {
+                        setRequiresStorageNotLow(true)                    }
+                }.build()
             val jobScheduler = context.getSystemService(JOB_SCHEDULER_SERVICE) as JobScheduler
 
             val workItem = JobWorkItem(data)
@@ -460,6 +486,7 @@ class FFmpegStorySaverServiceManager : JobService(), NotificationSender {
             "vidx",
             "${FFmpegStorySaverServiceManager::class.java.simpleName}: $message"
         )
+
         private fun logd(message: String) = Logger.logd(
             "vidx",
             "${FFmpegStorySaverServiceManager::class.java.simpleName}: $message"
