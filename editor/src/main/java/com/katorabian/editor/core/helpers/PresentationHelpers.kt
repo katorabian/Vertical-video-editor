@@ -5,16 +5,13 @@ import android.content.ContentUris
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
-import android.util.Log
 import androidx.core.database.getStringOrNull
-import androidx.core.net.toFile
-import androidx.navigation.NavController
-import androidx.navigation.NavDirections
-import com.katorabian.base.EMPTY_STRING
-import com.katorabian.base.VIDEO_MP4_EXT
-import com.katorabian.editor.model.model.Folder
-import com.katorabian.editor.model.model.PhotoMedia
-import com.katorabian.editor.model.model.VideoMedia
+import com.katorabian.editor.base.EMPTY_STRING
+import com.katorabian.editor.base.MIMETYPE_IMAGE_JPG
+import com.katorabian.editor.base.MIMETYPE_VIDEO_MP4
+import com.katorabian.editor.core.presentation.component.media_selector.adapter.Folder
+import com.katorabian.editor.model.PhotoMedia
+import com.katorabian.editor.model.VideoMedia
 
 object PresentationHelpers {
 
@@ -32,33 +29,12 @@ object PresentationHelpers {
             MediaStore.Images.Media.EXTERNAL_CONTENT_URI
     }
 
-    fun NavController.safeNavigate(direction: NavDirections) {
-        kotlin.runCatching {
-            currentDestination?.getAction(direction.actionId)?.run {
-                navigate(direction)
-            } ?: run {
-                Log.e("safeNavigate", direction.toString())
-            }
-        }.getOrElse { Log.e("safeNavigate", Log.getStackTraceString(it)) }
-    }
-
-    fun NavController.safeDialogNavigate(currentDestinationId: Int, direction: NavDirections) {
-        kotlin.runCatching {
-            if (currentDestination?.id == currentDestinationId)
-                safeNavigate(direction)
-            else
-                Log.e("safeNavigate", direction.toString())
-        }.getOrElse { Log.e("safeNavigate", Log.getStackTraceString(it)) }
-    }
-
     fun queryVideosFiles(
         contentResolver: ContentResolver?,
         folder: Folder
     ): MutableList<VideoMedia> {
         val videoList = mutableListOf<VideoMedia>()
-
         val collection = getCollectionVideo()
-
         val projection = arrayOf(
             MediaStore.Video.Media._ID,
             MediaStore.Video.Media.DISPLAY_NAME,
@@ -66,68 +42,45 @@ object PresentationHelpers {
             MediaStore.Video.Media.SIZE,
             MediaStore.Video.Media.DATE_MODIFIED,
             MediaStore.Video.Media.BUCKET_ID,
-            MediaStore.Video.Media.BUCKET_DISPLAY_NAME,
+            MediaStore.Video.Media.MIME_TYPE,
+            MediaStore.Video.Media.WIDTH,
+            MediaStore.Video.Media.HEIGHT
         )
-
-        val selection = if (folder.isBaseFolder()) {
-            null
-        } else {
-            "BUCKET_ID == ?"
-        }
-
-        val selectionArgs = if (folder.isBaseFolder()) {
-            null
-        } else {
-            arrayOf(folder.id)
-        }
-
-        val sortOrder = "${MediaStore.Video.Media.DATE_MODIFIED} DESC"
-
+        val selection = if (folder.isBaseFolder()) null else "BUCKET_ID == ?"
+        val selectionArgs = if (folder.isBaseFolder()) null else arrayOf(folder.id)
         val query = contentResolver?.query(
             collection,
             projection,
             selection,
             selectionArgs,
-            sortOrder
+            "${MediaStore.Video.Media.DATE_MODIFIED} DESC"
         )
         query?.use { cursor ->
             val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
-            val nameColumn =
-                cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DISPLAY_NAME)
-            val durationColumn =
-                cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DURATION)
+            val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DISPLAY_NAME)
+            val durationColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DURATION)
             val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.SIZE)
             val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DATE_MODIFIED)
             val mimeTypeColumn = cursor.getColumnIndex(MediaStore.Video.Media.MIME_TYPE)
-
+            val widthColumn = cursor.getColumnIndex(MediaStore.Video.Media.WIDTH)
+            val heightColumn = cursor.getColumnIndex(MediaStore.Video.Media.HEIGHT)
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idColumn)
                 val name = cursor.getString(nameColumn)
                 val duration = cursor.getInt(durationColumn)
                 val size = cursor.getInt(sizeColumn)
-                val date = kotlin.runCatching { cursor.getString(dateColumn) }.getOrDefault(
-                    EMPTY_STRING
-                )
-
-                val contentUri: Uri = ContentUris.withAppendedId(
+                val date = runCatching { cursor.getString(dateColumn) }.getOrDefault(EMPTY_STRING)
+                val contentUri = ContentUris.withAppendedId(
                     MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
                     id
                 )
-
                 val mimeType = cursor.getStringOrNull(mimeTypeColumn)
                     ?: PathUtil.extractMimeType(contentResolver, contentUri)
-                    ?: VIDEO_MP4_EXT
-
+                    ?: MIMETYPE_VIDEO_MP4
+                val width = cursor.getInt(widthColumn)
+                val height = cursor.getInt(heightColumn)
                 if (name != null) {
-                    val video = kotlin.runCatching {
-                        VideoMedia(id, contentUri, name, size, date, mimeType, duration)
-                    }.getOrDefault(
-                        VideoMedia(
-                            id, contentUri, name, size,
-                            EMPTY_STRING, mimeType, duration
-                        )
-                    )
-                    videoList += video
+                    videoList += VideoMedia(id, contentUri, name, size, date, mimeType, width, height, duration)
                 }
             }
         }
@@ -139,68 +92,50 @@ object PresentationHelpers {
         folder: Folder
     ): MutableList<PhotoMedia> {
         val imageList = mutableListOf<PhotoMedia>()
-
         val collection = getCollectionImage()
-
         val projection = arrayOf(
             MediaStore.Images.Media._ID,
             MediaStore.Images.Media.DISPLAY_NAME,
             MediaStore.Images.Media.SIZE,
             MediaStore.Images.Media.DATE_MODIFIED,
             MediaStore.Images.Media.BUCKET_ID,
-            MediaStore.Images.Media.BUCKET_DISPLAY_NAME,
             MediaStore.Images.Media.MIME_TYPE,
+            MediaStore.Images.Media.WIDTH,
+            MediaStore.Images.Media.HEIGHT
         )
-
-        val selection = if (folder.isBaseFolder()) {
-            null
-        } else {
-            "BUCKET_ID == ?"
-        }
-
-
-        val selectionArgs = if (folder.isBaseFolder()) {
-            null
-        } else {
-            arrayOf(folder.id)
-        }
-
-        val sortOrder = "${MediaStore.Images.Media.DATE_ADDED} DESC"
-
+        val selection = if (folder.isBaseFolder()) null else "BUCKET_ID == ?"
+        val selectionArgs = if (folder.isBaseFolder()) null else arrayOf(folder.id)
         val query = contentResolver?.query(
             collection,
             projection,
             selection,
             selectionArgs,
-            sortOrder
+            "${MediaStore.Images.Media.DATE_ADDED} DESC"
         )
         query?.use { cursor ->
             val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
-            val nameColumn =
-                cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DISPLAY_NAME)
+            val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DISPLAY_NAME)
             val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.SIZE)
             val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_MODIFIED)
             val mimeTypeColumn = cursor.getColumnIndex(MediaStore.Images.Media.MIME_TYPE)
-
+            val widthColumn = cursor.getColumnIndex(MediaStore.Images.Media.WIDTH)
+            val heightColumn = cursor.getColumnIndex(MediaStore.Images.Media.HEIGHT)
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idColumn)
                 val name = cursor.getString(nameColumn)
                 val size = cursor.getInt(sizeColumn)
-                val date = kotlin.runCatching { cursor.getString(dateColumn) }.getOrDefault(
-                    EMPTY_STRING
-                )
-                val mimeType = cursor.getStringOrNull(mimeTypeColumn)?: "image/jpeg"
-
-                val contentUri: Uri = ContentUris.withAppendedId(
+                val date = runCatching { cursor.getString(dateColumn) }.getOrDefault(EMPTY_STRING)
+                val contentUri = ContentUris.withAppendedId(
                     MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
                     id
                 )
-
+                val mimeType = cursor.getStringOrNull(mimeTypeColumn)
+                    ?: PathUtil.extractMimeType(contentResolver, contentUri)
+                    ?: MIMETYPE_IMAGE_JPG
+                val width = cursor.getInt(widthColumn)
+                val height = cursor.getInt(heightColumn)
                 if (name != null) {
-                    val image = kotlin.runCatching {
-                        PhotoMedia(id, contentUri, name, size, date, mimeType)
-                    }.getOrDefault(PhotoMedia(id, contentUri, name, size, EMPTY_STRING, mimeType))
-                    imageList += image
+                    imageList += PhotoMedia(id, contentUri, name, size, date, mimeType, width, height)
                 }
             }
         }
@@ -208,49 +143,30 @@ object PresentationHelpers {
     }
 
     fun queryVideosFolders(contentResolver: ContentResolver?): MutableSet<Folder> {
-        val foldersSet: MutableSet<Folder> = mutableSetOf()
-
-        val collection = getCollectionVideo()
-
-        val projection = arrayOf(
-            MediaStore.Video.Media._ID,
-            MediaStore.Video.Media.DATE_MODIFIED,
-            MediaStore.Video.Media.BUCKET_ID,
-            MediaStore.Video.Media.BUCKET_DISPLAY_NAME
-        )
-
-        val selection = null
-        val selectionArgs = null
-
-        val sortOrder = "${MediaStore.Images.Media.DATE_MODIFIED} DESC"
-
+        val foldersSet = mutableSetOf<Folder>()
         val query = contentResolver?.query(
-            collection,
-            projection,
-            selection,
-            selectionArgs,
-            sortOrder
+            getCollectionVideo(),
+            arrayOf(
+                MediaStore.Video.Media._ID,
+                MediaStore.Video.Media.BUCKET_ID,
+                MediaStore.Video.Media.BUCKET_DISPLAY_NAME
+            ),
+            null,
+            null,
+            "${MediaStore.Video.Media.DATE_MODIFIED} DESC"
         )
-
         query?.use { cursor ->
             val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
-            val bucketIdColumn =
-                cursor.getColumnIndexOrThrow(MediaStore.Video.Media.BUCKET_ID)
-            val bucketDisplayNameColumn =
-                cursor.getColumnIndexOrThrow(MediaStore.Video.Media.BUCKET_DISPLAY_NAME)
-
+            val bucketIdColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.BUCKET_ID)
+            val bucketDisplayNameColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.BUCKET_DISPLAY_NAME)
             while (cursor.moveToNext()) {
-
                 val id = cursor.getLong(idColumn)
                 val folderId = cursor.getString(bucketIdColumn)
                 val folder = cursor.getString(bucketDisplayNameColumn)
-
-
-                val contentUri: Uri = ContentUris.withAppendedId(
+                val contentUri = ContentUris.withAppendedId(
                     MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
                     id
                 )
-
                 foldersSet += Folder(id = folderId).apply {
                     name = folder
                     firstFileUri = contentUri
@@ -261,46 +177,30 @@ object PresentationHelpers {
     }
 
     fun queryImagesFolders(contentResolver: ContentResolver?): MutableSet<Folder> {
-        val foldersSet: MutableSet<Folder> = mutableSetOf()
-
-        val collection = getCollectionImage()
-
-        val projection = arrayOf(
-            MediaStore.Images.Media._ID,
-            MediaStore.Images.Media.DATE_MODIFIED,
-            MediaStore.Images.Media.BUCKET_ID,
-            MediaStore.Images.Media.BUCKET_DISPLAY_NAME
-        )
-
-        val selection = null
-        val selectionArgs = null
-
-        val sortOrder = "${MediaStore.Images.Media.DATE_MODIFIED} DESC"
-
+        val foldersSet = mutableSetOf<Folder>()
         val query = contentResolver?.query(
-            collection,
-            projection,
-            selection,
-            selectionArgs,
-            sortOrder
+            getCollectionImage(),
+            arrayOf(
+                MediaStore.Images.Media._ID,
+                MediaStore.Images.Media.BUCKET_ID,
+                MediaStore.Images.Media.BUCKET_DISPLAY_NAME
+            ),
+            null,
+            null,
+            "${MediaStore.Images.Media.DATE_MODIFIED} DESC"
         )
         query?.use { cursor ->
             val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
-            val bucketIdColumn =
-                cursor.getColumnIndexOrThrow(MediaStore.Video.Media.BUCKET_ID)
-            val bucketDisplayNameColumn =
-                cursor.getColumnIndexOrThrow(MediaStore.Video.Media.BUCKET_DISPLAY_NAME)
-
+            val bucketIdColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.BUCKET_ID)
+            val bucketDisplayNameColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idColumn)
                 val folderId = cursor.getString(bucketIdColumn)
                 val folder = cursor.getString(bucketDisplayNameColumn)
-
-                val contentUri: Uri = ContentUris.withAppendedId(
+                val contentUri = ContentUris.withAppendedId(
                     MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
                     id
                 )
-
                 foldersSet += Folder(id = folderId).apply {
                     name = folder
                     firstFileUri = contentUri
