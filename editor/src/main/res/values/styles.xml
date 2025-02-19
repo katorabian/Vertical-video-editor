@@ -1,350 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <!-- For img.ly-->
-    <style name="CustomSmallOptionItem" parent="Imgly.PESDK.Editor.Panel.SmallOptionItem">
-        <item name="android:layout_width">24dp</item>
-        <item name="android:layout_height">24dp</item>
+    <style name="Theme.Editor" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/app_color</item>
+        <item name="colorPrimaryVariant">@color/redesign_primary_background</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="android:statusBarColor">@color/redesign_primary_background</item>
+        <item name="android:navigationBarColor">@color/redesign_primary_background</item>
+        <item name="android:windowBackground">@color/redesign_primary_background</item>
+        <item name="bottomSheetDialogTheme">@style/Theme.Editor.BottomSheet</item>
     </style>
 
-    <style name="CustomImglyTheme" parent="Theme.Imgly">
-        <!-- Colors -->
-        <item name="imgly_icon_border_color_active">#5D2ED5</item>
-        <!-- Styles -->
-        <item name="Imgly.PESDK.Editor.Panel.SmallOptionItem">@style/CustomSmallOptionItem</item>
+    <style name="Theme.Editor.ProgressBarStyle" parent="Widget.AppCompat.ProgressBar">
+        <item name="android:indeterminate">true</item>
+        <item name="android:indeterminateTint">@color/white</item>
+        <item name="android:indeterminateTintMode">src_atop</item>
+        <item name="android:background">@drawable/round_dark_colorless_ripple</item>
     </style>
 
-    <style name="CustomImglyTheme.Light" parent="Theme.Imgly.Light">
-        <item name="imgly_background_color">@color/imgly_background_color</item>
-        <item name="imgly_actionBar_background_color">#f5f5f5</item>
-        <item name="imgly_optionToolBar_background_color">#f5f5f5</item>
-        <!--        <item name="imgly_icon_color">@color/imgly_background_color</item>-->
-        <!--        <item name="imgly_text_color">@color/imgly_background_color</item>-->
-    </style>
-
-    <style name="CustomImglyTheme.Dark" parent="Theme.Imgly">
-        <item name="imgly_background_color">@color/imgly_background_color</item>
-        <item name="imgly_actionBar_background_color">#062a38</item>
-        <item name="imgly_optionToolBar_background_color">#062a38</item>
-    </style>
-
-    <style name="CustomImglyTheme.Custom" parent="Theme.Imgly">
-        <item name="imgly_background_color">@color/imgly_background_color</item>
-        <item name="imgly_actionBar_background_color">?android:attr/colorBackground</item>
-        <item name="imgly_optionToolBar_background_color">?android:attr/colorBackground</item>
-    </style>
-
-
-    <style name="BottomDiaologTitleStyle">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">#767772</item>
-        <item name="android:textAlignment">center</item>
-        <item name="android:padding">10dp</item>
-        <item name="android:textSize">11sp</item>
-        <item name="android:background">@drawable/show_more_first_section_shape</item>
-    </style>
-
-    <style name="BottomDiaologTitleStyleRedisign">
-        <item name="android:paddingVertical">10dp</item>
-        <item name="android:textSize">18sp</item>
-        <item name="android:drawablePadding">12dp</item>
-    </style>
-
-    <style name="ButtonDialogButtonText">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">@color/colorBottomDialogDefaultButton</item>
-        <item name="android:textAlignment">center</item>
-        <item name="android:padding">15dp</item>
-        <item name="android:textSize">16sp</item>
-    </style>
-
-    <style name="BottomDialogButtonsSeparator">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">1dp</item>
-        <item name="android:background">#BABAB8</item>
-        <item name="android:layout_gravity">bottom</item>
-    </style>
-
-    <style name="FullScreenDialog" parent="Theme.MaterialComponents.Dialog">
-        <item name="windowNoTitle">true</item>
-        <item name="android:windowIsFloating">false</item>
-        <item name="android:windowBackground">@color/black</item>
-        <item name="android:backgroundDimEnabled">false</item>
-        <item name="android:windowSoftInputMode">adjustResize</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:statusBarColor">@color/black</item>
-    </style>
-
-    <style name="DialogAnimation">
-        <item name="android:windowEnterAnimation">@anim/enter_slide_up</item>
-        <item name="android:windowExitAnimation">@anim/exit_slide_down</item>
-    </style>
-
-    <style name="Theme.Editor.PercentProgressBarStyle" parent="Widget.AppCompat.ProgressBar.Horizontal">
-        <item name="android:indeterminate">false</item>
-        <item name="android:max">100</item>
-        <item name="android:progressDrawable">@drawable/progress_bar_determinate_circle</item>
-        <item name="android:layout_width">52dp</item>
-        <item name="android:layout_height">52dp</item>
-    </style>
-
-    <style name="Theme.Editor.Dark.EditTextStyle" parent="Widget.AppCompat.EditText">
-        <item name="android:background">@drawable/ed_dark</item>
-        <item name="android:textSize">@dimen/edittext_default_text_size</item>
-        <item name="android:textColor">@color/dark_theme_text_color</item>
-        <item name="android:textColorHint">@color/dark_theme_text_hint_color</item>
-        <item name="android:paddingStart">22dp</item>
-        <item name="android:paddingEnd">22dp</item>
-    </style>
-
-    <style name="Theme.Editor.Light.EditTextStyle" parent="Widget.AppCompat.EditText">
-        <item name="android:background">@drawable/ed_light</item>
-        <item name="android:textSize">@dimen/edittext_default_text_size</item>
-        <item name="android:textColor">@color/light_theme_text_color</item>
-        <item name="android:textColorHint">@color/light_theme_text_hint_color</item>
-        <item name="android:paddingStart">22dp</item>
-        <item name="android:paddingEnd">22dp</item>
-    </style>
-
-    <style name="Theme.Editor.Custom.EditTextStyle" parent="Widget.AppCompat.EditText">
-        <item name="android:background">@drawable/ed_custom</item>
-        <item name="android:textSize">@dimen/edittext_default_text_size</item>
-        <item name="android:textColor">@color/custom_theme_text_color</item>
-        <item name="android:textColorHint">@color/custom_theme_text_hint_color</item>
-        <item name="android:paddingStart">22dp</item>
-        <item name="android:paddingEnd">22dp</item>
-    </style>
-
-    <style name="Theme.Editor.TextViewStyle" parent="Widget.AppCompat.TextView">
-        <item name="android:shadowColor">#00FFFFFF</item>
-        <item name="android:shadowDx">48</item>
-        <item name="android:shadowDy">0</item>
-        <item name="android:shadowRadius">1</item>
-    </style>
-
-    <style name="Theme.Editor.Dark.TextViewStyle" parent="Theme.Editor.TextViewStyle">
-        <item name="android:textColor">@color/dark_theme_text_color</item>
-        <item name="android:textSize">14sp</item>
-    </style>
-
-    <style name="Theme.Editor.AuthV2.Regular.TextViewStyle" parent="Theme.Editor.TextViewStyle">
-        <item name="android:textColor">@color/dark_theme_text_color</item>
-        <item name="android:textSize">@dimen/textview_default_text_size</item>
-        <item name="android:fontFamily">@font/manrope_400</item>
-    </style>
-
-    <style name="Theme.Editor.Light.TextViewStyle" parent="Theme.Editor.TextViewStyle">
-        <item name="android:textColor">@color/light_theme_text_color</item>
-        <item name="android:textSize">@dimen/textview_default_text_size</item>
-    </style>
-
-    <style name="Theme.Editor.Custom.TextViewStyle" parent="Theme.Editor.TextViewStyle">
-        <item name="android:textColor">@color/custom_theme_text_color</item>
-        <item name="android:textSize">@dimen/textview_default_text_size</item>
-    </style>
-
-
-    <style name="Theme.Editor.Dark.AppThemeButton" parent="Widget.AppCompat.Button">
-        <item name="android:paddingStart">22dp</item>
-        <item name="android:paddingEnd">22dp</item>
-        <item name="android:paddingTop">0dp</item>
-        <item name="android:paddingBottom">0dp</item>
-        <item name="android:clickable">true</item>
-        <item name="android:textSize">@dimen/button_default_text_size</item>
-        <item name="android:textColor">@color/button_text_light</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:background">@drawable/dark_button_general</item>
-    </style>
-
-    <style name="Component.editor.AppThemeButton.MiniGradient" parent="Widget.AppCompat.Button">
-        <item name="android:paddingStart">14dp</item>
-        <item name="android:paddingEnd">14dp</item>
-        <item name="android:minWidth">28dp</item>
-        <item name="android:minHeight">14dp</item>
-        <item name="android:paddingTop">7dp</item>
-        <item name="android:paddingBottom">7dp</item>
-        <item name="android:clickable">true</item>
-        <item name="android:textSize">@dimen/button_default_text_size</item>
-        <item name="android:fontFamily">@font/roboto_regular</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:textColor">@color/button_text_light</item>
-        <item name="android:background">@drawable/background_gradient_purple_fade_5</item>
-    </style>
-
-    <style name="Theme.Editor.Light.AppThemeButton" parent="Theme.Editor.Dark.AppThemeButton">
-        <item name="android:background">@drawable/light_button_general</item>
-    </style>
-
-    <style name="Theme.Editor.Custom.AppThemeButton" parent="Theme.Editor.Dark.AppThemeButton">
-        <item name="android:background">@drawable/custom_button_general</item>
-    </style>
-
-
-    <style name="Theme.Editor.Dark.AppThemeButton.Empty" parent="Theme.Editor.Dark.AppThemeButton">
-        <item name="android:background">@drawable/dark_button_empty</item>
-    </style>
-
-    <style name="Theme.Editor.Light.AppThemeButton.Empty" parent="Theme.Editor.Dark.AppThemeButton">
-        <item name="android:background">@drawable/light_button_empty</item>
-    </style>
-
-    <style name="Theme.Editor.Custom.AppThemeButton.Empty" parent="Theme.Editor.Dark.AppThemeButton">
-        <item name="android:background">@drawable/custom_button_empty</item>
-    </style>
-
-    <style name="Theme.Editor.Dark.BottomSheetDialogTheme" parent="Theme.Design.Light.BottomSheetDialog">
-        <item name="bottomSheetStyle">@style/Theme.Editor.Dark.PromoModalStyle</item>
-        <item name="android:navigationBarColor">@color/background_primary_dark</item>
-        <item name="android:windowIsFloating">false</item>
-        <item name="android:windowSoftInputMode">adjustResize</item>
-        <item name="android:textColor">@color/dark_theme_text_color</item>
-        <item name="android:textColorHint">@color/dark_theme_text_hint_color</item>
-    </style>
-
-    <style name="Theme.Editor.Dark.PromoModalStyle" parent="Widget.Design.BottomSheet.Modal">
-        <item name="android:background">@drawable/bottom_sheet_background_dark</item>
-    </style>
-
-    <style name="Theme.Editor.Dark.TransparentBottomSheetDialogTheme" parent="Theme.Design.Light.BottomSheetDialog">
-        <item name="bottomSheetStyle">@style/Theme.Editor.Dark.StoryWidgetModalStyle</item>
+    <style name="Theme.Editor.BottomSheet" parent="Theme.Design.Light.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Theme.Editor.PromoModalStyle</item>
         <item name="android:navigationBarColor">@color/dialog_background_redesign_color</item>
         <item name="android:windowIsFloating">false</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
         <item name="android:textColor">@color/dark_theme_text_color</item>
-        <item name="android:textColorHint">@color/dark_theme_text_hint_color</item>
     </style>
 
-    <style name="Theme.Editor.Dark.TransparentPromoModalStyle" parent="Widget.Design.BottomSheet.Modal">
+    <style name="Theme.Editor.PromoModalStyle" parent="Widget.Design.BottomSheet.Modal">
         <item name="android:background">@drawable/bottom_sheet_background_dark</item>
-        <item name="android:alpha">0.9</item>
-    </style>
-
-    <style name="Theme.Editor.Dark.StoryWidgetModalStyle" parent="Widget.Design.BottomSheet.Modal">
-        <item name="android:background">@drawable/bottom_sheet_background_dark</item>
-    </style>
-
-    <style name="Theme.Editor.Light.BottomSheetDialogTheme" parent="Theme.Design.Light.BottomSheetDialog">
-        <item name="bottomSheetStyle">@style/Theme.Editor.Light.PromoModalStyle</item>
-        <item name="android:navigationBarColor">@color/background_primary_light</item>
-        <item name="android:windowIsFloating">false</item>
-        <item name="android:windowSoftInputMode">adjustResize</item>
-        <item name="android:textColor">@color/light_theme_text_color</item>
-        <item name="android:textColorHint">@color/light_theme_text_hint_color</item>
-    </style>
-
-    <style name="Theme.Editor.Light.PromoModalStyle" parent="Widget.Design.BottomSheet.Modal">
-        <item name="android:background">@drawable/bottom_sheet_background_light</item>
-    </style>
-
-    <style name="Theme.Editor.Custom.BottomSheetDialogTheme" parent="Theme.Design.Light.BottomSheetDialog">
-        <item name="bottomSheetStyle">@style/Theme.Editor.Light.PromoModalStyle</item>
-        <item name="android:navigationBarColor">@color/background_primary_light</item>
-        <item name="android:windowIsFloating">false</item>
-        <item name="android:windowSoftInputMode">adjustResize</item>
-        <item name="android:textColor">@color/light_theme_text_color</item>
-        <item name="android:textColorHint">@color/light_theme_text_hint_color</item>
-    </style>
-
-    <style name="Theme.Editor.Custom.PromoModalStyle" parent="Widget.Design.BottomSheet.Modal">
-        <item name="android:background">@drawable/bottom_sheet_background_light</item>
-    </style>
-
-    <style name="RadioButton" parent="Widget.MaterialComponents.CompoundButton.RadioButton">
-        <item name="colorControlActivated">@color/white</item>
-    </style>
-
-    <style name="PopupMenu">
-        <item name="android:popupBackground">@drawable/menu_round_background</item>
-        <item name="textColor">?attr/colorOnPrimary</item>
-        <item name="android:popupElevation">8dp</item>
-    </style>
-
-    <style name="defaultCalendarViewStyle">
-        <item name="textColor">?attr/colorOnPrimary</item>
-        <item name="textColorHint">@color/dark_theme_text_hint_color</item>
-    </style>
-
-    <style name="defaultCalendarViewStyleV2">
-        <item name="textColorV2">@color/white</item>
-        <item name="textColorHintV2">@color/gray_30</item>
-    </style>
-
-    <style name="hexagonViewStyle" />
-
-    <style name="globalCalendarViewStyle" parent="defaultCalendarViewStyle">
-
-    </style>
-    <style name="globalCalendarViewStyleV2" parent="defaultCalendarViewStyleV2">
-
-    </style>
-
-    <style name="Spinner">
-        <item name="android:textColorPrimary">?android:attr/textColor</item>
-        <!-- Divider color -->
-        <item name="colorControlNormal">?android:attr/textColor</item>
-    </style>
-
-    <style name="DialogStyle">
-        <item name="android:background">?attr/newBackgroundColor</item>
-        <item name="cornerRadius">16dp</item>
-    </style>
-
-    <style name="Theme.Switch" parent="Widget.Material3.CompoundButton.Switch">
-        <!-- Включенное положение Бегунка>-->
-        <item name="colorPrimary">@color/white</item>
-        <!-- Включенное положение Дорожки-->
-        <item name="colorPrimaryContainer">@color/app_color</item>
-        <!-- Выключенное положение Дорожки-->
-        <item name="colorOutline">@color/white</item>
-        <!-- Выключенное положение Бегунка-->
-        <item name="colorOnSurface">@color/app_color</item>
-    </style>
-
-    <style name="ShapeAppearanceOverlay.App.Image" parent="">
-        <item name="cornerSize">10dp</item>
-    </style>
-
-    <style name="QrTimePicker.Light">
-        <item name="colorSurface">?android:attr/colorBackground</item>
-    </style>
-
-    <style name="QrTimePicker.Dark">
-        <item name="colorSurface">@color/background_primary_dark</item>
-    </style>
-
-    <style name="QrTimePicker.Custom">
-        <item name="colorSurface">?android:attr/colorBackground</item>
-    </style>
-
-    <style name="QrTimePicker" parent="ThemeOverlay.MaterialComponents.Dialog">
-        <item name="chipStyle">@style/Widget.MaterialComponents.TimePicker.Display</item>
-        <item name="textInputStyle">
-            @style/Widget.MaterialComponents.TimePicker.Display.TextInputLayout
-        </item>
-        <item name="materialDisplayDividerStyle">
-            @style/Widget.MaterialComponents.TimePicker.Display.Divider
-        </item>
-        <item name="materialClockStyle">@style/Widget.MaterialComponents.TimePicker.Clock</item>
-        <item name="imageButtonStyle">@style/Widget.MaterialComponents.TimePicker.ImageButton</item>
-        <item name="materialButtonOutlinedStyle">
-            @style/Widget.MaterialComponents.TimePicker.Button
-        </item>
-        <item name="materialTimePickerTitleStyle">
-            @style/TextAppearance.MaterialComponents.TimePicker.Title
-        </item>
-        <item name="elevationOverlayEnabled">false</item>
-
-        <item name="colorPrimary">@color/dark_theme_text_hint_color</item>
-        <item name="colorOnSurface">?android:attr/textColor</item>
-        <item name="android:layout_height">wrap_content</item>
-    </style>
-
-    <style name="NewDialogBlurred">
-        <item name="windowNoTitle">true</item>
-        <item name="android:windowBackground">@color/transparent</item>
-        <item name="android:backgroundDimEnabled">false</item>
-        <item name="android:windowIsFloating">false</item>
+        <item name="android:backgroundTint">@color/dialog_background_redesign_color</item>
     </style>
 
     <style name="DialogBlurred" parent="Theme.MaterialComponents.Dialog">
@@ -367,41 +50,8 @@
         <item name="android:windowIsFloating">false</item>
     </style>
 
-    <style name="AnnounceBottomCardView" parent="@style/Widget.MaterialComponents.CardView">
-        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.MaterialCardView.Cut
-        </item>
-    </style>
-
-    <style name="ShapeAppearanceOverlay.MaterialCardView.Cut" parent="">
+    <style name="ShapeableImageView.Circle" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSizeTopRight">0dp</item>
-        <item name="cornerSizeTopLeft">0dp</item>
-        <item name="cornerSizeBottomRight">8dp</item>
-        <item name="cornerSizeBottomLeft">8dp</item>
-    </style>
-
-    <style name="AnnounceCardView" parent="@style/Widget.MaterialComponents.CardView">
-        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.MaterialCardView.Full
-        </item>
-    </style>
-
-    <style name="ShapeAppearanceOverlay.MaterialCardView.Full" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSizeTopRight">8dp</item>
-        <item name="cornerSizeTopLeft">8dp</item>
-        <item name="cornerSizeBottomRight">8dp</item>
-        <item name="cornerSizeBottomLeft">8dp</item>
-    </style>
-
-    <style name="HighlightEdit" parent="">
-        <item name="colorControlHighlight">@color/transparent</item>
-    </style>
-
-    <style name="CustomShapeAppearanceBottomSheetDialog" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSizeTopRight">16dp</item>
-        <item name="cornerSizeTopLeft">16dp</item>
-        <item name="cornerSizeBottomRight">0dp</item>
-        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSize">50%</item>
     </style>
 </resources>

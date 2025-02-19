@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="story_editor_bottom_panel">58dp</dimen>
+    <dimen name="dp_10">10dp</dimen>
+    <dimen name="dp_16">16dp</dimen>
+    <dimen name="dp_40">40dp</dimen>
+    <dimen name="dp_64">64dp</dimen>
+    <dimen name="corner_radius">10dp</dimen>
+    <dimen name="dp_8">8dp</dimen>
+    <dimen name="image_picker_item">108dp</dimen>
 </resources>
