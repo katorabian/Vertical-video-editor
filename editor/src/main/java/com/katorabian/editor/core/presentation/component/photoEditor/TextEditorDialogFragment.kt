@@ -38,8 +38,8 @@ class TextEditorDialogFragment : DialogFragment() {
         if (dialog != null) {
             val width = ViewGroup.LayoutParams.MATCH_PARENT
             val height = ViewGroup.LayoutParams.MATCH_PARENT
-            dialog.window!!.setLayout(width, height)
-            dialog.window!!.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            dialog.window?.setLayout(width, height)
+            dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         }
     }
 
@@ -55,7 +55,7 @@ class TextEditorDialogFragment : DialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         mAddTextEditText = view.findViewById(R.id.add_text_edit_text)
         mInputMethodManager =
-            activity!!.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            activity?.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         mAddTextDoneTextView = view.findViewById(R.id.add_text_done_tv)
 
         //Setup the color picker for text color
@@ -64,21 +64,23 @@ class TextEditorDialogFragment : DialogFragment() {
         val layoutManager = LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
         addTextColorPickerRecyclerView.layoutManager = layoutManager
 //        addTextColorPickerRecyclerView.setHasFixedSize(true)
-        val colorPickerAdapter = TextColorPickerAdapter(activity!!)
+        activity?.let {
+            val colorPickerAdapter = TextColorPickerAdapter(it)
 
-        //This listener will change the text color when clicked on any color from picker
-        colorPickerAdapter.setOnColorPickerClickListener(
-            TextColorPickerAdapter.Purpose.FONT,
-            object : TextColorPickerAdapter.OnColorPickerClickListener {
-                override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
-                    mColorCode = colorCode
-                    mAddTextEditText!!.setTextColor(colorCode)
+            //This listener will change the text color when clicked on any color from picker
+            colorPickerAdapter.setOnColorPickerClickListener(
+                TextColorPickerAdapter.Purpose.FONT,
+                object : TextColorPickerAdapter.OnColorPickerClickListener {
+                    override fun onColorPickerClickListener(colorCode: Int, colorBg: Drawable) {
+                        mColorCode = colorCode
+                        mAddTextEditText!!.setTextColor(colorCode)
+                    }
                 }
-            }
-        )
-        addTextColorPickerRecyclerView.adapter = colorPickerAdapter
-        mAddTextEditText!!.setText(arguments!!.getString(EXTRA_INPUT_TEXT))
-        mColorCode = arguments!!.getInt(EXTRA_COLOR_CODE)
+            )
+            addTextColorPickerRecyclerView.adapter = colorPickerAdapter
+        }
+        mAddTextEditText?.setText(arguments?.getString(EXTRA_INPUT_TEXT))
+        mColorCode = arguments?.getInt(EXTRA_COLOR_CODE) ?: return
         mAddTextEditText!!.setTextColor(mColorCode)
         mInputMethodManager!!.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0)
 
@@ -99,6 +101,11 @@ class TextEditorDialogFragment : DialogFragment() {
         mTextEditorListener = textEditorListener
     }
 
+    override fun onDestroy() {
+        mInputMethodManager = null
+        super.onDestroy()
+    }
+
     companion object {
         private val TAG: String = TextEditorDialogFragment::class.java.simpleName
         const val EXTRA_INPUT_TEXT = "extra_input_text"
@@ -110,7 +117,10 @@ class TextEditorDialogFragment : DialogFragment() {
         fun show(
             appCompatActivity: AppCompatActivity,
             inputText: String = "",
-            @ColorInt colorCode: Int = ContextCompat.getColor(appCompatActivity, R.color.white)
+            @ColorInt colorCode: Int = ContextCompat.getColor(
+                appCompatActivity,
+                R.color.white
+            )
         ): TextEditorDialogFragment {
             val args = Bundle()
             args.putString(EXTRA_INPUT_TEXT, inputText)
