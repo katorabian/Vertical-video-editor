@@ -1,14 +1,18 @@
 package com.katorabian.editor.fragment.file_selection
 
+import android.util.Log
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.katorabian.editor.common.utils.GetBuildConfig
 import com.katorabian.editor.core.utils.other.Logger.loge
-import com.katorabian.editor.model.model.Folder
-import com.katorabian.editor.model.model.MediaContent
+import com.katorabian.editor.core.presentation.component.media_selector.adapter.Folder
+import com.katorabian.editor.model.MediaContent
 import com.katorabian.editor.helper.StoryCreatorNav
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -20,6 +24,15 @@ class FileSelectionViewModel(
 
     val viewState = MutableStateFlow(FileSelectionViewState())
 
+    private var queryMediaJob: Job? = null
+    private val coroutineExceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        Log.e(
+            "FileSelectionViewModel error",
+            null,
+            throwable
+        )
+    }
+
     init {
         queryMedia()
     }
@@ -27,7 +40,8 @@ class FileSelectionViewModel(
     fun queryMedia() {
         viewState.value = viewState.value
             .copy(isLoading = true, isError = false)
-        viewModelScope.launch(Dispatchers.IO) {
+        if (queryMediaJob?.isActive == true) return
+        queryMediaJob = viewModelScope.launch(Dispatchers.IO + coroutineExceptionHandler) {
             val mediaList = mutableListOf<MediaContent>()
             try {
                 mediaList.addAll(queryFiles.queryImagesFiles(viewState.value.folder))
@@ -62,5 +76,10 @@ class FileSelectionViewModel(
     }
 
     fun getApplicationId() = buildConfig.getApplicationId()
+
+    override fun onCleared() {
+        viewModelScope.cancel()
+        super.onCleared()
+    }
 }
 

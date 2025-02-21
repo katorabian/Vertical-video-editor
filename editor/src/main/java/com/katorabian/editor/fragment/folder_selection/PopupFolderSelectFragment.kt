@@ -1,6 +1,7 @@
 package com.katorabian.editor.fragment.folder_selection
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,10 +13,12 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.katorabian.editor.common.extensions.saveResultPreviousNavigation
 import com.katorabian.editor.core.helpers.PresentationHelpers.queryImagesFolders
 import com.katorabian.editor.core.helpers.PresentationHelpers.queryVideosFolders
-import com.katorabian.editor.model.model.Folder
+import com.katorabian.editor.core.presentation.component.media_selector.adapter.Folder
 import com.katorabian.editor.databinding.FragmentPopupFolderSelectBinding
 import com.katorabian.editor.adapter.BrvahFolderAdapter
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -25,6 +28,15 @@ class PopupFolderSelectFragment : BottomSheetDialogFragment() {
         get() = checkNotNull(_binding)
 
     private val adapter = BrvahFolderAdapter(::setResultForParent)
+
+    private var initBlockJob: Job? = null
+    private val coroutineExceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        Log.e(
+            "PopupFolderSelectFragment error",
+            null,
+            throwable
+        )
+    }
 
     private fun setResultForParent(folder: Folder) {
         saveResultPreviousNavigation(folder)
@@ -49,13 +61,15 @@ class PopupFolderSelectFragment : BottomSheetDialogFragment() {
         binding.rvFolder.adapter = adapter
 
         binding.progress.isVisible = true
-        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
-            val folders = loadFolders()
-            withContext(Dispatchers.Main) {
-                adapter.setNewInstance(folders.toMutableList())
-                binding.progress.isGone = true
+        if (initBlockJob?.isActive == true) return
+        initBlockJob =
+            viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO + coroutineExceptionHandler) {
+                val folders = loadFolders()
+                withContext(Dispatchers.Main) {
+                    adapter.setNewInstance(folders.toMutableList())
+                    binding.progress.isGone = true
+                }
             }
-        }
     }
 
     private fun loadFolders(): List<Folder> {
@@ -68,7 +82,7 @@ class PopupFolderSelectFragment : BottomSheetDialogFragment() {
     }
 
     override fun onDestroyView() {
-        super.onDestroyView()
         _binding = null
+        super.onDestroyView()
     }
 }

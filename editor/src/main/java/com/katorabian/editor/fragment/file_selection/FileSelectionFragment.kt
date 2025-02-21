@@ -20,23 +20,24 @@ import com.katorabian.editor.common.extensions.collectResultNavigation
 import com.katorabian.editor.common.extensions.collectUiState
 import com.katorabian.editor.common.extensions.popBackStack
 import com.katorabian.editor.common.extensions.showToast
-import com.katorabian.base.DOT
-import com.katorabian.base.FILE_LIMIT_SIZE
-import com.katorabian.base.IMAGE_EXT
-import com.katorabian.base.SUPPORTED_VIDEO_EXT
+import com.katorabian.editor.base.DOT
+import com.katorabian.editor.base.EMPTY_STRING
+import com.katorabian.editor.base.FILE_LIMIT_SIZE
+import com.katorabian.editor.base.IMAGE_EXT
+import com.katorabian.editor.base.SUPPORTED_VIDEO_EXT
 import com.katorabian.editor.core.helpers.PathUtil
 import com.katorabian.photoeditor.player.PlayerManagerForPreviewLocal
 import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.createMaterialAlertDialogBuilderWithMoreOptions
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStorageAndVideoCameraPermission
-import com.katorabian.editor.model.model.ItemFileSelectionUi
-import com.katorabian.editor.model.model.PhotoMedia
-import com.katorabian.editor.model.model.VideoMedia
+import com.katorabian.editor.model.ItemFileSelectionUi
+import com.katorabian.editor.model.PhotoMedia
+import com.katorabian.editor.model.VideoMedia
 import com.katorabian.editor.databinding.FragmentFileSelectionBinding
 import com.katorabian.editor.fragment.folder_selection.PopupFolderSelectFragment
 import org.koin.androidx.viewmodel.ext.android.viewModel
-import com.katorabian.editor.core.R as CoreR
+import com.katorabian.editor.R as CoreR
 
 class FileSelectionFragment : Fragment() {
     private val playerManager by lazy { PlayerManagerForPreviewLocal() }
@@ -100,16 +101,16 @@ class FileSelectionFragment : Fragment() {
         }
 
         when (mediaContent.mediaContent) {
-            null -> {
-                popBackStack()
-            }
-
             is VideoMedia -> {
                 viewModel.fileSelectionToVideoStoryEditor(this, mediaContent.mediaContent)
             }
 
             is PhotoMedia -> {
                 viewModel.fileSelectionToImageStoryEditor(this, mediaContent.mediaContent)
+            }
+
+            else -> {
+                popBackStack()
             }
         }
     }
@@ -193,12 +194,7 @@ class FileSelectionFragment : Fragment() {
 
     private fun updateScreenState(viewState: FileSelectionViewState) {
         binding.spinnerStorage.text = run {
-            val context = requireContext()
-            when {
-                viewState.folder.name == null -> context.getString(CoreR.string.root)
-                viewState.folder.isBaseFolder() -> context.getString(CoreR.string.gallery)
-                else -> viewState.folder.name.toString()
-            }
+            context?.let { viewState.folder.nameFormatted(it) }?: EMPTY_STRING
         }
         binding.networkState.progress.isVisible = viewState.isLoading
         binding.networkState.containerErrorState.isVisible = viewState.isError
@@ -251,15 +247,15 @@ class FileSelectionFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        super.onDestroyView()
         playerManager.recycle()
         binding.rvLocalMedia.adapter = null
         _binding = null
+        super.onDestroyView()
     }
 
     override fun onDestroy() {
-        super.onDestroy()
         lifecycle.removeObserver(playerManager)
+        super.onDestroy()
     }
 
     companion object {
