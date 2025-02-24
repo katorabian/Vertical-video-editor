@@ -32,6 +32,18 @@
         app:srcCompat="@drawable/ic_arrow_back"
         app:tint="@color/white" />
 
+    <ImageView
+        android:id="@+id/ivFlash"
+        android:layout_width="@dimen/dp_40"
+        android:layout_height="@dimen/dp_40"
+        android:layout_marginEnd="@dimen/dp_16"
+        android:layout_marginTop="@dimen/dp_16"
+        android:importantForAccessibility="no"
+        android:padding="@dimen/dp_10"
+        android:src="@drawable/discover_flash_off"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <LinearLayout
         android:id="@+id/camera_bottom_panel"
         android:layout_width="match_parent"
@@ -63,9 +75,9 @@
             android:backgroundTint="@color/redesign_primary_background"
             android:backgroundTintMode="multiply"
             app:tabMode="fixed"
-            app:tabSelectedTextColor="?attr/bivariantTextColorPrimary"
+            app:tabSelectedTextColor="@color/white"
             app:tabTextAppearance="@style/TextAppearance.AppCompat.Small"
-            app:tabTextColor="?attr/bivariantTextColorSecondary"
+            app:tabTextColor="@color/editor_hint"
             app:tabIndicatorFullWidth="false"
             android:clipChildren="false"
             android:clipToPadding="false" >

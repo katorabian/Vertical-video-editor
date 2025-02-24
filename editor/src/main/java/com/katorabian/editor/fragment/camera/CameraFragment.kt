@@ -18,11 +18,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCapture.ERROR_FILE_IO
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
+import androidx.camera.core.TorchState
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.FallbackStrategy
 import androidx.camera.video.MediaStoreOutputOptions
@@ -34,20 +36,24 @@ import androidx.camera.video.VideoCapture
 import androidx.camera.video.VideoRecordEvent
 import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import androidx.viewpager2.widget.ViewPager2
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import com.google.android.material.tabs.TabLayoutMediator
 import com.katorabian.editor.common.extensions.popBackStack
 import com.katorabian.editor.common.extensions.showToast
+import com.katorabian.editor.common.extensions.toggleVisibility
 import com.katorabian.editor.common.models.UiText
-import com.katorabian.base.EMPTY_STRING
-import com.katorabian.base.MIMETYPE_IMAGE_JPG
-import com.katorabian.base.MIMETYPE_VIDEO_MP4
-import com.katorabian.base.VIDEO_MP4_EXT
-import com.katorabian.base.ZERO
-import com.katorabian.base.ZERO_LONG
+import com.katorabian.editor.base.EMPTY_STRING
+import com.katorabian.editor.base.FILENAME_FORMAT
+import com.katorabian.editor.base.MIMETYPE_IMAGE_JPG
+import com.katorabian.editor.base.MIMETYPE_VIDEO_MP4
+import com.katorabian.editor.base.VIDEO_MP4_EXT
+import com.katorabian.editor.base.ZERO
+import com.katorabian.editor.base.ZERO_LONG
 import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.presentation.component.media_selector.adapter.Folder
 import com.katorabian.editor.core.utils.other.Logger.loge
@@ -55,8 +61,8 @@ import com.katorabian.editor.core.utils.other.PermissionsExtensions
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.createMaterialAlertDialogBuilderWithMoreOptions
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.createMultiplePermissionsLauncher
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStorageAndVideoCameraPermission
-import com.katorabian.editor.model.model.PhotoMedia
-import com.katorabian.editor.model.model.VideoMedia
+import com.katorabian.editor.model.PhotoMedia
+import com.katorabian.editor.model.VideoMedia
 import com.katorabian.editor.databinding.FragmentCameraBinding
 import com.katorabian.editor.adapter.CameraStoriesAdapter
 import com.katorabian.editor.helper.TimeIndicatorCallback
@@ -65,7 +71,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.ceil
-import com.katorabian.editor.core.R as CoreR
+import com.katorabian.editor.R as CoreR
 
 class CameraFragment : Fragment() {
 
@@ -78,6 +84,7 @@ class CameraFragment : Fragment() {
     private var modeCamera = CameraSelector.DEFAULT_BACK_CAMERA
     private var lastCameraMediaType = CameraMediaType.UNDEFINED
     private var separateCameraUseCases = AtomicBoolean(false)
+    private var camera: Camera? = null
 
     private val viewModel by viewModel<CameraViewModel>()
 
@@ -130,25 +137,40 @@ class CameraFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         appBarController()?.hideAppBar()
         updatePaddingsForHost()
-
-        binding.navigateUp.setOnClickListener { findNavController().popBackStack() }
+        setUpClickListeners()
 
         requestStorageAndVideoCameraPermission(
             success = ::onPermissionReceived,
             failed = ::checkOrRequestPermissionsAgain
         )
-
-        binding.icModeCamera.setOnClickListener {
-            modeCamera = if (modeCamera == CameraSelector.DEFAULT_BACK_CAMERA)
-                CameraSelector.DEFAULT_FRONT_CAMERA
-            else
-                CameraSelector.DEFAULT_BACK_CAMERA
-            startCamera(modeCamera, lastCameraMediaType)
-        }
-        binding.ivGoGallery.setOnClickListener {
-            viewModel.goStorySelection(this)
-        }
         bindViewPager()
+    }
+
+    private fun setUpClickListeners() {
+        with(binding) {
+            navigateUp.setOnClickListener { findNavController().popBackStack() }
+            ivFlash.setOnClickListener { setFlashOnOff() }
+            icModeCamera.setOnClickListener {
+                modeCamera = if (modeCamera == CameraSelector.DEFAULT_BACK_CAMERA)
+                    CameraSelector.DEFAULT_FRONT_CAMERA
+                else
+                    CameraSelector.DEFAULT_BACK_CAMERA
+                startCamera(modeCamera, lastCameraMediaType)
+            }
+            ivGoGallery.setOnClickListener {
+                viewModel.goStorySelection(this@CameraFragment)
+            }
+        }
+    }
+
+    private fun setFlashOnOff(forceOff: Boolean = false) {
+        val shouldTurnOff = forceOff || camera?.cameraInfo?.torchState?.value == TorchState.ON
+
+        camera?.cameraControl?.enableTorch(!shouldTurnOff)
+
+        binding.ivFlash.setImageResource(
+            if (shouldTurnOff) CoreR.drawable.discover_flash_off else CoreR.drawable.discover_flash_on
+        )
     }
 
     private fun updatePaddingsForHost() {
@@ -262,6 +284,18 @@ class CameraFragment : Fragment() {
             tabLayoutMediator =
                 TabLayoutMediator(tlStoriesCamera, vpStoriesCamera, tabConfigurationStrategy)
             tabLayoutMediator?.attach()
+
+            vpStoriesCamera.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+                override fun onPageSelected(position: Int) {
+                    super.onPageSelected(position)
+
+                    val isTextEditor = position == CameraStoriesAdapter.TEXT_EDITOR
+                    binding.ivFlash.toggleVisibility(!isTextEditor)
+
+                    if (isTextEditor) setFlashOnOff(forceOff = true)
+                }
+            })
+
             tlStoriesCamera.getTabAt(CameraStoriesAdapter.TEXT_EDITOR)?.view?.setOnClickListener {
                 goTextStoryEditor()
             }
@@ -299,7 +333,7 @@ class CameraFragment : Fragment() {
 
     @SuppressLint("RestrictedApi")
     private fun startCamera(cameraSelector: CameraSelector, mediaType: CameraMediaType) {
-        val activitySafe = getActivityOrExit()?: return
+        val activitySafe = getActivityOrExit() ?: return
         val cameraProviderFuture = ProcessCameraProvider.getInstance(activitySafe)
 
         cameraProviderFuture.addListener({
@@ -361,7 +395,7 @@ class CameraFragment : Fragment() {
                 arrayOf(imageCapture, videoCapture)
             }
 
-            cameraProvider.bindToLifecycle(
+            camera = cameraProvider.bindToLifecycle(
                 viewLifecycleOwner,
                 cameraSelector,
                 preview,
@@ -381,7 +415,7 @@ class CameraFragment : Fragment() {
     }
 
     private fun showErrorAndGoBack(uiText: UiText? = null) {
-        val message = uiText?: UiText.StringResource(CoreR.string.error_camera)
+        val message = uiText ?: UiText.StringResource(CoreR.string.error_camera)
 
         showToast(message)
         popBackStack()
@@ -439,7 +473,7 @@ class CameraFragment : Fragment() {
 
     private fun takePhoto(retry: Boolean = false) {
         val imageCapture = imageCapture ?: return
-        val activitySafe = getActivityOrExit()?: return
+        val activitySafe = getActivityOrExit() ?: return
 
         val name = SimpleDateFormat(FILENAME_FORMAT, Locale.US)
             .format(System.currentTimeMillis())
@@ -503,7 +537,7 @@ class CameraFragment : Fragment() {
 
     private fun takeVideo(icLaunchCamera: ImageView) {
         val videoCapture = this.videoCapture ?: return
-        val activitySafe = getActivityOrExit()?: return
+        val activitySafe = getActivityOrExit() ?: return
 
         // create and start a new recording session
         val name = SimpleDateFormat(FILENAME_FORMAT, Locale.US)
@@ -585,7 +619,7 @@ class CameraFragment : Fragment() {
     }
 
     private fun getActivityOrExit() = activity.also {
-        if (it == null) popBackStack()
+        if (it == null) showErrorAndGoBack()
     }
 
     override fun onPause() {
@@ -603,7 +637,6 @@ class CameraFragment : Fragment() {
     }
 
     companion object {
-        private const val FILENAME_FORMAT = "yyyy-MM-dd-HH-mm-ss-SSS"
         const val VIDEO_MAX_DURATION = 15000L
     }
 }

@@ -3,16 +3,20 @@ package com.katorabian.editor.fragment.sticker_selection
 import android.app.Dialog
 import android.os.Bundle
 import android.os.Parcelable
-import android.view.*
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.Window
+import android.view.WindowManager
 import androidx.annotation.Keep
 import androidx.fragment.app.DialogFragment
-import androidx.navigation.fragment.navArgs
 import com.katorabian.editor.common.extensions.saveResultCurrentNavigation
 import com.katorabian.editor.databinding.FragmentMetaLocationSelectorBinding
 import kotlinx.parcelize.Parcelize
 
 class MetaLocationSelectorFragment : DialogFragment() {
-    val address get() = arguments?.getString(ADDRESS_KEY).toString()
+    private val address get() = arguments?.getString(ADDRESS_KEY).toString()
 
     private var _binding: FragmentMetaLocationSelectorBinding? = null
     private val binding get() = checkNotNull(_binding)
@@ -21,7 +25,7 @@ class MetaLocationSelectorFragment : DialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog =
-            Dialog(requireContext(), com.katorabian.editor.core.R.style.DialogBlurred)
+            Dialog(requireContext(), com.katorabian.editor.R.style.DialogBlurred)
         dialog.window?.requestFeature(Window.FEATURE_NO_TITLE)
         dialog.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         return dialog
@@ -47,17 +51,17 @@ class MetaLocationSelectorFragment : DialogFragment() {
                 dismiss()
             }
             it.tvLocationStickerDark.text = address
-            it.tvLocationStickerDark.setOnClickListener  {
+            it.tvLocationStickerDark.setOnClickListener {
                 result = ResultMetaLocationSelectorFragment.DARK
                 dismiss()
             }
             it.tvLocationStickerContrast.text = address
-            it.tvLocationStickerContrast.setOnClickListener  {
+            it.tvLocationStickerContrast.setOnClickListener {
                 result = ResultMetaLocationSelectorFragment.CONTRAST
                 dismiss()
             }
             it.tvLocationStickerTextGradient.text = address
-            it.tvLocationStickerTextGradient.setOnClickListener  {
+            it.tvLocationStickerTextGradient.setOnClickListener {
                 result = ResultMetaLocationSelectorFragment.TEXT_GRADIENT
                 dismiss()
             }
@@ -74,10 +78,11 @@ class MetaLocationSelectorFragment : DialogFragment() {
     }
 
     override fun getTheme(): Int {
-        return com.katorabian.editor.core.R.style.DialogTransparentAccent
+        return com.katorabian.editor.R.style.DialogTransparentAccent
     }
 
     override fun onStart() {
+        super.onStart()
         dialog?.apply {
             this.window?.apply {
                 setLayout(
@@ -88,13 +93,16 @@ class MetaLocationSelectorFragment : DialogFragment() {
                 setClipToOutline(false)
             }
         }
-        super.onStart()
+    }
+
+    override fun onDestroyView() {
+        _binding = null
+        super.onDestroyView()
     }
 
     override fun onDestroy() {
-        super.onDestroy()
         saveResultCurrentNavigation(result)
-        _binding = null
+        super.onDestroy()
     }
 
     companion object {
