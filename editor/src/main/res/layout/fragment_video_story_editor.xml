@@ -4,10 +4,10 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/newBackgroundColor"
+    android:background="@color/editor_background"
     android:clipChildren="false"
     android:clipToPadding="false"
-    tools:context="com.katorabian.editor.com.katorabian.editor.fragment.VideoStoryEditorFragment">
+    tools:context="com.katorabian.editor.fragment.story_editor.VideoStoryEditorFragment">
 
     <!--    <TextureView-->
     <!--        android:id="@+id/texture_video"-->

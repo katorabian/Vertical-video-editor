@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_height="wrap_content">
 
     <ImageView
@@ -14,9 +15,8 @@
     <FrameLayout
         android:id="@+id/frmBorder"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_margin="8dp">
-<!--        android:background="@drawable/rounded_border_tv"-->
+        android:layout_height="match_parent">
+        <!--        android:background="@drawable/rounded_border_tv"-->
 
         <ImageView
             android:id="@+id/imgPhotoEditorImage"
@@ -26,7 +26,7 @@
             android:adjustViewBounds="true"
             android:contentDescription="@string/app_name"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_remove" />
+            tools:src="@drawable/ic_remove" />
 <!--        android:layout_margin="4dp"-->
 
     </FrameLayout>

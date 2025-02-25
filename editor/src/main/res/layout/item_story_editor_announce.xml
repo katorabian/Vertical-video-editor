@@ -48,7 +48,7 @@
             android:scaleType="centerCrop"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/iv_chat_item_post_image"
-            app:shapeAppearanceOverlay="@style/Component.editor.Redesign.ShapeableImageView.Circle"
+            app:shapeAppearanceOverlay="@style/ShapeableImageView.Circle"
             tools:srcCompat="@tools:sample/avatars" />
 
         <TextView

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="439dp"
+    android:height="857dp"
+    android:viewportWidth="439"
+    android:viewportHeight="857">
+
+    <group>
+
+        <clip-path android:pathData="M0 0H439V857H0V0Z" />
+
+        <group
+            android:pivotX="219.5"
+            android:pivotY="428.5"
+            android:rotation="92.529"
+            android:scaleX="3.667"
+            android:scaleY="1.503"
+            android:translateX="1.417"
+            android:translateY="0.258">
+
+            <path android:pathData="M0 0V857H439V0">
+
+                <aapt:attr name="android:fillColor">
+
+                    <gradient
+                        android:endX="329.25"
+                        android:endY="428.5"
+                        android:startX="109.75"
+                        android:startY="428.5"
+                        android:type="linear">
+
+                        <item
+                            android:color="#0082F0"
+                            android:offset="0.136" />
+
+                        <item
+                            android:color="#00D141"
+                            android:offset="0.27" />
+
+                        <item
+                            android:color="#C2F108"
+                            android:offset="0.516" />
+
+                        <item
+                            android:color="#DA0001"
+                            android:offset="0.717" />
+
+                        <item
+                            android:color="#D002CB"
+                            android:offset="0.854" />
+
+                        <item
+                            android:color="#CE02EF"
+                            android:offset="0.879" />
+
+                        <item
+                            android:color="#7D03F7"
+                            android:offset="1" />
+
+                    </gradient>
+
+                </aapt:attr>
+
+            </path>
+
+        </group>
+
+        <path
+            android:fillColor="#668B4BDD"
+            android:pathData="M0 0V857H439V0" />
+
+    </group>
+
+</vector>
