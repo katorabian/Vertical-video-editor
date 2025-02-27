@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 rootProject.name = "Vertical-video-editor"
 include(":app")
 include(":photoeditor")
+include(":editor")

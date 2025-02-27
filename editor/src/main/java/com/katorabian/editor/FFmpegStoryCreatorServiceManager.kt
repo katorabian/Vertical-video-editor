@@ -15,11 +15,11 @@ import android.os.Looper
 import android.util.Log
 import android.widget.Toast
 import androidx.core.net.toUri
-import com.katorabian.base.EMPTY_STRING
-import com.katorabian.base.SPACE
-import com.katorabian.base.VIDEO_MP4_EXT
-import com.katorabian.base.ZERO
-import com.katorabian.base.ZERO_FLOAT
+import com.katorabian.editor.base.EMPTY_STRING
+import com.katorabian.editor.base.SPACE
+import com.katorabian.editor.base.VIDEO_MP4_EXT
+import com.katorabian.editor.base.ZERO
+import com.katorabian.editor.base.ZERO_FLOAT
 import com.katorabian.editor.core.helpers.PathUtil.extractMimeType
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.utils.other.Logger

@@ -2,7 +2,7 @@ package com.katorabian.editor.helper
 
 import android.content.Intent
 import android.media.MediaMetadataRetriever
-import com.katorabian.base.ZERO
+import com.katorabian.editor.base.ZERO
 
 internal class VideoCompressorCalculations {
 

@@ -35,11 +35,11 @@ import androidx.navigation.fragment.findNavController
 import com.katorabian.editor.common.extensions.collectResultNavigation
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.editor.common.utils.hideSoftKeyboard
-import com.katorabian.base.IMAGE_PNG_EXT
+import com.katorabian.editor.base.IMAGE_PNG_EXT
 import com.katorabian.editor.core.SUFFIX_TEMP
 import com.katorabian.editor.core.helpers.PathUtil.sourceFileCopy
 import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
-import com.katorabian.photoeditor.player.models.ScaleType
+import com.katorabian.photoeditor.ScaleType
 import com.katorabian.editor.core.presentation.UiHelper.advVisible
 import com.katorabian.editor.core.presentation.UiHelper.getDominantColor
 import com.katorabian.editor.core.presentation.appbar.appBarController
@@ -67,7 +67,7 @@ import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import com.katorabian.editor.core.R as CoreR
+import com.katorabian.editor.R as CoreR
 
 class VideoStoryEditorFragment : Fragment() {
     private val videoUri: String? get() = arguments?.getString(VIDEO_URI_KEY)
@@ -78,7 +78,7 @@ class VideoStoryEditorFragment : Fragment() {
     private var _binding: FragmentVideoStoryEditorBinding? = null
     private val binding get() = checkNotNull(_binding)
 
-    private val playerManager by lazy { com.katorabian.photoeditor.player.PlayerManagerForStoryEditor() }
+    private val playerManager by lazy { PlayerManagerForStoryEditor(true) }
 
     var videoSrcPath: String? = null
     var videoSrcFile: File? = null

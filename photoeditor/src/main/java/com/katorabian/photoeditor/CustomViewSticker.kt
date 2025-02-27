@@ -8,7 +8,7 @@ import android.view.View
  * @author <https:></https:>//github.com/burhanrashid52>
  */
 internal class CustomViewSticker(
-    override val rootView: View,
+    rootView: View,
     private val builder: PhotoEditor.Builder,
     private val mMultiTouchListener: MultiTouchListener,
     private val mViewState: PhotoEditorViewState,

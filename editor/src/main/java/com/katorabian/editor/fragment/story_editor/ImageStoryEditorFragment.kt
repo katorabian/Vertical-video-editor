@@ -3,8 +3,11 @@ package com.katorabian.editor.fragment.story_editor
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
-import android.graphics.*
-import androidx.exifinterface.media.ExifInterface
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -16,6 +19,7 @@ import androidx.annotation.RequiresPermission
 import androidx.core.net.toUri
 import androidx.core.view.children
 import androidx.core.view.updatePadding
+import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.katorabian.editor.common.extensions.collectResultNavigation
@@ -33,7 +37,6 @@ import com.katorabian.editor.R
 import com.katorabian.editor.databinding.FragmentImageStoryEditorBinding
 import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.editor.fragment.sticker_selection.PopupMetaStickerSelectorFragment
-import com.katorabian.editor.fragment.sticker_selection.PopupMetaStickerSelectorFragment.*
 import com.katorabian.editor.helper.BitmapLoadUtils
 import com.katorabian.editor.helper.drawWithWidget
 import com.katorabian.editor.helper.drawWithoutWidget
@@ -42,7 +45,7 @@ import com.katorabian.editor.core.helpers.toHexString
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.io.File
-import com.katorabian.editor.core.R as CoreR
+import com.katorabian.editor.R as CoreR
 
 
 class ImageStoryEditorFragment : Fragment() {
@@ -179,7 +182,7 @@ class ImageStoryEditorFragment : Fragment() {
         photoEditorView.drawWithWidget(bitmapCover, paint)
         val fileCover = bitmapCover.toFile(context ?: return, "coverResult.png")
 
-        postViewModel.createStory(
+        postViewModel.addStoryToQueue(
             path = file.absolutePath,
             metaPath = metafile?.absolutePath,
             userIds = setUserTags?.toList(),
@@ -214,14 +217,14 @@ class ImageStoryEditorFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        super.onDestroyView()
         imageEditorHelper?.cleanBinding()
         _binding = null
+        super.onDestroyView()
     }
 
-    override fun onDetach() {
-        super.onDetach()
+    override fun onDestroy() {
         imageEditorHelper = null
+        super.onDestroy()
     }
 
     companion object {

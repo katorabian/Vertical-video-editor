@@ -20,25 +20,26 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.katorabian.editor.common.extensions.collectResultNavigation
 import com.katorabian.editor.common.extensions.showToast
+import com.katorabian.editor.common.utils.ImageStorageHelper
 import com.katorabian.editor.common.utils.hideSoftKeyboard
 import com.katorabian.editor.core.helpers.SoftInputModeHelper.Companion.changeSoftInputModeForLifecycle
-import com.katorabian.editor.core.interfaces.CreaterPost
 import com.katorabian.editor.core.presentation.UiHelper.advVisible
 import com.katorabian.editor.core.presentation.UiHelper.getDominantColor
 import com.katorabian.editor.core.presentation.UiHelper.toBitmap
+import com.katorabian.editor.core.presentation.activity_viewmodels.UserPostsViewModel
 import com.katorabian.editor.core.presentation.appbar.appBarController
 import com.katorabian.editor.core.utils.other.PermissionsExtensions.requestStoragePermission
 import com.katorabian.editor.R
 import com.katorabian.editor.databinding.FragmentTextStoryEditorBinding
 import com.katorabian.photoeditor.PhotoEditorView
 import com.katorabian.editor.fragment.sticker_selection.PopupMetaStickerSelectorFragment
-import com.katorabian.editor.fragment.sticker_selection.PopupMetaStickerSelectorFragment.*
 import com.katorabian.editor.helper.drawWithWidget
 import com.katorabian.editor.helper.drawWithoutWidget
 import com.katorabian.editor.helper.toFile
+import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.io.File
-import com.katorabian.editor.core.R as CoreR
+import com.katorabian.editor.R as CoreR
 
 class TextStoryEditorFragment : Fragment() {
 
@@ -46,6 +47,7 @@ class TextStoryEditorFragment : Fragment() {
     private val binding get() = checkNotNull(_binding)
 
     private val viewModel by viewModel<StoryEditorViewModel>()
+    private val postViewModel by activityViewModel<UserPostsViewModel>()
 
     private var selectedBackground: Int = 0
         set(value) {
@@ -136,6 +138,32 @@ class TextStoryEditorFragment : Fragment() {
             imageEditorHelper!!::handleResultPopupMetaStickerSelectorFragment
         )
 
+        binding.imageEditor.ivSaveStory.setOnClickListener {
+            val bitmap = getBitmapFromView(binding.imageEditor.photoEditorView)
+            saveBitmapToStorage(bitmap)
+        }
+    }
+
+    private fun getBitmapFromView(view: View): Bitmap {
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        view.draw(canvas)
+
+        return bitmap
+    }
+
+    private fun saveBitmapToStorage(bitmap: Bitmap) {
+        val activitySafe = activity ?: return
+        val imageStorageHelper = ImageStorageHelper(activitySafe)
+
+        imageStorageHelper.saveBitmap(bitmap,
+            onSuccess = {
+                showToast(CoreR.string.story_will_be_storaged)
+            },
+            onError = {
+                showToast(CoreR.string.error_save_photo)
+            }
+        )
     }
 
     private fun updatePaddingsForHost() {
@@ -173,16 +201,15 @@ class TextStoryEditorFragment : Fragment() {
         photoEditorView.drawWithWidget(bitmapCover, paint)
         val fileCover = bitmapCover.toFile(context ?: return, "coverResult.png")
 
-        (activity as? CreaterPost)?.apply {
-            if (saveToStorage) saveToStorage(fileCover.absolutePath)
-            createStory(
-                file.absolutePath,
-                metafile?.absolutePath,
-                setUserTags?.toList(),
-                friends = friends
-            )
-        }
-
+        postViewModel.addStoryToQueue(
+            path = file.absolutePath,
+            metaPath = metafile?.absolutePath,
+            userIds = setUserTags?.toList(),
+            friends = friends,
+            fullBitmapPath = fileCover.absolutePath.takeIf {
+                saveToStorage
+            }
+        )
         showToast(CoreR.string.waiting_information_story_part1)
         showToast(CoreR.string.waiting_information_story_part2)
         viewModel.goOutFromStoryGraph(this)
@@ -202,14 +229,14 @@ class TextStoryEditorFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        super.onDestroyView()
         imageEditorHelper?.cleanBinding()
         _binding = null
+        super.onDestroyView()
     }
 
-    override fun onDetach() {
-        super.onDetach()
+    override fun onDestroy() {
         imageEditorHelper = null
+        super.onDestroy()
     }
 
     enum class TextEditorBackground(

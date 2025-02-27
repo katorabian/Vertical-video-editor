@@ -6,9 +6,7 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.widget.TextView
 import junit.framework.TestCase.*
-import org.junit.Assert
 import org.junit.Test
-import org.mockito.Mock
 import org.mockito.Mockito
 
 class TextStyleBuilderTest {

@@ -10,7 +10,14 @@ import android.util.AttributeSet
 import android.util.Pair
 import android.view.MotionEvent
 import android.view.View
-import com.katorabian.photoeditor.shape.*
+import com.katorabian.photoeditor.shape.AbstractShape
+import com.katorabian.photoeditor.shape.BrushShape
+import com.katorabian.photoeditor.shape.LineShape
+import com.katorabian.photoeditor.shape.OvalShape
+import com.katorabian.photoeditor.shape.RectangleShape
+import com.katorabian.photoeditor.shape.ShapeAndPaint
+import com.katorabian.photoeditor.shape.ShapeBuilder
+import com.katorabian.photoeditor.shape.ShapeType
 import java.util.*
 
 /**

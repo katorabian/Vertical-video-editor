@@ -8,7 +8,6 @@ import android.util.Log
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.RelativeLayout
-import com.katorabian.photoeditor.FilterImageView.OnImageChangedListener
 
 /**
  *
@@ -39,7 +38,7 @@ class PhotoEditorView @JvmOverloads constructor(
         mImageFilterView = ImageFilterView(context)
         val filterParam = setupFilterView()
 
-        mImgSource.setOnImageChangedListener(object : OnImageChangedListener {
+        mImgSource.setOnImageChangedListener(object : FilterImageView.OnImageChangedListener {
             override fun onBitmapLoaded(sourceBitmap: Bitmap?) {
                 mImageFilterView.setFilterEffect(PhotoFilter.NONE)
                 mImageFilterView.setSourceBitmap(sourceBitmap)

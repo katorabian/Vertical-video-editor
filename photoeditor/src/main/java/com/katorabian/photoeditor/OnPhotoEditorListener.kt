@@ -64,5 +64,5 @@ interface OnPhotoEditorListener {
      *
      * @param event the MotionEvent associated to the touch.
      */
-    fun onTouchSourceImage(event: MotionEvent?)
+    fun onTouchScaleSourceImage(event: MotionEvent?)
 }

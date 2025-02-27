@@ -1,6 +1,6 @@
 package com.katorabian.editor.helper
 
-import com.katorabian.editor.core.R
+import com.katorabian.editor.R
 import com.katorabian.editor.core.utils.other.Logger
 import io.microshow.rxffmpeg.RxFFmpegSubscriber
 import java.lang.ref.WeakReference

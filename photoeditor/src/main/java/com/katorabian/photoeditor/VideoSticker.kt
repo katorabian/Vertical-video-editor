@@ -6,8 +6,7 @@ import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.updateLayoutParams
-import com.katorabian.photoeditor.player.models.ScaleType
-import com.katorabian.editor.core.R as CoreR
+import com.katorabian.photoeditor.ScaleType
 
 /**
  * Created by Burhanuddin Rashid on 14/05/21.
@@ -40,7 +39,7 @@ internal class VideoSticker(
             textureView?.updateLayoutParams<ViewGroup.LayoutParams> {
                 width = customScale.width
                 height = customScale.height
-                textureView?.setTag(CoreR.id.video_sticker_measured_from_camera, true)
+                textureView?.setTag(R.id.video_sticker_measured_from_camera, true)
             }
         }
 

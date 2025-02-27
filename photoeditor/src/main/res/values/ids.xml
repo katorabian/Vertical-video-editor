@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="video_sticker_measured_from_camera" type="id" />
+    <item name="START_PLAYER_ON_READY_STATE" type="id" />
+</resources>

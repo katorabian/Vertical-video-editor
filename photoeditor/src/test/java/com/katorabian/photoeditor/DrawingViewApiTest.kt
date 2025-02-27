@@ -1,18 +1,17 @@
 package com.katorabian.photoeditor
 
 import android.graphics.*
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import junit.framework.TestCase
 import android.view.MotionEvent
 import android.view.View
-import org.mockito.Mockito
 import com.katorabian.photoeditor.shape.ShapeBuilder
+import junit.framework.TestCase
 import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertFalse
 import org.junit.Test
+import org.junit.runner.RunWith
 import org.mockito.ArgumentMatchers
-import java.lang.AssertionError
+import org.mockito.Mockito
+import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 internal class DrawingViewApiTest : BaseDrawingViewTest() {

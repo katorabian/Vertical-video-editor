@@ -7,7 +7,6 @@ import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
-import com.katorabian.photoeditor.MultiTouchListener.OnGestureControl
 import com.katorabian.photoeditor.UiHelper.hideKeyboard
 import com.katorabian.photoeditor.UiHelper.showKeyboard
 
@@ -21,8 +20,7 @@ abstract class Graphic {
     val viewType: ViewType
     val graphicManager: GraphicManager?
     var unselectCallback: (() -> Unit)? = null
-
-    open val rootView: View
+    val rootView: View
 
     constructor(
         context: Context,
@@ -102,8 +100,8 @@ abstract class Graphic {
         selectCallback: (TextView.() -> Unit)? = null,
         onClickListener: ((View) -> Unit)? = null,
         onLongClickListener: (() -> Boolean)? = null,
-    ): OnGestureControl {
-        return object : OnGestureControl {
+    ): MultiTouchListener.OnGestureControl {
+        return object : MultiTouchListener.OnGestureControl {
             override fun onClick() {
                 if (rootView != viewState.currentSelectedView) {
                     unselectCallback?.invoke()

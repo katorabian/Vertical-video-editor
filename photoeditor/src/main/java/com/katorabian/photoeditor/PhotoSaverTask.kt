@@ -8,8 +8,6 @@ import android.text.TextUtils
 import android.util.Log
 import android.view.View
 import com.katorabian.photoeditor.BitmapUtil.removeTransparency
-import com.katorabian.photoeditor.PhotoEditor.OnSaveListener
-import com.katorabian.photoeditor.PhotoSaverTask.SaveResult
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -20,14 +18,14 @@ import java.io.IOException
  * @author <https:></https:>//github.com/burhanrashid52>
  */
 internal class PhotoSaverTask(photoEditorView: PhotoEditorView, boxHelper: BoxHelper) :
-    AsyncTask<String?, String?, SaveResult>() {
+    AsyncTask<String?, String?, PhotoSaverTask.SaveResult>() {
     private var mSaveSettings: SaveSettings
-    private var mOnSaveListener: OnSaveListener? = null
+    private var mOnSaveListener: PhotoEditor.OnSaveListener? = null
     private var mOnSaveBitmap: OnSaveBitmap? = null
     private val mPhotoEditorView: PhotoEditorView?
     private val mBoxHelper: BoxHelper
     private val mDrawingView: DrawingView?
-    fun setOnSaveListener(onSaveListener: OnSaveListener?) {
+    fun setOnSaveListener(onSaveListener: PhotoEditor.OnSaveListener?) {
         mOnSaveListener = onSaveListener
     }
 

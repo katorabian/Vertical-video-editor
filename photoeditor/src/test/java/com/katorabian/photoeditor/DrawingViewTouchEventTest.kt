@@ -1,12 +1,12 @@
 package com.katorabian.photoeditor
 
 import android.view.MotionEvent
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.mockito.Mockito
 import junit.framework.TestCase
 import junit.framework.TestCase.assertFalse
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.mockito.Mockito
+import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 internal class DrawingViewTouchEventTest : BaseDrawingViewTest() {
