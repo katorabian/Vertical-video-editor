@@ -7,6 +7,9 @@
         <item name="android:statusBarColor">@color/redesign_primary_background</item>
         <item name="android:navigationBarColor">@color/redesign_primary_background</item>
         <item name="android:windowBackground">@color/redesign_primary_background</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textColorPrimary">@color/white</item>
+        <item name="colorOnSurface">@color/white</item>
         <item name="bottomSheetDialogTheme">@style/Theme.Editor.BottomSheet</item>
     </style>
 

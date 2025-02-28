@@ -26,7 +26,7 @@
                 android:paddingHorizontal="16dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:srcCompat="@drawable/ic_cross_story_editor"
-                app:tint="?android:attr/textColor" />
+                app:tint="@color/white" />
 
             <ImageView
                 android:id="@+id/arrow_spinner"
@@ -36,7 +36,7 @@
                 android:paddingHorizontal="4dp"
                 app:layout_constraintEnd_toStartOf="@id/spinner_storage"
                 app:srcCompat="@drawable/create_story_pick_gallery"
-                app:tint="?android:attr/textColor" />
+                app:tint="@color/white" />
 
             <TextView
                 android:id="@+id/spinner_storage"
