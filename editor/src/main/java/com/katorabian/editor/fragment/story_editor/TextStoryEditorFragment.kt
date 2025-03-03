@@ -15,7 +15,6 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresPermission
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.children
-import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.katorabian.editor.common.extensions.collectResultNavigation
@@ -109,7 +108,6 @@ class TextStoryEditorFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         appBarController()?.hideAppBar()
-        updatePaddingsForHost()
 
         imageEditorHelper?.setImageBinding(binding.imageEditor)
         binding.ivBackground.setOnClickListener { selectNextBackground() }
@@ -164,13 +162,6 @@ class TextStoryEditorFragment : Fragment() {
                 showToast(CoreR.string.error_save_photo)
             }
         )
-    }
-
-    private fun updatePaddingsForHost() {
-        val paddingVertical = resources.getDimensionPixelOffset(CoreR.dimen.dp_16)
-        binding.root.updatePadding(top = paddingVertical, bottom = paddingVertical)
-        binding.root.clipChildren = false
-        binding.root.clipToPadding = false
     }
 
     private fun selectNextBackground() {

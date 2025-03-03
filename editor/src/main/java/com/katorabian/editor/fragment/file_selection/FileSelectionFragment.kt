@@ -11,7 +11,6 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -133,7 +132,6 @@ class FileSelectionFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         appBarController()?.hideAppBar()
-        updatePaddingsForHost()
 
         binding.navigateUp.setOnClickListener { findNavController().popBackStack() }
 
@@ -160,13 +158,6 @@ class FileSelectionFragment : Fragment() {
         collectResultNavigation(
             PopupFolderSelectFragment::class.java, viewModel::onPopupFolderSelectFragment
         )
-    }
-
-    private fun updatePaddingsForHost() {
-        val paddingVertical = resources.getDimensionPixelOffset(CoreR.dimen.dp_16)
-        binding.root.updatePadding(top = paddingVertical, bottom = paddingVertical)
-        binding.root.clipChildren = false
-        binding.root.clipToPadding = false
     }
 
     private fun showPermissionDialog() {

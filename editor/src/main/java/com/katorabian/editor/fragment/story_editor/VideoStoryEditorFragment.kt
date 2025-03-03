@@ -28,7 +28,6 @@ import androidx.annotation.Keep
 import androidx.core.view.children
 import androidx.core.view.postDelayed
 import androidx.core.view.updateLayoutParams
-import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -284,7 +283,6 @@ class VideoStoryEditorFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         appBarController()?.hideAppBar()
-        updatePaddingsForHost()
 
         imageEditorHelper?.setImageBinding(binding.imageEditor)
 
@@ -315,13 +313,6 @@ class VideoStoryEditorFragment : Fragment() {
             imageEditorHelper!!::handleResultPopupMetaStickerSelectorFragment
         )
 
-    }
-
-    private fun updatePaddingsForHost() {
-        val paddingVertical = resources.getDimensionPixelOffset(CoreR.dimen.dp_16)
-        binding.root.updatePadding(top = paddingVertical, bottom = paddingVertical)
-        binding.root.clipChildren = false
-        binding.root.clipToPadding = false
     }
 
     private fun prepareScreenAndEditor(context: Context) {

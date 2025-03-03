@@ -65,7 +65,7 @@ class PhotoEditorView @JvmOverloads constructor(
     private fun setupImageSource(attrs: AttributeSet?): LayoutParams {
         mImgSource.id = imgSrcId
         mImgSource.adjustViewBounds = true
-        mImgSource.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        mImgSource.scaleType = ImageView.ScaleType.FIT_CENTER
 
         attrs?.let {
             val a = context.obtainStyledAttributes(it, R.styleable.PhotoEditorView)
@@ -76,11 +76,13 @@ class PhotoEditorView @JvmOverloads constructor(
         }
 
         var widthParam = ViewGroup.LayoutParams.MATCH_PARENT
+        var heightParam = ViewGroup.LayoutParams.MATCH_PARENT
         if (clipSourceImage) {
             widthParam = ViewGroup.LayoutParams.WRAP_CONTENT
+            heightParam = ViewGroup.LayoutParams.WRAP_CONTENT
         }
         val params = LayoutParams(
-            widthParam, ViewGroup.LayoutParams.WRAP_CONTENT
+            widthParam, heightParam
         )
         params.addRule(CENTER_IN_PARENT, TRUE)
         return params
@@ -92,7 +94,7 @@ class PhotoEditorView @JvmOverloads constructor(
 
         // Align drawing view to the size of image view
         val params = LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         )
         params.addRule(CENTER_IN_PARENT, TRUE)
         params.addRule(ALIGN_TOP, imgSrcId)
@@ -108,7 +110,7 @@ class PhotoEditorView @JvmOverloads constructor(
 
         //Align brush to the size of image view
         val params = LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         )
         params.addRule(CENTER_IN_PARENT, TRUE)
         params.addRule(ALIGN_TOP, imgSrcId)

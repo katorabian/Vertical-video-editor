@@ -37,7 +37,6 @@ import androidx.camera.video.VideoRecordEvent
 import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.viewpager2.widget.ViewPager2
@@ -136,7 +135,6 @@ class CameraFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         appBarController()?.hideAppBar()
-        updatePaddingsForHost()
         setUpClickListeners()
 
         requestStorageAndVideoCameraPermission(
@@ -171,13 +169,6 @@ class CameraFragment : Fragment() {
         binding.ivFlash.setImageResource(
             if (shouldTurnOff) CoreR.drawable.discover_flash_off else CoreR.drawable.discover_flash_on
         )
-    }
-
-    private fun updatePaddingsForHost() {
-        val paddingVertical = resources.getDimensionPixelOffset(CoreR.dimen.dp_16)
-        binding.root.updatePadding(top = paddingVertical, bottom = paddingVertical)
-        binding.root.clipChildren = false
-        binding.root.clipToPadding = false
     }
 
     private fun onPermissionReceived() = startCamera(modeCamera, lastCameraMediaType)

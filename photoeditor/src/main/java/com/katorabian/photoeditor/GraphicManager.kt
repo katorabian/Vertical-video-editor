@@ -19,9 +19,10 @@ class GraphicManager(
     fun addView(graphic: Graphic) {
         graphics.add(graphic)
         val view = graphic.rootView
-        val params = RelativeLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        )
+        val params = (view.layoutParams as? RelativeLayout.LayoutParams)
+            ?: RelativeLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
         params.addRule(RelativeLayout.CENTER_IN_PARENT, RelativeLayout.TRUE)
         mPhotoEditorView.addView(view, params)
         mViewState.addAddedView(view)

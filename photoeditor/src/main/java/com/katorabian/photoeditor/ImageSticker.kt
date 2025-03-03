@@ -2,7 +2,9 @@ package com.katorabian.photoeditor
 
 import android.graphics.Bitmap
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.RelativeLayout
 import com.bumptech.glide.Glide
 
 /**
@@ -25,8 +27,11 @@ internal class ImageSticker(
 ) {
     private var imageView: ImageView? = null
     fun buildView(desiredImage: Bitmap?) {
+        rootView.layoutParams = RelativeLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
         Glide.with(context).load(desiredImage).into(imageView ?: return)
-//        imageView?.setImageBitmap(desiredImage)
     }
 
     private fun setupGesture() {
