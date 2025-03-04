@@ -9,6 +9,12 @@
     android:clipToPadding="false"
     tools:context="com.katorabian.editor.fragment.story_editor.TextStoryEditorFragment">
 
+    <include
+        android:id="@+id/imageEditor"
+        layout="@layout/image_editor"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
     <ImageView
         android:id="@+id/navigate_up"
         android:layout_width="40dp"
@@ -17,7 +23,7 @@
         android:layout_marginTop="16dp"
         android:background="@drawable/round_dark_colorless_ripple"
         android:contentDescription="@null"
-        android:elevation="6dp"
+        android:elevation="16dp"
         android:padding="10dp"
         android:paddingStart="8dp"
         android:paddingEnd="12dp"
@@ -34,7 +40,7 @@
         android:layout_marginTop="16dp"
         android:background="@drawable/round_dark_colorless_ripple"
         android:contentDescription="@null"
-        android:elevation="6dp"
+        android:elevation="16dp"
         android:paddingTop="8dp"
         android:scaleType="center"
         app:layout_constraintStart_toEndOf="@id/navigate_up"
@@ -51,11 +57,5 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
-
-    <include
-        android:id="@+id/imageEditor"
-        layout="@layout/image_editor"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

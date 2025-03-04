@@ -30,7 +30,6 @@ import androidx.core.view.postDelayed
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.fragment.findNavController
 import com.katorabian.editor.common.extensions.collectResultNavigation
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.editor.common.utils.hideSoftKeyboard
@@ -298,14 +297,14 @@ class VideoStoryEditorFragment : Fragment() {
                             } ?: throw RuntimeException()
                         }.getOrElse {
                             showToast(CoreR.string.failed_to_access_media_file)
-                            findNavController().popBackStack()
+                            viewModel.goOutFromStoryGraph(this@VideoStoryEditorFragment)
                         }
                     }
                 }
                 setOnClickListeners()
             }, failed = {
                 showToast(CoreR.string.error_permission)
-                findNavController().popBackStack()
+                viewModel.goOutFromStoryGraph(this)
             }
         )
         collectResultNavigation(
@@ -480,7 +479,7 @@ class VideoStoryEditorFragment : Fragment() {
     }
 
     private fun goBack() {
-        findNavController().popBackStack()
+        viewModel.goOutFromStoryGraph(this)
     }
 
     override fun onDestroy() {

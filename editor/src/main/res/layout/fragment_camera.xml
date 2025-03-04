@@ -90,7 +90,6 @@
             <com.google.android.material.tabs.TabItem
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"
-                android:visibility="gone"
                 android:text="@string/text_adjective" />
 
             <com.google.android.material.tabs.TabItem

@@ -16,7 +16,6 @@ import androidx.annotation.RequiresPermission
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.children
 import androidx.fragment.app.Fragment
-import androidx.navigation.fragment.findNavController
 import com.katorabian.editor.common.extensions.collectResultNavigation
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.editor.common.utils.ImageStorageHelper
@@ -128,7 +127,7 @@ class TextStoryEditorFragment : Fragment() {
             },
             failed = {
                 showToast(CoreR.string.error_permission)
-                findNavController().popBackStack()
+                viewModel.goOutFromStoryGraph(this)
             }
         )
         collectResultNavigation(
@@ -216,7 +215,7 @@ class TextStoryEditorFragment : Fragment() {
     }
 
     private fun goBack() {
-        findNavController().popBackStack()
+        viewModel.goOutFromStoryGraph(this)
     }
 
     override fun onDestroyView() {

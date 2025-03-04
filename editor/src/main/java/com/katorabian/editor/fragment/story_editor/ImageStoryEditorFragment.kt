@@ -20,7 +20,6 @@ import androidx.core.net.toUri
 import androidx.core.view.children
 import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
-import androidx.navigation.fragment.findNavController
 import com.katorabian.editor.common.extensions.collectResultNavigation
 import com.katorabian.editor.common.extensions.showToast
 import com.katorabian.editor.common.utils.hideSoftKeyboard
@@ -124,7 +123,7 @@ class ImageStoryEditorFragment : Fragment() {
             },
             failed = {
                 showToast(CoreR.string.error_permission)
-                findNavController().popBackStack()
+                viewModel.goOutFromStoryGraph(this)
             }
         )
         collectResultNavigation(
@@ -198,7 +197,7 @@ class ImageStoryEditorFragment : Fragment() {
     }
 
     private fun goBack() {
-        findNavController().popBackStack()
+        viewModel.goOutFromStoryGraph(this)
     }
 
     private fun showMessageAndGoBack(message: String, inAddition: (() -> Unit)? = null) {
