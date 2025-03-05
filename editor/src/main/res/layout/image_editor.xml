@@ -353,29 +353,31 @@
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnPost"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="36dp"
             android:layout_gravity="end|center_vertical"
             android:layout_marginEnd="16dp"
-            android:background="@null"
+            android:background="@drawable/bg_editor_action_primary"
             android:drawableEnd="@drawable/ic_post_all"
-            android:drawablePadding="16dp"
+            android:drawablePadding="8dp"
             android:paddingStart="16dp"
-            android:paddingEnd="16dp"
+            android:paddingEnd="12dp"
             android:text="@string/post_for_everyone"
+            android:textColor="@color/white"
             android:textSize="14sp" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnPostForFriends"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="36dp"
             android:layout_gravity="start|center_vertical"
             android:layout_marginStart="16dp"
-            android:background="@null"
+            android:background="@drawable/bg_editor_action_secondary"
             android:drawableEnd="@drawable/ic_post_friends"
-            android:drawablePadding="16dp"
+            android:drawablePadding="8dp"
             android:paddingStart="16dp"
-            android:paddingEnd="16dp"
+            android:paddingEnd="12dp"
             android:text="@string/post_for_friends"
+            android:textColor="@color/white"
             android:textSize="14sp" />
     </FrameLayout>
 
