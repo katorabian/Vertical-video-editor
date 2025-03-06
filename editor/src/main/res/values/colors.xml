@@ -6,12 +6,13 @@
     <color name="light_theme_text_hint_color">#99848484</color>
     <color name="ic_notification_general">#7D50FF</color>
     <color name="app_color">#5D2ED5</color>
-    <color name="background_primary_dark">#062a38</color>
+    <color name="background_primary_dark">#1D1D1D</color>
     <color name="transparent">#00000000</color>
     <color name="transparent_accent">#1AADADAD</color>
-    <color name="ripple">#10252525</color>
-    <color name="bt_dark_colorless">#6612485E</color>
-    <color name="bt_light_colorless">#2212485E</color>
+    <color name="ripple">#33FFFFFF</color>
+    <color name="bt_dark_colorless">#66404040</color>
+    <color name="bt_light_colorless">#22404040</color>
+    <color name="editor_control_background">#66404040</color>
     <color name="their_message_time_dark">#ADADAD</color>
     <color name="location_dark">#3488D5</color>
     <color name="gradientStartPink">#A520BE</color>

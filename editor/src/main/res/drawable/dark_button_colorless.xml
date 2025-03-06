@@ -4,7 +4,7 @@
 
     <item>
         <shape>
-            <solid android:color="@color/bt_dark_colorless" />
+            <solid android:color="@color/editor_control_background" />
             <corners android:radius="10dp" />
         </shape>
     </item>

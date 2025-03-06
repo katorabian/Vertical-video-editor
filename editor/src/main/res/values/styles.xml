@@ -2,11 +2,14 @@
 <resources>
     <style name="Theme.Editor" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/app_color</item>
-        <item name="colorPrimaryVariant">@color/redesign_primary_background</item>
+        <item name="colorPrimaryVariant">@color/editor_background</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="android:statusBarColor">@color/redesign_primary_background</item>
-        <item name="android:navigationBarColor">@color/redesign_primary_background</item>
-        <item name="android:windowBackground">@color/redesign_primary_background</item>
+        <item name="colorSecondary">@color/app_color</item>
+        <item name="colorSurface">@color/editor_background</item>
+        <item name="android:colorBackground">@color/editor_background</item>
+        <item name="android:statusBarColor">@color/editor_background</item>
+        <item name="android:navigationBarColor">@color/editor_background</item>
+        <item name="android:windowBackground">@color/editor_background</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:textColorPrimary">@color/white</item>
         <item name="colorOnSurface">@color/white</item>

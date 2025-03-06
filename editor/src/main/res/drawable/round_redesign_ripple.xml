@@ -3,7 +3,7 @@
     android:color="@color/ripple">
     <item>
         <shape>
-            <solid android:color="#66404040" />
+            <solid android:color="@color/editor_control_background" />
             <corners android:radius="30dp" />
         </shape>
     </item>
