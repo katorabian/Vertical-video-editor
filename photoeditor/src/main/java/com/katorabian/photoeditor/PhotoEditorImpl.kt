@@ -16,20 +16,8 @@ import android.widget.TextView
 import androidx.annotation.IntRange
 import androidx.annotation.RequiresPermission
 import androidx.appcompat.widget.AppCompatTextView
-import com.katorabian.photoeditor.ScaleType
 import com.katorabian.photoeditor.shape.ShapeBuilder
 
-/**
- *
- *
- * This class in initialize by [PhotoEditor.Builder] using a builder pattern with multiple
- * editing attributes
- *
- *
- * @author [Burhanuddin Rashid](https://github.com/burhanrashid52)
- * @version 0.1.1
- * @since 18/01/2017
- */
 class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
     private val builder: PhotoEditor.Builder
 ) : PhotoEditor {
@@ -43,7 +31,6 @@ class PhotoEditorImpl @SuppressLint("ClickableViewAccessibility") constructor(
     val viewState: PhotoEditorViewState = PhotoEditorViewState()
     private val imageView: ImageView? = builder.imageView
     private val textureView: TextureView? = builder.textureView
-//    private val deleteView: View? = builder.deleteView
     private val deleteView: View? = builder.deleteButton
     private val drawingView: DrawingView? = builder.drawingView
     private val mBrushDrawingStateListener: BrushDrawingStateListener =

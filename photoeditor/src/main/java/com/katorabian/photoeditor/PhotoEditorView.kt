@@ -4,171 +4,118 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.util.AttributeSet
-import android.util.Log
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.RelativeLayout
 
-/**
- *
- *
- * This ViewGroup will have the [DrawingView] to draw paint on it with [ImageView]
- * which our source image
- *
- *
- * @author [Burhanuddin Rashid](https://github.com/burhanrashid52)
- * @version 0.1.1
- * @since 1/18/2018
- */
 class PhotoEditorView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyle: Int = 0
 ) : RelativeLayout(context, attrs, defStyle) {
-    private var mImgSource: FilterImageView = FilterImageView(context)
+    private val sourceImage = FilterImageView(context)
     var drawingView: DrawingView
         private set
-    private var mImageFilterView: ImageFilterView
+    private val filterView = ImageFilterView(context)
     private var clipSourceImage = false
 
     init {
-        //Setup image attributes
-        val sourceParam = setupImageSource(attrs)
-        //Setup GLSurface attributes
-        mImageFilterView = ImageFilterView(context)
-        val filterParam = setupFilterView()
+        val sourceParams = createSourceLayoutParams(attrs)
+        val filterParams = createAlignedLayoutParams(filterView, FILTER_VIEW_ID, GONE)
+        drawingView = DrawingView(context)
+        val drawingParams = createAlignedLayoutParams(drawingView, DRAWING_VIEW_ID, GONE)
 
-        mImgSource.setOnImageChangedListener(object : FilterImageView.OnImageChangedListener {
+        sourceImage.setOnImageChangedListener(object : FilterImageView.OnImageChangedListener {
             override fun onBitmapLoaded(sourceBitmap: Bitmap?) {
-                mImageFilterView.setFilterEffect(PhotoFilter.NONE)
-                mImageFilterView.setSourceBitmap(sourceBitmap)
-                Log.d(TAG, "onBitmapLoaded() called with: sourceBitmap = [$sourceBitmap]")
+                filterView.setFilterEffect(PhotoFilter.NONE)
+                filterView.setSourceBitmap(sourceBitmap)
             }
         })
 
-
-        //Setup drawing view
-        drawingView = DrawingView(context)
-        val brushParam = setupDrawingView()
-
-        //Add image source
-        addView(mImgSource, sourceParam)
-
-        //Add Gl FilterView
-        addView(mImageFilterView, filterParam)
-
-        //Add brush view
-        addView(drawingView, brushParam)
+        addView(sourceImage, sourceParams)
+        addView(filterView, filterParams)
+        addView(drawingView, drawingParams)
     }
 
     @SuppressLint("Recycle")
-    private fun setupImageSource(attrs: AttributeSet?): LayoutParams {
-        mImgSource.id = imgSrcId
-        mImgSource.adjustViewBounds = true
-        mImgSource.scaleType = ImageView.ScaleType.FIT_CENTER
+    private fun createSourceLayoutParams(attrs: AttributeSet?): LayoutParams {
+        sourceImage.id = SOURCE_VIEW_ID
+        sourceImage.adjustViewBounds = true
+        sourceImage.scaleType = ImageView.ScaleType.FIT_CENTER
 
         attrs?.let {
-            val a = context.obtainStyledAttributes(it, R.styleable.PhotoEditorView)
-            val imgSrcDrawable = a.getDrawable(R.styleable.PhotoEditorView_photo_src)
-            if (imgSrcDrawable != null) {
-                mImgSource.setImageDrawable(imgSrcDrawable)
-            }
+            val styled = context.obtainStyledAttributes(it, R.styleable.PhotoEditorView)
+            styled.getDrawable(R.styleable.PhotoEditorView_photo_src)?.let(sourceImage::setImageDrawable)
+            styled.recycle()
         }
 
-        var widthParam = ViewGroup.LayoutParams.MATCH_PARENT
-        var heightParam = ViewGroup.LayoutParams.MATCH_PARENT
-        if (clipSourceImage) {
-            widthParam = ViewGroup.LayoutParams.WRAP_CONTENT
-            heightParam = ViewGroup.LayoutParams.WRAP_CONTENT
+        val size = if (clipSourceImage) {
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        } else {
+            ViewGroup.LayoutParams.MATCH_PARENT
         }
-        val params = LayoutParams(
-            widthParam, heightParam
-        )
-        params.addRule(CENTER_IN_PARENT, TRUE)
-        return params
+        return LayoutParams(size, size).apply {
+            addRule(CENTER_IN_PARENT, TRUE)
+        }
     }
 
-    private fun setupDrawingView(): LayoutParams {
-        drawingView.visibility = GONE
-        drawingView.id = shapeSrcId
-
-        // Align drawing view to the size of image view
-        val params = LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-        )
-        params.addRule(CENTER_IN_PARENT, TRUE)
-        params.addRule(ALIGN_TOP, imgSrcId)
-        params.addRule(ALIGN_BOTTOM, imgSrcId)
-        params.addRule(ALIGN_LEFT, imgSrcId)
-        params.addRule(ALIGN_RIGHT, imgSrcId)
-        return params
+    private fun createAlignedLayoutParams(view: View, viewId: Int, visibility: Int): LayoutParams {
+        view.visibility = visibility
+        view.id = viewId
+        return LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        ).apply {
+            addRule(CENTER_IN_PARENT, TRUE)
+            addRule(ALIGN_TOP, SOURCE_VIEW_ID)
+            addRule(ALIGN_BOTTOM, SOURCE_VIEW_ID)
+            addRule(ALIGN_LEFT, SOURCE_VIEW_ID)
+            addRule(ALIGN_RIGHT, SOURCE_VIEW_ID)
+        }
     }
 
-    private fun setupFilterView(): LayoutParams {
-        mImageFilterView.visibility = GONE
-        mImageFilterView.id = glFilterId
-
-        //Align brush to the size of image view
-        val params = LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-        )
-        params.addRule(CENTER_IN_PARENT, TRUE)
-        params.addRule(ALIGN_TOP, imgSrcId)
-        params.addRule(ALIGN_BOTTOM, imgSrcId)
-        return params
-    }
-
-    /**
-     * Source image which you want to edit
-     *
-     * @return source ImageView
-     */
     val source: ImageView
-        get() = mImgSource
+        get() = sourceImage
 
     fun saveFilter(onSaveBitmap: OnSaveBitmap) {
-        if (mImageFilterView.visibility == VISIBLE) {
-            mImageFilterView.saveBitmap(object : OnSaveBitmap {
-                override fun onBitmapReady(saveBitmap: Bitmap?) {
-                    Log.e(TAG, "saveFilter: $saveBitmap")
-                    saveBitmap?.let {
-                        mImgSource.setImageBitmap(it)
-                    }
-                    mImageFilterView.visibility = GONE
-                    onSaveBitmap.onBitmapReady(saveBitmap)
-                }
-
-                override fun onFailure(e: Exception?) {
-                    onSaveBitmap.onFailure(e)
-                }
-            })
-        } else {
-            onSaveBitmap.onBitmapReady(mImgSource.bitmap)
+        if (filterView.visibility != VISIBLE) {
+            onSaveBitmap.onBitmapReady(sourceImage.bitmap)
+            return
         }
+        filterView.saveBitmap(object : OnSaveBitmap {
+            override fun onBitmapReady(saveBitmap: Bitmap?) {
+                saveBitmap?.let(sourceImage::setImageBitmap)
+                filterView.visibility = GONE
+                onSaveBitmap.onBitmapReady(saveBitmap)
+            }
+
+            override fun onFailure(e: Exception?) {
+                onSaveBitmap.onFailure(e)
+            }
+        })
     }
 
     fun setFilterEffect(filterType: PhotoFilter?) {
-        mImageFilterView.visibility = VISIBLE
-        mImageFilterView.setSourceBitmap(mImgSource.bitmap)
-        mImageFilterView.setFilterEffect(filterType)
+        filterView.visibility = VISIBLE
+        filterView.setSourceBitmap(sourceImage.bitmap)
+        filterView.setFilterEffect(filterType)
     }
 
     fun setFilterEffect(customEffect: CustomEffect?) {
-        mImageFilterView.visibility = VISIBLE
-        mImageFilterView.setSourceBitmap(mImgSource.bitmap)
-        mImageFilterView.setFilterEffect(customEffect)
+        filterView.visibility = VISIBLE
+        filterView.setSourceBitmap(sourceImage.bitmap)
+        filterView.setFilterEffect(customEffect)
     }
 
     fun setClipSourceImage(clip: Boolean) {
         clipSourceImage = clip
-        val param = setupImageSource(null)
-        mImgSource.layoutParams = param
-    } // endregion
+        sourceImage.layoutParams = createSourceLayoutParams(null)
+    }
 
     companion object {
-        private const val TAG = "PhotoEditorView"
-        private const val imgSrcId = 1
-        private const val shapeSrcId = 2
-        private const val glFilterId = 3
+        private const val SOURCE_VIEW_ID = 1
+        private const val DRAWING_VIEW_ID = 2
+        private const val FILTER_VIEW_ID = 3
     }
 }
